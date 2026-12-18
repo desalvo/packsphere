@@ -45,8 +45,8 @@ def main() -> int:
     })
     if sum(old.values()) != data["total"]:
         raise ValueError("Ruff baseline count mismatch")
-    result = subprocess.run(
-        ["ruff", "check", ".", "--output-format", "json"],
+    result = subprocess.run(  # noqa: S603 - fixed CLI, no shell or user-controlled arguments
+        ["ruff", "check", ".", "--output-format", "json"],  # noqa: S607 - fixed CLI, no untrusted argument
         cwd=ROOT, capture_output=True, text=True, check=False,
     )
     if result.returncode not in (0, 1):
