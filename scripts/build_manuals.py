@@ -720,7 +720,8 @@ class ManualDoc(BaseDocTemplate):
             ]:
                 canvas.drawString(17 * mm, y, row)
                 y -= 5.5 * mm
-            assert y >= PAGE_H - panel_h + 2 * mm, "Cover metadata must remain in the upper panel"
+            if y < PAGE_H - panel_h + 2 * mm:
+                raise ValueError("Cover metadata must remain in the upper panel")
         else:
             canvas.setStrokeColor(colors.HexColor("#cad5e0"))
             canvas.line(22 * mm, 16 * mm, PAGE_W - 22 * mm, 16 * mm)
@@ -931,9 +932,11 @@ def main():
                 file = DOC / f"PackSphere-{kind}-{lang}.pdf"
                 r = PdfReader(str(file))
                 text = "\n".join(p.extract_text() or "" for p in r.pages)
-                assert len(r.pages) >= 5, (file, len(r.pages))
+                if len(r.pages) < 5:
+                    raise ValueError(f"{file}: manual requires at least five pages, got {len(r.pages)}")
                 for token in (RELEASE, BUILD, AUTHOR, EMAIL, REPOSITORY):
-                    assert token in text, (file, token)
+                    if token not in text:
+                        raise ValueError(f"{file}: required release metadata missing: {token}")
         print("Manual verification succeeded: 12 documents; >=5 pages; required metadata present")
     else:
         for kind in KINDS:

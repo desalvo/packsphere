@@ -85,3 +85,7 @@ Fixture-safe import preview also retriggers on helper or helper-test changes, pr
 ## Fixture-safe Ruff F401 cleanup — 2026-12-18
 
 **92 test files** imported from passing preview [50354450929](https://github.com/desalvo/packsphere/actions/runs/50354450929). **131 safe F401 findings removed**, reducing Ruff from 252 to **121** in preview; **1564 tests passed** (2 warnings). All 92 Git blob hashes matched. Existing fixture discovery remained intact; no broad Ruff exemptions added. Exact GitHub CI on this commit is pending. Strict clean Ruff on release tags and B08–B13 plus infrastructure DR gates remain mandatory. GitHub source remains authoritative.
+
+## Manual PDF gate hardening — 2026-12-18
+
+The 12-PDF verification and cover-panel placement checks now use explicit exception paths instead of optimization-sensitive `assert`, so `python -O scripts/build_manuals.py --check` cannot silently bypass page-count and release-metadata requirements. Targeted tests are committed; exact CI validation remains pending. Strict Ruff, B08–B13 and live infrastructure acceptance remain open.
