@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "de9ddbff500e9761d7b4ce2af2dc5ebe230377ff",
+  "baseline_source_commit": "8c115dd4508c52adf14254ed3480825bc2213213",
   "status": "active",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "GitHub remains canonical; 43-test client fixture refactor reduced Ruff from 359 to 255 violations in CI, but a newly unused test_core.auth import triggered the nonregression gate. Removed only that redundant module-level import (the function retains its local import). New CI pending.",
+  "summary": "GitHub remains canonical; 8c115dd quality job passed all 1560 tests, Ruff historical count 252. A disposable fixture-preserving Ruff F401 preview now tests proposed import cleanup without mutating main, maintaining zero-new-lint and strict tag lint requirements.",
   "progress_percent": 44.2,
   "progress_basis": "Historical r326 weighted product scope estimate: 85.82/194 points. Not an RC or coverage percentage; imports and handoff do not increase weighted completion.",
-  "ci_status": "Quality CI 50353126989 failed only on new F401 unused auth import after 104-net lint reduction. Corrected targeted import; new commit CI pending; full clean Ruff, B08–B13 and live infra gates remain open.",
+  "ci_status": "Quality 50353469627 PASS (1560 tests, Ruff baseline 252); RPM and Docker succeeded, DEB not yet confirmed at time of record. Ruff fixture-safe preview new workflow pending; strict clean lint and infrastructure gates open.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -28,7 +28,9 @@
     "WebDAV XML parser: reject DTD/entities/malformed XML; preserve normal DAV listing and cross-origin guard. New tests/test_webdav_mirror_xml_security.py; exact new commit CI pending.",
     "Shared pytest client fixture: first local targeted 18 tests passed; cleaned imports in 43 test modules, full exact-commit CI pending.",
     "WebDAV XML security CI https://github.com/desalvo/packsphere/actions/runs/50351824549 SUCCESS",
-    "CI 50353126989 measured Ruff count 255 (from 359), blocked a single new F401 in tests/test_r316_oci_metering_key.py. Removed redundant module import, no baseline increase."
+    "CI 50353126989 measured Ruff count 255 (from 359), blocked a single new F401 in tests/test_r316_oci_metering_key.py. Removed redundant module import, no baseline increase.",
+    "Quality CI 50353469627: 1560 tests passed, Ruff remaining 252, no new lint issues.",
+    "New disposable Ruff preview masks fixture imports before F401 safe auto-fix, restores them exactly, runs full suite; no push."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
