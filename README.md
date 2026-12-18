@@ -1,3 +1,13 @@
+# PackSphere 0.1.0-r326
+
+**Documentation:** [12 complete PDF manuals (Italian / English)](docs/MANUALS.md) · [User guide IT](docs/PackSphere-USER-IT.pdf) · [Administrator guide IT](docs/PackSphere-ADMIN-IT.pdf) · [Deployment guide IT](docs/PackSphere-DEPLOYMENT-IT.pdf) · [Developer guide EN](docs/PackSphere-DEVELOPER-EN.pdf)
+
+The `docs/.pdf-parts/` directory holds internal reconstruction fragments only. All full PDF manuals are directly available in `docs/`.
+
+**Status:** development release, not yet RC-certified. GitHub `main` is the authoritative source; see [AI-independent handoff](HANDOFF.md).
+
+---
+
 ## 0.1.0-r302 (2026-10-22)
 
 CI read-only write protection; Compose mirror service fix; container toolchain and DEB/RPM payload adjustments; wheel metadata; OCI runtime upload caps; unlimited tenant quota persistence. Focused tests passed. Image installation, full suite, Ruff and real HA/DR tests still pending.

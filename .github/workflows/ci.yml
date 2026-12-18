@@ -24,6 +24,8 @@ jobs:
           set -o pipefail
           git diff --name-only HEAD^ HEAD | python scripts/check_handoff_commit.py
       - run: python scripts/check_release.py
+      - name: Verify all 12 complete published PDF manuals
+        run: python scripts/build_manuals.py --check
       - name: Ruff baseline non-regression (temporary)
         run: python scripts/ruff_regression_gate.py
       - name: Ruff clean gate for tags and releases

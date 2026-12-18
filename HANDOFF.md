@@ -39,3 +39,7 @@ A separate read-only [Ruff remediation preview workflow](.github/workflows/ruff-
 Ruff preview now includes `ruff-fixed-files.tar.gz` with proposed complete changed files, in addition to the unified patch; no automated commit is performed. Verify full suite and review changes before applying.
 
 The initial Ruff safe-fix preview failed because removing fixture imports during pytest collection and brittle source-string tests broke the suite. We now use **format-only** preview and source-inspection tests that tolerate formatting; 6 targeted local checks passed. Do not treat the first preview as safe to merge.
+
+## Full PDF manuals (user-visible, source-of-truth)
+
+All **12 complete PDF manuals** for r326 are published as ordinary `docs/PackSphere-*-IT.pdf` and `docs/PackSphere-*-EN.pdf` files. [Open the manual index](docs/MANUALS.md) for direct downloads. Do **not** confuse internal `docs/.pdf-parts/` recovery chunks with the final PDF files. Quality CI now runs `python scripts/build_manuals.py --check`, checking that every final PDF has readable pages and the current release metadata. This checkpoint does not certify production deployment or outstanding B08–B13 features.
