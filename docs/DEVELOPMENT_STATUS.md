@@ -1,3 +1,13 @@
+## GitHub source import and PDF metadata verification — 2026-12-18
+
+**Authoritative GitHub main:** complete source import commit `e2d196f5fe6529ff8ef59311c486e6689dc9d814` (782/782 expected exact Git blobs); 12 complete original PDF manuals committed in `9baaa2cce1231df6c0828aaed8da298ee0da1b83`; regenerated version-correct r326 PDFs in `0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3`, GitHub Actions workflow 50345448054 **SUCCESS**, `scripts/build_manuals.py --check` passed.
+
+**Product weighted planning estimate 44.2% (85.82/194)** unchanged; this is NOT RC readiness. CI quality runs 50343976483 and 50345448101 failed at Ruff; release metadata check passed, tests/packages/Docker skipped. r325 local full suite 1539 passed historically. r326 local full attempt before manual regeneration hit stale PDF r325 metadata (171 tests passed before first failure); after regeneration the manual builder check passed but no complete r326 suite is certified. B08–B13 and PostgreSQL/S3/HA/DR live gates remain open.
+
+**Do not follow archived 'source import pending' statements below**. Read GitHub `HANDOFF.md`, `.handoff/state.json`, `docs/DEVELOPMENT_SNAPSHOT.json` and current CI before making changes.
+
+---
+
 ## r326 — 18 dicembre 2026 — release-gate hardening e verifica import GitHub
 
 **Prodotto complessivo: 44,2% stimato (85,82/194 punti), invariato.** Barra: [████░░░░░░]. Il ciclo di hardening r326 ha completato 3/3 interventi pianificati, ma non equivale a readiness RC.

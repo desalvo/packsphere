@@ -234,5 +234,19 @@
     "full_suite_prechange_r325_warning": 1,
     "ruff": "unavailable",
     "github_source_import": "pending"
+  },
+  "github": {
+    "repository": "desalvo/packsphere",
+    "branch": "main",
+    "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
+    "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
+    "current_pdf_refresh_commit": "0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3",
+    "source_objects_verified": 782,
+    "source_objects_expected": 782,
+    "manuals_generated": 12,
+    "pdf_manual_generator_check": "passed",
+    "CI_latest_quality": "failed_ruff",
+    "CI_run_id": 50345448101,
+    "source_of_truth": "GitHub main"
   }
 }

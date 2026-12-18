@@ -9,6 +9,8 @@ Independent comparison of the verified r326 archive against the GitHub main tree
 
 Verified r326 source archive checksum: `0a1fc9519d747f9b2016c8bf4b1f56d835d60bfa7c2fc77cef5580a3880e8f37` (40,009,195 bytes).
 
+PDF metadata has been refreshed to r326 in commit `0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3` by [successful GitHub Actions workflow](https://github.com/desalvo/packsphere/actions/runs/50345448054) running `scripts/build_manuals.py --check`. The preceding archive PDFs contained stale r325 version strings; this has been corrected on main. The overall quality gate still **fails Ruff**. Product progress is unchanged.
+
 ## Current quality and readiness
 Historical product completion estimate: **44.2% (85.82/194)** weighted scope points; **pre-RC**, not production certification.
 

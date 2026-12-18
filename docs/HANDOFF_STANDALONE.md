@@ -1,3 +1,15 @@
+# CURRENT GITHUB SOURCE AND UAHP CHECKPOINT — 2026-12-18
+
+## GitHub source import and PDF metadata verification — 2026-12-18
+
+**Authoritative GitHub main:** complete source import commit `e2d196f5fe6529ff8ef59311c486e6689dc9d814` (782/782 expected exact Git blobs); 12 complete original PDF manuals committed in `9baaa2cce1231df6c0828aaed8da298ee0da1b83`; regenerated version-correct r326 PDFs in `0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3`, GitHub Actions workflow 50345448054 **SUCCESS**, `scripts/build_manuals.py --check` passed.
+
+**Product weighted planning estimate 44.2% (85.82/194)** unchanged; this is NOT RC readiness. CI quality runs 50343976483 and 50345448101 failed at Ruff; release metadata check passed, tests/packages/Docker skipped. r325 local full suite 1539 passed historically. r326 local full attempt before manual regeneration hit stale PDF r325 metadata (171 tests passed before first failure); after regeneration the manual builder check passed but no complete r326 suite is certified. B08–B13 and PostgreSQL/S3/HA/DR live gates remain open.
+
+**Do not follow archived 'source import pending' statements below**. Read GitHub `HANDOFF.md`, `.handoff/state.json`, `docs/DEVELOPMENT_SNAPSHOT.json` and current CI before making changes.
+
+---
+
 # Resume checkpoint r326 — 2026-12-18
 
 **IMPORTANT:** r326 is a verified local candidate; as of this checkpoint `desalvo/packsphere` main still contains UAHP handoff only, not the application source. Never treat the GitHub checkpoint as a source baseline until the complete application is imported and validated. Preserve GitHub `AGENTS.md`, `HANDOFF.md` and `.handoff/` protocol files.

@@ -20,5 +20,13 @@
     "title": "Finish B08–B13 accounting/quota and live PostgreSQL/S3/HA/DR/release gates; maintain independent AI handoff.",
     "status": "pending",
     "evidence": []
+  },
+  {
+    "id": "PS-04",
+    "title": "Regenerate r326 PDF manuals on GitHub with matching version/build metadata and verify their generation gate.",
+    "status": "done",
+    "evidence": [
+      "GitHub Actions workflow 50345448054 SUCCESS, regenerated 12 PDF manuals; commit 0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3; scripts/build_manuals.py --check PASS."
+    ]
   }
 ]
