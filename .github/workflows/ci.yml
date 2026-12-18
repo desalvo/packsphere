@@ -21,7 +21,7 @@ jobs:
       - name: Ruff clean gate for tags and releases
         if: startsWith(github.ref, 'refs/tags/')
         run: ruff check .
-      - run: pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70
+      - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70
   packages:
     needs: quality
     strategy:
