@@ -31,3 +31,7 @@ The imported r326 source remains authoritative. Existing Ruff debt: **1763 diagn
 ## Protected source-of-truth checkpoint policy
 
 Every code, test, packaging, deployment, workflow, or release-metadata change must include in **the same commit** updates to `HANDOFF.md`, `.handoff/state.json` and `.handoff/history.jsonl`. CI enforces this via `scripts/check_handoff_commit.py`, in addition to `python .handoff/validate.py`. Do not bypass these controls. Non-code documentation-only changes may omit the checkpoint. GitHub `main` is authoritative, never a local ZIP or ChatGPT Library copy.
+
+## Ruff remediation workflow (pre-RC)
+
+A separate read-only [Ruff remediation preview workflow](.github/workflows/ruff-remediation.yml) prepares **safe Ruff fixes and formatting in a disposable checkout**, runs the complete test suite and uploads a reviewable patch. This workflow never pushes or merges. Do not apply a patch without checking test results, reviewing the changes, and co-committing updated UAHP files. The **1,763-issue historical baseline remains debt**; a release tag still requires a fully clean `ruff check .`.
