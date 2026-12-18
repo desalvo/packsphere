@@ -65,8 +65,8 @@ def snapshot(url, *, tables=TABLES, all_tables=False, include_schema=False):
                     # Quoted identifiers are mandatory for names discovered from PostgreSQL.
                     quoted = '"' + table.replace('"', '""') + '"'
                     cursor.execute(
-                        f'SELECT row_to_json(t)::text AS payload FROM public.{quoted} t ORDER BY payload COLLATE "C"'
-                    )  # noqa: S608 — identifier escaped above
+                        f'SELECT row_to_json(t)::text AS payload FROM public.{quoted} t ORDER BY payload COLLATE "C"'  # noqa: S608 - quoted, escaped catalog or allowlisted identifier
+                    )
                     digest = hashlib.sha256()
                     count = 0
                     while True:
