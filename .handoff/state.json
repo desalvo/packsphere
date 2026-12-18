@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "c64ca876511e1f8057af751e25aa4995173dc6fb",
+  "baseline_source_commit": "158eff8d32857f1de6bde64f05aeeb5ff9154b7f",
   "status": "active",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "GitHub remains canonical; 406-file format pass integrated, CI lint non-regression passes at c64ca87. New disposable preview targets only safe F401/E401 fixes in packsphere/scripts, excluding __init__.py and pytest test files; full tests required before any application.",
+  "summary": "GitHub remains canonical; 18 application/script files receive safe Ruff F401/E401 auto-fixes verified by 18/18 Git blob hashes. Full isolated preview 1554 passed 2 warnings, Ruff 403 -> 359. UAHP/checkpoint co-committed; exact GitHub CI still pending, full clean Ruff, B08-B13 and live infra gates open.",
   "progress_percent": 44.2,
   "progress_basis": "Historical r326 weighted product scope estimate: 85.82/194 points. Not an RC or coverage percentage; imports and handoff do not increase weighted completion.",
-  "ci_status": "Quality c64ca87 UAHP, metadata, PDF and Ruff regression PASS; pytest and downstream builds pending. New selected safe-fix preview pending.",
+  "ci_status": "GitHub Action 50350434841 safe F401/E401 preview SUCCESS: 1554 tests passed 2 warnings, Ruff 359 remaining. Exact import commit CI pending; do not claim clean lint or RC.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -22,7 +22,9 @@
     "Verified GitHub main has 12 complete standalone PDF files docs/PackSphere-*.pdf, ~3.6 MB each; CI manual verification added",
     "https://github.com/desalvo/packsphere/actions/runs/50348757012 SUCCESS: quality, DEB, RPM, Docker on exact manual-index commit 09216b1; full 12-PDF pypdf check PASS",
     "Ruff format preview: https://github.com/desalvo/packsphere/actions/runs/50347995484 (success; 406 files formatted, 1554 tests passed 2 warnings; 403 diagnostics)",
-    "Imported 406/406 independently SHA-1 verified Ruff-formatted file blobs into Git tree based on latest main e6bfb7aa9924c9b07ff9e83726224fd5628c693d"
+    "Imported 406/406 independently SHA-1 verified Ruff-formatted file blobs into Git tree based on latest main e6bfb7aa9924c9b07ff9e83726224fd5628c693d",
+    "Ruff safe import cleanup preview: https://github.com/desalvo/packsphere/actions/runs/50350434841 (43 fixes, 1554 tests passed, 359 Ruff remaining).",
+    "18/18 Git blob hashes validated against safe-fix preview artifact before commit"
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

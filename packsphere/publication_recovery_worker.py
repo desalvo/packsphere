@@ -12,7 +12,6 @@ import json
 import logging
 import signal
 import threading
-import time
 from pathlib import Path
 
 from .config import Settings

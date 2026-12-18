@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
-import sys
 import tempfile
 
 
@@ -182,7 +181,6 @@ def main():
     atomic_private(output / ".env", env)
     if mode in ("docker", "podman"):
         source = Path(__file__).resolve().parents[1] / "docker-compose.yml"
-        import shutil
 
         compose = source.read_text().replace(
             "    build: .",

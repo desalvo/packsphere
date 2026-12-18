@@ -7,7 +7,7 @@ import ipaddress
 import uuid
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, func, delete
-from .db import AuditRecord, ServerOption, Tenant
+from .db import AuditRecord, ServerOption
 
 DEFAULT_DAYS = 365
 DEFAULT_PAGE_SIZE = 10

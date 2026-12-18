@@ -6,12 +6,11 @@ import json
 import re
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from urllib.parse import quote
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from fastapi import Header, HTTPException, Request, Response
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from .db import Artifact, DavCredential, Membership, Tenant, User
 from .usage_metering import record as meter_usage

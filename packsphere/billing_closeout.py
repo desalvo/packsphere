@@ -6,7 +6,6 @@ receipts, *not* an invoice or proof of bank settlement.
 
 import hashlib
 import hmac
-import json
 from .billing_portfolio import portfolio
 from .billing_receipts import digest
 

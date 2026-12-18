@@ -8,12 +8,11 @@ import re
 import secrets
 import hmac
 import tempfile
-import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse, Response
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Request
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
@@ -35,7 +34,6 @@ from .db import (
     BackupRecord,
     ServerOption,
     GlobalJob,
-    BillingDraftRecord,
     make_engine,
     session_factory,
 )
@@ -47,7 +45,7 @@ from .mirror import (
     safe_path as safe_mirror_path,
     verify_snapshot as verify_mirror_snapshot,
 )
-from .jobqueue import enqueue, enqueue_in_transaction
+from .jobqueue import enqueue_in_transaction
 from .publication_journal import begin as begin_publication, change_state as publication_state
 from .security import passwords, encode_token, decode_token
 from .oci import router as oci_router
@@ -60,13 +58,12 @@ from .usage_metering import record as meter_usage
 from .invoice_drafts import draft as billing_draft
 from .billing_draft_store import (
     create as save_billing_draft,
-    read_record as read_billing_draft,
     list_drafts as list_billing_drafts,
     get_draft as get_billing_draft,
 )
-from .storage import make_store, StorageError, S3Store
+from .storage import make_store, StorageError
 from .webdav import install_dav
-from .backups import create_backup, cleanup as cleanup_backups, verify_backup, read_file, delete_file, write_file, NAME
+from .backups import create_backup, cleanup as cleanup_backups, read_file, delete_file, write_file, NAME
 from contextlib import ExitStack, contextmanager
 
 
@@ -168,8 +165,6 @@ def create_app(settings=None):
 
     def ensure_tenant_capacity(db, tenant):
         """Repeat admission after journal commit; include POSIX OCI blobs."""
-        from .db import StorageReservation
-        from datetime import datetime, timezone
 
         used = db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant.id)) or 0
         root = store / "oci" / str(tenant.id)

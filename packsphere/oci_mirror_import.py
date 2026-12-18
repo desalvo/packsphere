@@ -15,7 +15,6 @@ from pathlib import Path
 import re
 import urllib.request
 import urllib.error
-from .mirror import verify_snapshot, MirrorError
 
 _DIGEST = re.compile(r"^sha256:([0-9a-f]{64})$")
 _NAME = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
@@ -208,7 +207,6 @@ def plan_oci_import(layout: Path, tag="latest"):
 
 def import_layout(layout, base_url, tenant, project, tag="latest", token_file=None, dry_run=False, timeout=120):
     from urllib.parse import urlsplit
-    from .mirror import safe_name
 
     plan = plan_oci_import(Path(layout), tag)
     if not _NAME.fullmatch(tenant) or not _NAME.fullmatch(project):

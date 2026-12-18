@@ -7,7 +7,6 @@ reconciles committed storage with accounting or deletes published artifacts.
 import argparse
 import json
 import logging
-import time
 import signal
 import threading
 from datetime import datetime, timezone

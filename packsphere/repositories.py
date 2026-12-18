@@ -11,7 +11,7 @@ import tempfile
 import stat
 import uuid
 import fcntl
-from .signing_policy import SigningPolicy, SigningPolicyError, configured_signing_policy, signed_repositories_required
+from .signing_policy import SigningPolicy, SigningPolicyError, configured_signing_policy
 from contextlib import contextmanager, nullcontext
 from .writer_fencing import coordinated_writer_lock, WriterFenceBusy
 

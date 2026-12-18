@@ -11,7 +11,6 @@ from pathlib import Path
 import re
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
@@ -21,15 +20,12 @@ from reportlab.platypus import (
     Frame,
     Paragraph,
     Spacer,
-    Image,
     PageBreak,
     Table,
     TableStyle,
-    KeepTogether,
     Flowable,
 )
 from reportlab.platypus.tableofcontents import TableOfContents
-from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics
 from xml.sax.saxutils import escape

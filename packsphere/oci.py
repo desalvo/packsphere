@@ -19,7 +19,7 @@ from .writer_fencing import coordinated_writer_lock, WriterFenceBusy
 from pathlib import Path
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from urllib.parse import quote
 
 NAME = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")

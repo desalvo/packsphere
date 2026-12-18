@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import stat
 import ctypes
 import tempfile
 from urllib.parse import quote, urlsplit

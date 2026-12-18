@@ -11,7 +11,6 @@ import threading
 import fcntl
 import json
 import logging
-import sys
 import os
 import re
 import time

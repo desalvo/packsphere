@@ -13,7 +13,6 @@ import threading
 import ftplib
 import hashlib
 import json
-import stat
 import os
 import re
 from pathlib import Path, PurePosixPath
@@ -24,7 +23,6 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 
 
