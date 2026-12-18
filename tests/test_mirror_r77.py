@@ -1,6 +1,6 @@
 import json, os, time
 import pytest
-from packsphere.mirror_job_reports import write_report, read_report, prune_reports, download_report
+from packsphere.mirror_job_reports import write_report, prune_reports, download_report
 
 
 def test_diagnostic_download_only_allowed(tmp_path):

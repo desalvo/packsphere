@@ -1,7 +1,7 @@
 """Storage snapshot metering and ledger read-model regressions."""
 
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import create_engine, select, func
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from packsphere.db import Base, User, Tenant, Artifact, LedgerEvent, OutboxEvent
 from packsphere.storage_metering import sample_hour, storage_bytes

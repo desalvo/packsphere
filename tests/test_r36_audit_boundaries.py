@@ -1,6 +1,6 @@
 """Audit input boundaries and corruption safeguards."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from ipaddress import ip_address
 import pytest
 from packsphere.audit import clean_resource, validate_filters, normalized_ip, page, export_csv, configure, purge

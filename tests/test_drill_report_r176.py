@@ -1,6 +1,4 @@
 import json
-import os
-from pathlib import Path
 import pytest
 from packsphere.recovery_drill import write_report, verify_report
 

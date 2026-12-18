@@ -1,6 +1,5 @@
 """r198: catalog consumers share strict validation and disallow archive aliases."""
 
-import hashlib
 import json
 import os
 import pytest

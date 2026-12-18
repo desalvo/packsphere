@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import pytest
 from packsphere.audit_cli import build_parser, run
 from packsphere.audit import event

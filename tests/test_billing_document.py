@@ -4,9 +4,9 @@ import json
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from packsphere.db import Base, Tenant, User, BillingDraftRecord, BillingReviewEvent
+from packsphere.db import Base, Tenant, User, BillingDraftRecord
 from packsphere.billing_draft_store import create
-from packsphere.billing_review import transition, history
+from packsphere.billing_review import transition
 from packsphere.billing_document import build_document, export_json
 
 

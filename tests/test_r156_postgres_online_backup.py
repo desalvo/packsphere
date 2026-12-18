@@ -1,4 +1,3 @@
-import os
 import subprocess
 import pytest
 from packsphere.postgres_online_backup import create, OnlineBackupError

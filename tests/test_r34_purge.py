@@ -1,8 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from packsphere.audit import event, purge, configure, page, query
-from packsphere.db import Base, AuditRecord, make_engine, session_factory
+from packsphere.db import Base, make_engine, session_factory
 from packsphere.config import Settings
-from sqlalchemy import select
 from test_core import auth
 
 

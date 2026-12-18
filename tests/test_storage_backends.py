@@ -1,7 +1,6 @@
 """Isolated local and S3-compatible object-storage contract tests."""
 
 import hashlib
-from pathlib import Path
 from types import SimpleNamespace
 import pytest
 from packsphere.storage import PosixStore, S3Store, StorageError, object_key, make_store

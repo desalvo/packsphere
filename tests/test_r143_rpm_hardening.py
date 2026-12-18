@@ -1,4 +1,3 @@
-from pathlib import Path
 import pytest
 from packsphere import repositories as repo
 from packsphere.signing_policy import SigningPolicy

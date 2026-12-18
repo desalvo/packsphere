@@ -1,6 +1,5 @@
 import io
 import pytest
-from pathlib import Path
 from packsphere import oci_remote_pull as remote
 from test_oci_remote_pull import make_graph, FakeOpener
 

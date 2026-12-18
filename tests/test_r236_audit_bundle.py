@@ -1,5 +1,3 @@
-import json
-from types import SimpleNamespace
 import pytest
 from packsphere import audit_bundle
 

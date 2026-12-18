@@ -1,7 +1,7 @@
 """Recovery sweep cannot partially commit two journal families."""
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from packsphere.db import Base, Tenant, User
 import packsphere.publication_recovery_worker as worker

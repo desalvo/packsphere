@@ -1,7 +1,6 @@
 import hashlib
 import os
 import time
-from pathlib import Path
 
 from test_core import auth
 from packsphere.oci import sha256_file, SESSION_MAX_AGE_SECONDS, MAX_MANIFEST_BYTES

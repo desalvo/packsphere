@@ -1,4 +1,3 @@
-from unittest.mock import Mock
 import pytest
 from packsphere.offline_bundle import restore_postgres_bundle
 

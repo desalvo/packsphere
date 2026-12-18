@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "014fc3edd850ba6af929657e000e3d40e3436576",
+  "baseline_source_commit": "fbcd5e990156ca3568b5849dad0ed0e8b7cc9081",
   "status": "active",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "GitHub remains canonical; fixture-safe Ruff preview mask restoration now accepts standard Base64 padding, keeping imported fixtures byte-identical after preview. Quality CI on preceding source passed 1560 tests; preview/new CI pending.",
+  "summary": "GitHub remains canonical; 92 test files are updated with fixture-safe Ruff F401 cleanups, all 92/92 Git blobs SHA-1 match disposable preview artifact. Preview 50354450929 passed 1564 tests (2 warnings); Ruff findings reduced 252 -> 121 in preview. Exact GitHub post-commit CI pending; strict zero-debt Ruff and B08–B13 infrastructure gates still open.",
   "progress_percent": 44.2,
   "progress_basis": "Historical r326 weighted product scope estimate: 85.82/194 points. Not an RC or coverage percentage; imports and handoff do not increase weighted completion.",
-  "ci_status": "Quality 50353469627 succeeded, 1560 tests; fixture-safe Ruff preview auto-triggers for its workflow/script/tests. Updated Base64 restore safety; new CI/preview pending.",
+  "ci_status": "Preview 50354450929 SUCCESS (1564 tests; Ruff 121). GitHub quality/DEB/RPM/Docker succeeded previously on 8c115dd; this 92-file cleanup CI pending. No release-ready claim.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -30,7 +30,9 @@
     "WebDAV XML security CI https://github.com/desalvo/packsphere/actions/runs/50351824549 SUCCESS",
     "CI 50353126989 measured Ruff count 255 (from 359), blocked a single new F401 in tests/test_r316_oci_metering_key.py. Removed redundant module import, no baseline increase.",
     "Quality CI 50353469627: 1560 tests passed, Ruff remaining 252, no new lint issues.",
-    "New disposable Ruff preview masks fixture imports before F401 safe auto-fix, restores them exactly, runs full suite; no push."
+    "New disposable Ruff preview masks fixture imports before F401 safe auto-fix, restores them exactly, runs full suite; no push.",
+    "Fixture-safe F401 cleanup preview https://github.com/desalvo/packsphere/actions/runs/50354450929 SUCCESS: 131 safe unused-import errors fixed; 92 test files modified; 1564 tests passed, 2 warnings; Ruff 252 -> 121.",
+    "SHA-1 verification: 92/92 proposed test Git blobs equal exact preview artifact before import."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

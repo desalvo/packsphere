@@ -1,6 +1,5 @@
 """Race regression: late revocation must never follow a swapped capture path."""
 
-import os
 from unittest.mock import patch
 
 from packsphere import coordinated_capture as cc

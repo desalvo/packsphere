@@ -5,16 +5,13 @@ from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
 from packsphere.config import Settings
 from packsphere.app import create_app
-from packsphere.db import AuditRecord
 from packsphere import recovery_readiness
 
 
 def test_oidc_audit_atomicity(tmp_path, monkeypatch):
     import packsphere.app as module
-    from packsphere.github_oidc import authorized_claims
 
     claims = {"repository_id": "1234", "repository_owner_id": "5678", "ref": "refs/heads/main", "event_name": "push"}
     rules = json.dumps(

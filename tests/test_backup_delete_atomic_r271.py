@@ -1,8 +1,6 @@
 """Administrative backup deletion must record its database audit in the same commit."""
 
 from test_core import auth
-from sqlalchemy import select
-from packsphere.db import AuditRecord
 
 
 def test_backup_delete_has_atomic_business_audit(client):

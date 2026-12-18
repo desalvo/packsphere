@@ -1,6 +1,6 @@
 import json
 import pytest
-from packsphere.s3_bucket_configuration import capture, verify, restore, BucketConfigurationError, OPERATIONS
+from packsphere.s3_bucket_configuration import capture, verify, restore, BucketConfigurationError
 
 
 class Missing(Exception):

@@ -2,7 +2,7 @@ import io
 import json
 from unittest.mock import patch
 import pytest
-from packsphere.mirror import MirrorError, _http_files, _check_file_collision, MAX_MIRROR_FILES
+from packsphere.mirror import MirrorError, _http_files, _check_file_collision
 
 
 class Response:

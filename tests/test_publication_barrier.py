@@ -1,5 +1,4 @@
 from contextlib import contextmanager
-from pathlib import Path
 import pytest
 from packsphere.mirror import run_mirror
 from packsphere.publication_barrier import mirror_publication_barrier, PublicationLeaseLost

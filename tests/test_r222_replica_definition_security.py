@@ -1,7 +1,6 @@
 """Replicas must reject swapped, linked and oversized configuration files."""
 
 import json
-from pathlib import Path
 import pytest
 from packsphere.oci_replica import load_definition, ReplicaError
 

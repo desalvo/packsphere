@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from test_core import auth
 from packsphere.db import AuditRecord
-from packsphere.audit import event, purge, export_csv, query, configure, page
+from packsphere.audit import event, purge, export_csv, query, page
 
 
 def test_admin_audit_access_filters_and_csv(client):

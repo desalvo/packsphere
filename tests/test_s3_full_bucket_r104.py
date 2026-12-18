@@ -1,7 +1,6 @@
 """Full namespace S3 recovery is opt-in and preserves legacy exports."""
 
 import hashlib
-import json
 import pytest
 from packsphere.s3_recovery import (
     export_s3,

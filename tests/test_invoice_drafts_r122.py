@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from copy import deepcopy
 import pytest
 from test_core import auth

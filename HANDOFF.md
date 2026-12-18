@@ -81,3 +81,7 @@ After the shared client fixture refactor, [quality CI 50353469627](https://githu
 Fixture-safe Ruff preview masking now correctly handles padded URL-safe Base64 markers, ensuring imports can be restored byte-for-byte before tests. The workflow never alters main automatically.
 
 Fixture-safe import preview also retriggers on helper or helper-test changes, preventing tests of stale masking code.
+
+## Fixture-safe Ruff F401 cleanup — 2026-12-18
+
+**92 test files** imported from passing preview [50354450929](https://github.com/desalvo/packsphere/actions/runs/50354450929). **131 safe F401 findings removed**, reducing Ruff from 252 to **121** in preview; **1564 tests passed** (2 warnings). All 92 Git blob hashes matched. Existing fixture discovery remained intact; no broad Ruff exemptions added. Exact GitHub CI on this commit is pending. Strict clean Ruff on release tags and B08–B13 plus infrastructure DR gates remain mandatory. GitHub source remains authoritative.

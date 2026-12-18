@@ -1,8 +1,6 @@
 import hashlib
 import io
 import json
-import stat
-from pathlib import Path
 from urllib.parse import unquote
 import pytest
 from packsphere import oci_remote_pull as remote

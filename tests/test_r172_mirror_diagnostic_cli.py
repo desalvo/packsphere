@@ -1,7 +1,6 @@
 import json
 import os
 import time
-from pathlib import Path
 import pytest
 from packsphere import mirror_job_reports as reports
 

@@ -1,10 +1,8 @@
 """r306 regression: authenticated mirror diagnostics and successful publish metering."""
 
 from fastapi.testclient import TestClient
-from sqlalchemy import select
 from packsphere.app import create_app
 from packsphere.config import Settings
-from packsphere.db import LedgerEvent, OutboxEvent
 from packsphere.mirror_job_reports import write_report
 
 

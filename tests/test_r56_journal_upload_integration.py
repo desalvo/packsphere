@@ -2,7 +2,7 @@
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
-from packsphere.db import PublicationIntent, Tenant, Artifact
+from packsphere.db import PublicationIntent, Tenant
 from test_core import auth
 
 

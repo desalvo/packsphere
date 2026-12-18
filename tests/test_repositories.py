@@ -1,4 +1,3 @@
-from pathlib import Path
 import pytest
 from packsphere.repositories import publish, resolve, PublishError
 

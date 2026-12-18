@@ -1,5 +1,4 @@
 from copy import deepcopy
-from datetime import timezone
 import pytest
 from packsphere.audit import event
 from packsphere.audit_evidence import snapshot, verify

@@ -1,7 +1,6 @@
 import json
-import os
 import pytest
-from packsphere.signer_rotation import create_plan, validate_plan, main, _load
+from packsphere.signer_rotation import create_plan, validate_plan, main
 from packsphere.signing_policy import SigningPolicyError
 
 OLD = "A" * 40

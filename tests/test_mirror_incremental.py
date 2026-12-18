@@ -1,6 +1,5 @@
 import hashlib
 import json
-from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from threading import Thread
 import pytest

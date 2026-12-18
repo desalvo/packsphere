@@ -1,7 +1,6 @@
 """HA lease clock regression tests."""
 
 from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
 from unittest.mock import Mock
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session

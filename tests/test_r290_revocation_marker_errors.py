@@ -1,6 +1,5 @@
 """Revocation is independent of marker creation and inspection failures."""
 
-import os
 from unittest.mock import patch
 import pytest
 from packsphere import coordinated_capture as cc

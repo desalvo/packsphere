@@ -1,5 +1,4 @@
 import json
-import pytest
 from packsphere.github_oidc import authorized_claims
 
 BASE = {"repository_id": "123", "repository_owner_id": "456", "ref": "refs/heads/main", "event_name": "push"}

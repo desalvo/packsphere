@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from packsphere.db import Base, Tenant, User, BillingReceiptEvidence
 from packsphere.billing_draft_store import create
 from packsphere.billing_review import transition
-from packsphere.billing_receipts import record_batch, reconcile
+from packsphere.billing_receipts import record_batch
 
 
 @pytest.fixture

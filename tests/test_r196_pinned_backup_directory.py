@@ -1,5 +1,3 @@
-import os
-from pathlib import Path
 import pytest
 import packsphere.backup_inventory as mod
 

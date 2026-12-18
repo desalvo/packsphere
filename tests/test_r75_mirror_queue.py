@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-from sqlalchemy import select
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import make_engine, session_factory, GlobalJob

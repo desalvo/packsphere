@@ -1,6 +1,5 @@
 """Offline billing closeout verification must reject re-hashed inconsistent reports."""
 
-import copy
 import json
 import os
 import pytest

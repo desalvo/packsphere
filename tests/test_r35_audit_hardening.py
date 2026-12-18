@@ -1,6 +1,6 @@
 """Audit security regression matrix for hostile path and search input."""
 
-from datetime import datetime, timezone, timedelta
+from datetime import datetime
 import pytest
 from test_core import auth
 from packsphere.audit import clean_resource, validate_filters

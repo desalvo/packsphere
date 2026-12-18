@@ -1,4 +1,3 @@
-import copy
 import json
 import pytest
 from packsphere import oci_layout_verify

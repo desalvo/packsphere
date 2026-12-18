@@ -3,8 +3,6 @@
 import pytest
 from unittest.mock import patch
 from packsphere import recovery_readiness
-from packsphere.db import AuditRecord
-from sqlalchemy import select
 from test_core import auth
 
 

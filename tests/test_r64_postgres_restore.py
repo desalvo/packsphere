@@ -1,5 +1,4 @@
 import pytest
-from sqlalchemy.engine import make_url
 from packsphere.backup_restore import restore_postgres_to_empty_database
 from packsphere.config import Settings
 

@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 import pytest
 from packsphere import audit, recovery_readiness as dr
-from packsphere.db import AuditRecord
 
 
 def test_audit_unresolved_argument_validation():

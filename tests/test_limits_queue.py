@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from packsphere.app import create_app
 from packsphere.config import Settings
-from packsphere.db import Base, GlobalJob, ServerOption, User
+from packsphere.db import Base, GlobalJob, ServerOption
 from packsphere.jobqueue import enqueue, claim, finish
 
 

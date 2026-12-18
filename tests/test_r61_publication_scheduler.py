@@ -1,10 +1,9 @@
 import hashlib
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from packsphere.db import Base, User, Tenant
 from packsphere.publication_journal import begin

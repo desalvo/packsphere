@@ -1,7 +1,6 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import pytest
 from packsphere.backup_catalog_auth import sign, verify, load, main
 from packsphere.backup_integrity import main as integrity_main

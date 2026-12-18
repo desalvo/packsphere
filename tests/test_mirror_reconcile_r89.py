@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 import pytest
 from packsphere.mirror import MirrorError, snapshot_inventory
 from packsphere.mirror_reconcile import inspect_mirror, reconcile_state

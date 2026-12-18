@@ -1,5 +1,4 @@
 import json
-import os
 import pytest
 from packsphere.billing_closeout import authenticate_closeout, verify_closeout
 from packsphere.billing_closeout_cli import verify_file, read_hmac_key

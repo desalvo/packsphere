@@ -1,8 +1,6 @@
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from sqlalchemy import select
 from test_core import auth
-from packsphere.backups import create_backup, cleanup, read_file, verify_backup, backup_root
+from packsphere.backups import create_backup, cleanup, verify_backup, backup_root
 from packsphere.db import make_engine, session_factory, BackupRecord
 from packsphere.config import Settings
 

@@ -3,7 +3,7 @@
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from packsphere.db import Base, GlobalJob
+from packsphere.db import Base
 from packsphere.jobqueue import enqueue, claim, recover_expired, renew, finish
 
 

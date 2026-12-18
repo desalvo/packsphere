@@ -2,7 +2,7 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from packsphere.db import Base, Tenant, User, StorageReservation
+from packsphere.db import Base, Tenant, User
 from packsphere.reservations import reserve, transition, cleanup, stats, ReservationError, utcnow
 
 

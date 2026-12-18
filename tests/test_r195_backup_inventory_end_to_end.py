@@ -1,5 +1,4 @@
 import json, os
-from pathlib import Path
 import pytest
 from packsphere.backup_inventory import main, inventory, verify_inventory
 from packsphere.backup_catalog_auth import sign, load

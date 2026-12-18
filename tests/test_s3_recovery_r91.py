@@ -1,5 +1,4 @@
 import hashlib
-from pathlib import Path
 import pytest
 from packsphere.s3_recovery import export_s3, verify_export, restore_s3, RecoveryError
 

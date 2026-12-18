@@ -1,6 +1,5 @@
 """OCI import pins the bytes actually uploaded and rejects unsafe input."""
 
-import hashlib
 import pytest
 from packsphere import oci_mirror_import as m
 from test_oci_mirror_import import fixture

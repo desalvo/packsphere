@@ -1,11 +1,10 @@
 import hashlib
 import os
-from pathlib import Path
 from unittest.mock import patch
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from packsphere.db import Base, Artifact, Tenant, User
+from packsphere.db import Base, Tenant, User
 from packsphere.artifact_reconcile import inspect_tenant, _inspect_object
 
 
