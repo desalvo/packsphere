@@ -3,14 +3,20 @@
   "repository": "desalvo/packsphere",
   "work_branch": "main",
   "baseline_source_commit": null,
-  "status": "source_import_pending",
+  "status": "source_import_verified_pending_upload",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "SOURCE IMPORT PENDING: GitHub repository was empty. Existing r325 cumulative archive remains outside GitHub; do not treat bootstrap as source baseline. Historical recovery candidate: `PackSphere-0.1.0-r325-cumulative.zip` (40,004,041 bytes as listed in Library). Expected SHA-256 from the separate sidecar: `247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b`. Archive bytes have not been independently checked/imported in this migration. Historical planning estimate 44.2% (85.82/194) is not a verified GitHub source status. The historical companion is `PackSphere-r325-DEVELOPMENT_STATUS.md`. Reconcile the archive, secret/license checks, code and tests prior to declaring GitHub the active source baseline.",
+  "summary": "Recovered exact r325 archive from ChatGPT Library; 40,004,041 bytes and SHA-256 verified; ZIP integrity OK; selected 24 local tests passed. Repository main contains UAHP handoff only, not the application source. Full source import remains pending; historical 44.2% planning estimate is not remotely validated.",
   "progress_percent": null,
-  "progress_basis": "Historical r325 planning estimate was 44.2% (85.82/194), not verified against GitHub source.",
-  "ci_status": "Not re-run by protocol-only migration; inspect exact source and current run(s).",
-  "evidence": [],
-  "detail_paths": [],
+  "progress_basis": "r325 historical weighted model: 85.82/194 = 44.2% planning estimate, not remotely tested or production certified.",
+  "ci_status": "No CI applicable to application source on GitHub; Ruff unavailable in local environment; infrastructure gates unverified.",
+  "evidence": [
+    "SHA256 PackSphere-0.1.0-r325-cumulative.zip 247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b",
+    "ZIP CRC OK",
+    "PYTHONPATH=. python -m pytest -q tests/test_r325_storage_service.py tests/test_oci_metering_reconcile_r315.py tests/test_r319_oci_ranges.py: 24 passed (local recovered archive)"
+  ],
+  "detail_paths": [
+    ".handoff/source-recovery-r325.md"
+  ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

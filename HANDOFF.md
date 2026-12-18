@@ -3,24 +3,18 @@
 **UAHP v1.0 • 2026-12-18**
 
 Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere)  
-Authorized development branch: `main`  
-Baseline source commit: not available (empty remote before protocol bootstrap).
+Authorized branch: `main`
 
-SOURCE IMPORT PENDING: GitHub repository was empty. Existing r325 cumulative archive remains outside GitHub; do not treat bootstrap as source baseline.
+## Current authoritative GitHub status
+**Source import verified locally but still pending on GitHub.** The current repository contains the UAHP handoff files, not the PackSphere application source. Do not infer the original code exists on main.
 
-Progress: not assigned — Historical r325 planning estimate was 44.2% (85.82/194), not verified against GitHub source.
+Recovered candidate: `PackSphere-0.1.0-r325-cumulative.zip`, **40,004,041 bytes**, SHA-256 `247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b`. ZIP integrity OK; 24 local selected tests passed. See [recovery verification](.handoff/source-recovery-r325.md).
 
-This is the root navigation and session checkpoint, not a replacement for existing detailed records. The commit containing this handoff is the checkpoint SHA. No code change, new test result, production operation, release, or readiness promotion is asserted by protocol migration.
+Historical product estimate **44.2% (85.82/194)** is only a planning-grade estimate derived from the recovered archive, not verified remote completion or release readiness.
 
-## Authoritative detailed project records
-- No source tree imported yet. The initial local r325 archive must be reviewed before import.
+## Source and development priorities
+1. PS-01 — perform source + docs import preserving UAHP history, after public-repository secret/license/artifact review.
+2. PS-02 — reconcile B01–B41 and full suite/CI/Ruff on the exact GitHub source commit. B08–B13, infrastructure gate and release-candidate work remain incomplete.
 
-## Next steps / Prossimi passi
-- **PS-01:** Recover and verify the r325 cumulative source archive (including SHA-256, license and secret audit); import reviewed source into GitHub with owner-approved publication scope.
-- **PS-02:** Reconcile the r325 development status, backlog, full test gate and documentation against the imported exact source before resuming.
-
-## Continuing work / Riprendere
-Follow [AGENTS.md](AGENTS.md), [protocol](.handoff/PROTOCOL.md), [structured state](.handoff/state.json), [tasks](.handoff/tasks.json), [history](.handoff/history.jsonl) and [resume prompts](AI_RESUME_PROMPTS.md). Always inspect current GitHub branch, commit differences and exact-commit CI before edits. In ChatGPT, refresh `PackSphere-HANDOFF-GitHub.md` from GitHub after verification; never treat it as the source of truth. If another model cannot access ChatGPT Library, defer this refresh and report it.
-
-## Historical recovery candidate (not authoritative)
-Historical recovery candidate: `PackSphere-0.1.0-r325-cumulative.zip` (40,004,041 bytes as listed in Library). Expected SHA-256 from the separate sidecar: `247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b`. Archive bytes have not been independently checked/imported in this migration. Historical planning estimate 44.2% (85.82/194) is not a verified GitHub source status. The historical companion is `PackSphere-r325-DEVELOPMENT_STATUS.md`. Reconcile the archive, secret/license checks, code and tests prior to declaring GitHub the active source baseline.
+## Resume in any AI
+Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md), and the reviewed source archive's own `docs/HANDOFF_STANDALONE.md` before editing. GitHub is authoritative; Library is only backup. Never promote readiness without tests of the exact source SHA. No force-push, tag, release, deploy, or real server modifications.

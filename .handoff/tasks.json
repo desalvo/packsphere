@@ -1,13 +1,15 @@
 [
   {
     "id": "PS-01",
-    "title": "Recover and verify the r325 cumulative source archive (including SHA-256, license and secret audit); import reviewed source into GitHub with owner-approved publication scope.",
-    "status": "pending",
-    "evidence": []
+    "title": "Import complete verified PackSphere r325 source and documentation into GitHub main, preserving UAHP files and avoiding unreviewed binaries or secrets.",
+    "status": "in_progress",
+    "evidence": [
+      "Local r325 archive integrity and SHA-256 verified, 24 targeted tests passed; remote source import not completed."
+    ]
   },
   {
     "id": "PS-02",
-    "title": "Reconcile the r325 development status, backlog, full test gate and documentation against the imported exact source before resuming.",
+    "title": "Reconcile development status B01-B41, verify full test and Ruff gates on exact imported source, update progress model, then resume release-candidate work.",
     "status": "pending",
     "evidence": []
   }
