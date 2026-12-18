@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/.pdf-parts/**'
       - 'scripts/restore_pdf_manuals.py'
+      - '.github/workflows/restore-pdf-manuals.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,12 +17,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Materialize and SHA-256 verify source manuals
-        run: python scripts/restore_pdf_manuals.py
-      - name: Commit recovered PDFs to main (one-time, no tags)
+      - name: Install manual generation dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: Restore PDFs and generate matching release metadata
+        run: |
+          python scripts/restore_pdf_manuals.py
+          python scripts/build_manuals.py
+          python scripts/build_manuals.py --check
+      - name: Commit verified current-revision PDF manuals
         run: |
           git add docs/PackSphere-*.pdf
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: materialize verified PackSphere PDF manuals'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: refresh PackSphere r326 PDF metadata and manuals'
             git push origin HEAD:main
           fi
