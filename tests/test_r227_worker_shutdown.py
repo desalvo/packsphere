@@ -1,4 +1,5 @@
 """Graceful drain during Kubernetes rolling updates or node termination."""
+
 import signal
 import threading
 from packsphere.queue_worker import install_shutdown_handlers, should_continue

@@ -1,4 +1,5 @@
 """Adversarial regression for outbox integrity and bounded retry processing."""
+
 import pytest
 from sqlalchemy import select
 from packsphere.db import OutboxEvent
@@ -6,13 +7,16 @@ from packsphere.outbox import dispatch_batch, _retry_delay
 from test_outbox import factory
 
 
-@pytest.mark.parametrize('payload', [
-    '{"event_key":"other","kind":"upload_bytes","quantity":12,"unit":"bytes"}',
-    '{"event_key":"event-1","kind":"upload_bytes","quantity":true,"unit":"bytes"}',
-    '{"event_key":"event-1","kind":"upload_bytes","quantity":12,"unit":"bytes","unexpected":0}',
-    '{"event_key":"event-1","event_key":"event-1","kind":"upload_bytes","quantity":12,"unit":"bytes"}',
-    '[1,2,3]',
-])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '{"event_key":"other","kind":"upload_bytes","quantity":12,"unit":"bytes"}',
+        '{"event_key":"event-1","kind":"upload_bytes","quantity":true,"unit":"bytes"}',
+        '{"event_key":"event-1","kind":"upload_bytes","quantity":12,"unit":"bytes","unexpected":0}',
+        '{"event_key":"event-1","event_key":"event-1","kind":"upload_bytes","quantity":12,"unit":"bytes"}',
+        "[1,2,3]",
+    ],
+)
 def test_invalid_outbox_payload_fails_closed(factory, payload):
     with factory() as db:
         db.scalar(select(OutboxEvent)).payload = payload

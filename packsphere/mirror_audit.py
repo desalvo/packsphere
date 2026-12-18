@@ -1,4 +1,5 @@
 """Read-only full-fleet audit for local POSIX mirror snapshots."""
+
 from __future__ import annotations
 import argparse
 import json
@@ -24,7 +25,7 @@ def audit_all(root: str | Path, *, max_mirrors: int = 10000) -> dict:
         raise MirrorError("Mirror scan limit exceeded")
     for entry in entries:
         # Hidden operational entries must not be interpreted as mirror definitions.
-        if entry.name.startswith('.'):
+        if entry.name.startswith("."):
             continue
         try:
             if safe_name(entry.name) != entry.name:
@@ -34,15 +35,23 @@ def audit_all(root: str | Path, *, max_mirrors: int = 10000) -> dict:
                 raise MirrorError("Mirror entry is not a real directory")
             result = inspect_mirror(base, entry.name)
             status = "ok" if result["state_consistent"] else "reconcile_required"
-            inspected.append({"mirror": entry.name, "status": status,
-                              "files": result["files"], "bytes": result["bytes"],
-                              "snapshot": result["current"]})
+            inspected.append(
+                {
+                    "mirror": entry.name,
+                    "status": status,
+                    "files": result["files"],
+                    "bytes": result["bytes"],
+                    "snapshot": result["current"],
+                }
+            )
         except (MirrorError, OSError, ValueError, KeyError, TypeError, UnicodeError, json.JSONDecodeError) as exc:
-            inspected.append({"mirror": entry.name, "status": "invalid",
-                              "error": type(exc).__name__})
-    summary = {"total": len(inspected), "ok": sum(i["status"] == "ok" for i in inspected),
-               "reconcile_required": sum(i["status"] == "reconcile_required" for i in inspected),
-               "invalid": sum(i["status"] == "invalid" for i in inspected)}
+            inspected.append({"mirror": entry.name, "status": "invalid", "error": type(exc).__name__})
+    summary = {
+        "total": len(inspected),
+        "ok": sum(i["status"] == "ok" for i in inspected),
+        "reconcile_required": sum(i["status"] == "reconcile_required" for i in inspected),
+        "invalid": sum(i["status"] == "invalid" for i in inspected),
+    }
     return {"summary": summary, "mirrors": inspected}
 
 
@@ -56,17 +65,20 @@ def main(argv=None) -> int:
     try:
         report = audit_all(args.root, max_mirrors=args.max_mirrors)
     except (MirrorError, OSError, ValueError) as exc:
-        if not args.json_errors: raise
+        if not args.json_errors:
+            raise
         print(json.dumps({"valid": False, "error": type(exc).__name__}, sort_keys=True))
         return 3
     encoded = json.dumps(report, sort_keys=True, indent=2) + "\n"
     if args.output:
         from os import open as osopen, O_CREAT, O_EXCL, O_WRONLY, O_NOFOLLOW, fdopen
+
         fd = osopen(args.output, O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW, 0o600)
         with fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(encoded)
             handle.flush()
             import os
+
             os.fsync(handle.fileno())
     print(encoded, end="")
     return 2 if report["summary"]["invalid"] else (1 if report["summary"]["reconcile_required"] else 0)

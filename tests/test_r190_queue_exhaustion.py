@@ -1,8 +1,10 @@
 """Exhausted queued work cannot be leased again after recovery/manual requeue."""
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from packsphere.db import Base, GlobalJob
 from packsphere.jobqueue import enqueue, claim, MAX_ATTEMPTS
+
 
 def test_exhausted_job_is_terminal_without_lease(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'db.sqlite'}")
@@ -19,6 +21,7 @@ def test_exhausted_job_is_terminal_without_lease(tmp_path):
         assert job.lease_until is None
         assert job.finished_at is not None
     engine.dispose()
+
 
 def test_exhausted_head_does_not_starve_next_job(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'db.sqlite'}")

@@ -3,6 +3,7 @@
 A held write-freeze must cover every source, including the PostgreSQL dump.
 This module never claims online consistency and never stops remote writers itself.
 """
+
 from __future__ import annotations
 
 import os
@@ -26,37 +27,48 @@ def _exclusive_capture_parent(parent):
     different tree, or silently certify a capture after the lock is detached.
     """
     import fcntl
+
     parent = Path(parent)
-    directory_fd = os.open(parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
-                           getattr(os, 'O_NOFOLLOW', 0))
+    directory_fd = os.open(parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
     fd = None
     try:
         original = os.fstat(directory_fd)
+
         def assert_parent():
             current = parent.lstat()
-            if (not stat.S_ISDIR(current.st_mode) or
-                    (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino)):
-                raise CaptureError('Capture parent directory was replaced while locked')
+            if not stat.S_ISDIR(current.st_mode) or (current.st_dev, current.st_ino) != (
+                original.st_dev,
+                original.st_ino,
+            ):
+                raise CaptureError("Capture parent directory was replaced while locked")
+
         assert_parent()
-        fd = os.open('.packsphere-capture.lock', os.O_RDWR | os.O_CREAT |
-                     getattr(os, 'O_NOFOLLOW', 0), 0o600, dir_fd=directory_fd)
+        fd = os.open(
+            ".packsphere-capture.lock",
+            os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+            dir_fd=directory_fd,
+        )
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
-            raise CaptureError('Capture lock must be a single-link regular file')
+            raise CaptureError("Capture lock must be a single-link regular file")
         os.fchmod(fd, 0o600)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise CaptureError('Another coordinated capture is active at this destination') from exc
+            raise CaptureError("Another coordinated capture is active at this destination") from exc
+
         def assert_lock_identity():
-            current = os.stat('.packsphere-capture.lock', dir_fd=directory_fd,
-                              follow_symlinks=False)
+            current = os.stat(".packsphere-capture.lock", dir_fd=directory_fd, follow_symlinks=False)
             actual = os.fstat(fd)
             identity = lambda x: (x.st_dev, x.st_ino, x.st_nlink)
-            if (identity(before) != identity(actual) or
-                    identity(actual) != identity(current) or
-                    not stat.S_ISREG(current.st_mode)):
-                raise CaptureError('Capture lock pathname changed: replaced while held')
+            if (
+                identity(before) != identity(actual)
+                or identity(actual) != identity(current)
+                or not stat.S_ISREG(current.st_mode)
+            ):
+                raise CaptureError("Capture lock pathname changed: replaced while held")
+
         assert_lock_identity()
         assert_parent()
         try:
@@ -71,7 +83,6 @@ def _exclusive_capture_parent(parent):
         os.close(directory_fd)
 
 
-
 def _revoke_late_completion(target, directory_identity, attestation_identity):
     """Best-effort revoke after a lost distributed lock or freeze.
 
@@ -81,29 +92,29 @@ def _revoke_late_completion(target, directory_identity, attestation_identity):
     """
     fd = None
     try:
-        fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
-                     getattr(os, 'O_NOFOLLOW', 0))
+        fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
         current = os.fstat(fd)
-        if (not stat.S_ISDIR(current.st_mode) or
-                (current.st_dev, current.st_ino) != directory_identity):
+        if not stat.S_ISDIR(current.st_mode) or (current.st_dev, current.st_ino) != directory_identity:
             return
         # A failure to inspect/create/durably write the incomplete marker
         # must not prevent revoking the attestation of this failed capture.
         # A pre-existing marker is never opened for writing or replaced.
         try:
             try:
-                os.stat('.capture-incomplete', dir_fd=fd, follow_symlinks=False)
+                os.stat(".capture-incomplete", dir_fd=fd, follow_symlinks=False)
             except FileNotFoundError:
                 try:
-                    marker_fd = os.open('.capture-incomplete',
-                                        os.O_WRONLY | os.O_CREAT | os.O_EXCL |
-                                        getattr(os, 'O_NOFOLLOW', 0), 0o600,
-                                        dir_fd=fd)
+                    marker_fd = os.open(
+                        ".capture-incomplete",
+                        os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                        0o600,
+                        dir_fd=fd,
+                    )
                 except FileExistsError:
                     pass  # Concurrent creation: preserve the other marker.
                 else:
                     try:
-                        os.write(marker_fd, b'PackSphere incomplete coordinated capture\n')
+                        os.write(marker_fd, b"PackSphere incomplete coordinated capture\n")
                         os.fsync(marker_fd)
                     finally:
                         os.close(marker_fd)
@@ -112,10 +123,13 @@ def _revoke_late_completion(target, directory_identity, attestation_identity):
             # Never let marker I/O errors preserve a published attestation.
             pass
         try:
-            entry = os.stat('recovery-set.json', dir_fd=fd, follow_symlinks=False)
-            if (stat.S_ISREG(entry.st_mode) and entry.st_nlink == 1 and
-                    (entry.st_dev, entry.st_ino) == attestation_identity):
-                os.unlink('recovery-set.json', dir_fd=fd)
+            entry = os.stat("recovery-set.json", dir_fd=fd, follow_symlinks=False)
+            if (
+                stat.S_ISREG(entry.st_mode)
+                and entry.st_nlink == 1
+                and (entry.st_dev, entry.st_ino) == attestation_identity
+            ):
+                os.unlink("recovery-set.json", dir_fd=fd)
         except FileNotFoundError:
             pass
         os.fsync(fd)
@@ -126,14 +140,28 @@ def _revoke_late_completion(target, directory_identity, attestation_identity):
             os.close(fd)
 
 
-def capture(database_file, artifact_root, client, bucket, destination, *,
-            freeze_assertion, configuration=None, secrets=None,
-            secrets_passphrase_file=None, capture_bucket_configuration=True,
-            max_objects=100000, max_bytes=100 * 1024 ** 3,
-            expected_freeze_token=None, verify_local_sources=False,
-            distributed_lock_engine=None, distributed_lock_resource=None,
-            require_distributed_lock=False, require_strict_fencing=False,
-            attestation_hmac_key_file=None):
+def capture(
+    database_file,
+    artifact_root,
+    client,
+    bucket,
+    destination,
+    *,
+    freeze_assertion,
+    configuration=None,
+    secrets=None,
+    secrets_passphrase_file=None,
+    capture_bucket_configuration=True,
+    max_objects=100000,
+    max_bytes=100 * 1024**3,
+    expected_freeze_token=None,
+    verify_local_sources=False,
+    distributed_lock_engine=None,
+    distributed_lock_resource=None,
+    require_distributed_lock=False,
+    require_strict_fencing=False,
+    attestation_hmac_key_file=None,
+):
     """Capture and attest while a caller-enforced freeze remains valid.
 
     freeze_assertion is a callable that MUST verify a real external write barrier
@@ -147,28 +175,26 @@ def capture(database_file, artifact_root, client, bucket, destination, *,
         # Strict mode must produce cryptographically authenticated recovery
         # evidence and capture bucket configuration alongside object bytes.
         if attestation_hmac_key_file is None:
-            raise CaptureError('Strict capture requires an attestation HMAC key file')
+            raise CaptureError("Strict capture requires an attestation HMAC key file")
         if not capture_bucket_configuration:
-            raise CaptureError('Strict capture requires bucket configuration capture')
+            raise CaptureError("Strict capture requires bucket configuration capture")
         try:
             recovery_set._key_material(attestation_hmac_key_file)
         except (OSError, recovery_set.RecoverySetError) as exc:
-            raise CaptureError('Strict capture requires a valid protected attestation key') from exc
+            raise CaptureError("Strict capture requires a valid protected attestation key") from exc
         if expected_freeze_token is None or isinstance(expected_freeze_token, bool):
-            raise CaptureError('Strict capture requires a non-boolean freeze generation token')
+            raise CaptureError("Strict capture requires a non-boolean freeze generation token")
         if not verify_local_sources:
-            raise CaptureError('Strict capture requires local source inventory verification')
+            raise CaptureError("Strict capture requires local source inventory verification")
         if distributed_lock_engine is None:
-            raise CaptureError('Strict capture requires a PostgreSQL distributed lock')
-        if (not isinstance(distributed_lock_resource, str) or
-                not distributed_lock_resource.strip()):
-            raise CaptureError('Strict capture requires a distributed resource identity')
+            raise CaptureError("Strict capture requires a PostgreSQL distributed lock")
+        if not isinstance(distributed_lock_resource, str) or not distributed_lock_resource.strip():
+            raise CaptureError("Strict capture requires a distributed resource identity")
     if not callable(freeze_assertion):
-        raise CaptureError('A callable external freeze assertion is mandatory')
+        raise CaptureError("A callable external freeze assertion is mandatory")
     target = Path(destination).absolute()
-    if (target.is_symlink() or target.exists() or not target.parent.is_dir()
-            or target.parent.is_symlink()):
-        raise CaptureError('Capture destination must be new under a real directory')
+    if target.is_symlink() or target.exists() or not target.parent.is_dir() or target.parent.is_symlink():
+        raise CaptureError("Capture destination must be new under a real directory")
 
     def check():
         proof = freeze_assertion()
@@ -177,46 +203,63 @@ def capture(database_file, artifact_root, client, bucket, destination, *,
         else:
             # Bind every phase to a non-reusable external fencing generation.
             # Booleans, including True == 1, are never valid generation tokens.
-            valid = (type(proof) is type(expected_freeze_token)
-                     and proof == expected_freeze_token)
+            valid = type(proof) is type(expected_freeze_token) and proof == expected_freeze_token
         if not valid:
-            raise CaptureError('Write freeze is not verifiably held for this generation')
+            raise CaptureError("Write freeze is not verifiably held for this generation")
 
     if require_distributed_lock and distributed_lock_engine is None:
-        raise CaptureError('A PostgreSQL distributed capture lock is required')
+        raise CaptureError("A PostgreSQL distributed capture lock is required")
     if distributed_lock_engine is not None:
-        if (not isinstance(distributed_lock_resource, str) or
-                not distributed_lock_resource or len(distributed_lock_resource) > 200):
-            raise CaptureError('Explicit distributed capture resource identity required')
+        if (
+            not isinstance(distributed_lock_resource, str)
+            or not distributed_lock_resource
+            or len(distributed_lock_resource) > 200
+        ):
+            raise CaptureError("Explicit distributed capture resource identity required")
         # An independent advisory-lock namespace avoids collision with mirror
         # publication locks. All cooperating nodes must use the same resource.
         distributed_context = distributed_mirror_lock(
-            distributed_lock_engine, 'coordinated-capture:' + distributed_lock_resource)
+            distributed_lock_engine, "coordinated-capture:" + distributed_lock_resource
+        )
     else:
         if distributed_lock_resource is not None:
-            raise CaptureError('Distributed capture resource supplied without lock engine')
+            raise CaptureError("Distributed capture resource supplied without lock engine")
         distributed_context = nullcontext(lambda: None)
 
     completed_identity = None
     try:
         with distributed_context as assert_distributed_lock:
+
             def guarded_check():
                 assert_distributed_lock()
                 check()
+
             guarded_check()
             # Local lock prevents simultaneous captures from this host; the
             # PostgreSQL session lock serializes cooperating capture hosts.
             with _exclusive_capture_parent(target.parent):
-                result = _capture_locked(target, guarded_check, database_file,
-                                         artifact_root, client, bucket, configuration,
-                                         secrets, secrets_passphrase_file,
-                                         capture_bucket_configuration, max_objects,
-                                         max_bytes, verify_local_sources,
-                                         attestation_hmac_key_file)
+                result = _capture_locked(
+                    target,
+                    guarded_check,
+                    database_file,
+                    artifact_root,
+                    client,
+                    bucket,
+                    configuration,
+                    secrets,
+                    secrets_passphrase_file,
+                    capture_bucket_configuration,
+                    max_objects,
+                    max_bytes,
+                    verify_local_sources,
+                    attestation_hmac_key_file,
+                )
                 directory_info = target.lstat()
-                attestation_info = (target / 'recovery-set.json').lstat()
-                completed_identity = ((directory_info.st_dev, directory_info.st_ino),
-                                      (attestation_info.st_dev, attestation_info.st_ino))
+                attestation_info = (target / "recovery-set.json").lstat()
+                completed_identity = (
+                    (directory_info.st_dev, directory_info.st_ino),
+                    (attestation_info.st_dev, attestation_info.st_ino),
+                )
                 # Keep the local capture mutex held while certifying the last
                 # freeze generation. Otherwise a second local capture may
                 # enter between publication and this last certification.
@@ -232,42 +275,57 @@ def capture(database_file, artifact_root, client, bucket, destination, *,
         raise
 
 
-def _capture_locked(target, check, database_file, artifact_root, client,
-                    bucket, configuration, secrets, secrets_passphrase_file,
-                    capture_bucket_configuration, max_objects, max_bytes, verify_local_sources,
-                    attestation_hmac_key_file=None):
+def _capture_locked(
+    target,
+    check,
+    database_file,
+    artifact_root,
+    client,
+    bucket,
+    configuration,
+    secrets,
+    secrets_passphrase_file,
+    capture_bucket_configuration,
+    max_objects,
+    max_bytes,
+    verify_local_sources,
+    attestation_hmac_key_file=None,
+):
     if target.exists() or target.is_symlink():
-        raise CaptureError('Capture destination was created concurrently')
+        raise CaptureError("Capture destination was created concurrently")
     check()
     # Atomic creation, with no following of a preexisting destination symlink.
     try:
         target.mkdir(mode=0o700)
     except FileExistsError as exc:
-        raise CaptureError('Capture destination was created concurrently') from exc
+        raise CaptureError("Capture destination was created concurrently") from exc
     if not stat.S_ISDIR(target.lstat().st_mode) or target.stat().st_mode & 0o077:
-        raise CaptureError('Unsafe capture destination permissions')
+        raise CaptureError("Unsafe capture destination permissions")
     directory_identity = target.lstat()
+
     def validate_destination():
         current = target.lstat()
-        if (not stat.S_ISDIR(current.st_mode)
-                or (current.st_dev, current.st_ino) != (directory_identity.st_dev, directory_identity.st_ino)):
-            raise CaptureError('Capture destination directory was replaced')
+        if not stat.S_ISDIR(current.st_mode) or (current.st_dev, current.st_ino) != (
+            directory_identity.st_dev,
+            directory_identity.st_ino,
+        ):
+            raise CaptureError("Capture destination directory was replaced")
 
-    bundle = target / 'database-posix.bundle'
-    export = target / 's3-objects'
-    config = target / 'bucket-configuration.json'
-    attestation = target / 'recovery-set.json'
-    incomplete = target / '.capture-incomplete'
+    bundle = target / "database-posix.bundle"
+    export = target / "s3-objects"
+    config = target / "bucket-configuration.json"
+    attestation = target / "recovery-set.json"
+    incomplete = target / ".capture-incomplete"
     # Fail-closed on power loss: a capture is unusable until this marker is
     # removed and fsynced after every verification and the final freeze check.
-    marker_fd = os.open(incomplete, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    marker_fd = os.open(incomplete, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
-        os.write(marker_fd, b'PackSphere incomplete coordinated capture\n')
+        os.write(marker_fd, b"PackSphere incomplete coordinated capture\n")
         os.fsync(marker_fd)
         marker_identity = os.fstat(marker_fd)
     finally:
         os.close(marker_fd)
-    dir_fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+    dir_fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
     try:
         os.fsync(dir_fd)
     finally:
@@ -275,21 +333,36 @@ def _capture_locked(target, check, database_file, artifact_root, client,
     attestation_identity = None
     try:
         baseline = source_consistency.inventory(database_file, artifact_root) if verify_local_sources else None
+
         def witness():
             # Recheck the complete local source at each backend boundary. A
             # cooperative freeze oracle alone cannot detect a rogue local writer.
             if baseline is not None and source_consistency.inventory(database_file, artifact_root) != baseline:
-                raise CaptureError('Local source files changed during capture; refusing attestation')
+                raise CaptureError("Local source files changed during capture; refusing attestation")
+
         check()
-        offline_bundle.create(database_file, artifact_root, bundle, quiesced=True,
-                              configuration=configuration, secrets=secrets,
-                              secrets_passphrase_file=secrets_passphrase_file,
-                              assert_freeze=check)
+        offline_bundle.create(
+            database_file,
+            artifact_root,
+            bundle,
+            quiesced=True,
+            configuration=configuration,
+            secrets=secrets,
+            secrets_passphrase_file=secrets_passphrase_file,
+            assert_freeze=check,
+        )
         witness()
         check()
-        s3_recovery.export_s3(client, bucket, export, all_namespaces=True,
-                              max_objects=max_objects, max_bytes=max_bytes,
-                              verify_source_after=True, assert_freeze=check)
+        s3_recovery.export_s3(
+            client,
+            bucket,
+            export,
+            all_namespaces=True,
+            max_objects=max_objects,
+            max_bytes=max_bytes,
+            verify_source_after=True,
+            assert_freeze=check,
+        )
         witness()
         check()
         if capture_bucket_configuration:
@@ -298,30 +371,39 @@ def _capture_locked(target, check, database_file, artifact_root, client,
         check()
         check()
         # Filesystem durability for top-level entries before attestation.
-        parent_fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        parent_fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
         try:
             os.fsync(parent_fd)
         finally:
             os.close(parent_fd)
-        recovery_set.create(bundle, export, attestation, writers_stopped=True,
-                            bucket_configuration=config if capture_bucket_configuration else None,
-                            hmac_key_file=attestation_hmac_key_file)
+        recovery_set.create(
+            bundle,
+            export,
+            attestation,
+            writers_stopped=True,
+            bucket_configuration=config if capture_bucket_configuration else None,
+            hmac_key_file=attestation_hmac_key_file,
+        )
         # Only our own attestation may be retired if a later phase fails.
         evidence_info = attestation.lstat()
         if not stat.S_ISREG(evidence_info.st_mode) or evidence_info.st_nlink != 1:
-            raise CaptureError('Capture attestation must be a single-link regular file')
+            raise CaptureError("Capture attestation must be a single-link regular file")
         attestation_identity = (evidence_info.st_dev, evidence_info.st_ino)
         witness()
         check()
-        result = recovery_set.verify(attestation, bundle, export,
-                                     bucket_configuration=config if capture_bucket_configuration else None,
-                                     hmac_key_file=attestation_hmac_key_file,
-                                     require_authentication=attestation_hmac_key_file is not None)
-        if not isinstance(result, dict) or result.get('verified') is not True:
-            raise CaptureError('Recovery set verification did not explicitly succeed')
+        result = recovery_set.verify(
+            attestation,
+            bundle,
+            export,
+            bucket_configuration=config if capture_bucket_configuration else None,
+            hmac_key_file=attestation_hmac_key_file,
+            require_authentication=attestation_hmac_key_file is not None,
+        )
+        if not isinstance(result, dict) or result.get("verified") is not True:
+            raise CaptureError("Recovery set verification did not explicitly succeed")
         check()
         # Make both the completed attestation and its directory entry durable.
-        fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
         try:
             os.fsync(fd)
         finally:
@@ -332,57 +414,65 @@ def _capture_locked(target, check, database_file, artifact_root, client,
         # Finalize through a descriptor of the original capture directory.
         # Checking the path and then unlinking by path would allow a rename or
         # symlink swap to redirect removal to an unrelated recovery set.
-        final_fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
-                           getattr(os, 'O_NOFOLLOW', 0))
+        final_fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
         try:
             original = os.fstat(final_fd)
             if (original.st_dev, original.st_ino) != (directory_identity.st_dev, directory_identity.st_ino):
-                raise CaptureError('Capture destination directory was replaced before finalization')
+                raise CaptureError("Capture destination directory was replaced before finalization")
             validate_destination()
-            marker_info = os.stat('.capture-incomplete', dir_fd=final_fd,
-                                  follow_symlinks=False)
-            if (not stat.S_ISREG(marker_info.st_mode) or marker_info.st_nlink != 1
-                    or marker_info.st_dev != marker_identity.st_dev
-                    or marker_info.st_ino != marker_identity.st_ino
-                    or marker_info.st_ctime_ns != marker_identity.st_ctime_ns
-                    or marker_info.st_mtime_ns != marker_identity.st_mtime_ns
-                    or marker_info.st_size != marker_identity.st_size):
-                raise CaptureError('Capture completion marker was replaced')
+            marker_info = os.stat(".capture-incomplete", dir_fd=final_fd, follow_symlinks=False)
+            if (
+                not stat.S_ISREG(marker_info.st_mode)
+                or marker_info.st_nlink != 1
+                or marker_info.st_dev != marker_identity.st_dev
+                or marker_info.st_ino != marker_identity.st_ino
+                or marker_info.st_ctime_ns != marker_identity.st_ctime_ns
+                or marker_info.st_mtime_ns != marker_identity.st_mtime_ns
+                or marker_info.st_size != marker_identity.st_size
+            ):
+                raise CaptureError("Capture completion marker was replaced")
             try:
-                os.unlink('.capture-incomplete', dir_fd=final_fd)
+                os.unlink(".capture-incomplete", dir_fd=final_fd)
                 os.fsync(final_fd)
                 witness()
                 check()
                 validate_destination()
-                return {'complete': True, 'attestation': str(attestation),
-                        'bundle': str(bundle), 's3_export': str(export),
-                        'bucket_configuration': str(config) if capture_bucket_configuration else None}
+                return {
+                    "complete": True,
+                    "attestation": str(attestation),
+                    "bundle": str(bundle),
+                    "s3_export": str(export),
+                    "bucket_configuration": str(config) if capture_bucket_configuration else None,
+                }
             except BaseException:
                 # Retain the original directory descriptor even if its path
                 # was renamed during finalization. Never leave that directory
                 # certified after a failed last-phase check.
                 try:
                     try:
-                        os.stat('.capture-incomplete', dir_fd=final_fd,
-                                follow_symlinks=False)
+                        os.stat(".capture-incomplete", dir_fd=final_fd, follow_symlinks=False)
                     except FileNotFoundError:
-                        marker_fd = os.open('.capture-incomplete', os.O_WRONLY |
-                                            os.O_CREAT | os.O_EXCL |
-                                            getattr(os, 'O_NOFOLLOW', 0),
-                                            0o600, dir_fd=final_fd)
+                        marker_fd = os.open(
+                            ".capture-incomplete",
+                            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                            0o600,
+                            dir_fd=final_fd,
+                        )
                         try:
-                            os.write(marker_fd, b'PackSphere incomplete coordinated capture\n')
+                            os.write(marker_fd, b"PackSphere incomplete coordinated capture\n")
                             os.fsync(marker_fd)
                         finally:
                             os.close(marker_fd)
                 except OSError:
                     pass
                 try:
-                    evidence = os.stat('recovery-set.json', dir_fd=final_fd,
-                                       follow_symlinks=False)
-                    if (stat.S_ISREG(evidence.st_mode) and evidence.st_nlink == 1
-                            and (evidence.st_dev, evidence.st_ino) == attestation_identity):
-                        os.unlink('recovery-set.json', dir_fd=final_fd)
+                    evidence = os.stat("recovery-set.json", dir_fd=final_fd, follow_symlinks=False)
+                    if (
+                        stat.S_ISREG(evidence.st_mode)
+                        and evidence.st_nlink == 1
+                        and (evidence.st_dev, evidence.st_ino) == attestation_identity
+                    ):
+                        os.unlink("recovery-set.json", dir_fd=final_fd)
                     os.fsync(final_fd)
                 except OSError:
                     pass
@@ -394,30 +484,33 @@ def _capture_locked(target, check, database_file, artifact_root, client,
         # pathname that may have been swapped for a symlink during capture.
         # A failed cleanup never masks the original exception.
         try:
-            directory_fd = os.open(target, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) |
-                                   getattr(os, 'O_NOFOLLOW', 0))
+            directory_fd = os.open(target, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
             try:
                 current = os.fstat(directory_fd)
                 if (current.st_dev, current.st_ino) == (directory_identity.st_dev, directory_identity.st_ino):
                     try:
-                        marker_info = os.stat('.capture-incomplete', dir_fd=directory_fd,
-                                              follow_symlinks=False)
+                        marker_info = os.stat(".capture-incomplete", dir_fd=directory_fd, follow_symlinks=False)
                     except FileNotFoundError:
-                        marker_fd = os.open('.capture-incomplete', os.O_WRONLY | os.O_CREAT |
-                                            os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0),
-                                            0o600, dir_fd=directory_fd)
+                        marker_fd = os.open(
+                            ".capture-incomplete",
+                            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                            0o600,
+                            dir_fd=directory_fd,
+                        )
                         try:
-                            os.write(marker_fd, b'PackSphere incomplete coordinated capture\n')
+                            os.write(marker_fd, b"PackSphere incomplete coordinated capture\n")
                             os.fsync(marker_fd)
                         finally:
                             os.close(marker_fd)
                     if attestation_identity is not None:
                         try:
-                            evidence = os.stat('recovery-set.json', dir_fd=directory_fd,
-                                               follow_symlinks=False)
-                            if (stat.S_ISREG(evidence.st_mode) and evidence.st_nlink == 1 and
-                                    (evidence.st_dev, evidence.st_ino) == attestation_identity):
-                                os.unlink('recovery-set.json', dir_fd=directory_fd)
+                            evidence = os.stat("recovery-set.json", dir_fd=directory_fd, follow_symlinks=False)
+                            if (
+                                stat.S_ISREG(evidence.st_mode)
+                                and evidence.st_nlink == 1
+                                and (evidence.st_dev, evidence.st_ino) == attestation_identity
+                            ):
+                                os.unlink("recovery-set.json", dir_fd=directory_fd)
                         except FileNotFoundError:
                             pass
                     os.fsync(directory_fd)

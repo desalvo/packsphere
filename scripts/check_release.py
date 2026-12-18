@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fail-closed release metadata validator (also effective with Python -O)."""
+
 from pathlib import Path
 import re
 
@@ -24,8 +25,10 @@ def check(root: Path = ROOT) -> str:
     require('"VERSION"' in wizard and '"REVISION"' in wizard, "Wizard image must track revision")
     packaging = (root / "packaging/build.sh").read_text(encoding="utf-8")
     require("$(cat REVISION)" in packaging, "OS package revision must track release")
-    require(re.search(r"packsphere:0\.1\.0-r[0-9]+", workflow + wizard) is None,
-            "Hardcoded release image in workflow or wizard")
+    require(
+        re.search(r"packsphere:0\.1\.0-r[0-9]+", workflow + wizard) is None,
+        "Hardcoded release image in workflow or wizard",
+    )
     for manifest in sorted(p for p in (root / "deploy").rglob("*") if p.is_file() and p.suffix in {".yaml", ".yml"}):
         images = IMAGE_PATTERN.findall(manifest.read_text(encoding="utf-8"))
         require(all(tag == release for tag in images), f"Stale image in {manifest.relative_to(root)}")

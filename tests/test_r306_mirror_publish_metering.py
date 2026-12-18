@@ -1,4 +1,5 @@
 """r306 regression: authenticated mirror diagnostics and successful publish metering."""
+
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from packsphere.app import create_app
@@ -8,25 +9,41 @@ from packsphere.mirror_job_reports import write_report
 
 
 def test_authenticated_mirror_report_download(tmp_path):
-    settings = Settings(database_url=f"sqlite:///{tmp_path/'db.sqlite'}", storage_root=str(tmp_path/'storage'), jwt_secret='a-strong-test-secret-for-r306-long-enough', bootstrap_user='admin', bootstrap_password='StrongPassword123!')
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'db.sqlite'}",
+        storage_root=str(tmp_path / "storage"),
+        jwt_secret="a-strong-test-secret-for-r306-long-enough",
+        bootstrap_user="admin",
+        bootstrap_password="StrongPassword123!",
+    )
     with TestClient(create_app(settings)) as client:
-        token = client.post('/api/login', json={'username':'admin','password':'StrongPassword123!'}).json()['access_token']
-        headers = {'Authorization': 'Bearer ' + token}
-        assert client.put('/api/admin/mirrors',json={'mirrors':[{'name':'mirror1','protocol':'https','url':'https://example.org/repo/'}]}, headers=headers).status_code == 200
-        job_id = client.post('/api/admin/mirrors/mirror1/run', headers=headers).json()['job_id']
-        write_report(settings.storage_root, job_id, {'status':'running','files':2,'secret':'must-not-leak'})
-        url = f'/api/admin/mirrors/jobs/{job_id}/download'
+        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
+            "access_token"
+        ]
+        headers = {"Authorization": "Bearer " + token}
+        assert (
+            client.put(
+                "/api/admin/mirrors",
+                json={"mirrors": [{"name": "mirror1", "protocol": "https", "url": "https://example.org/repo/"}]},
+                headers=headers,
+            ).status_code
+            == 200
+        )
+        job_id = client.post("/api/admin/mirrors/mirror1/run", headers=headers).json()["job_id"]
+        write_report(settings.storage_root, job_id, {"status": "running", "files": 2, "secret": "must-not-leak"})
+        url = f"/api/admin/mirrors/jobs/{job_id}/download"
         assert client.get(url).status_code == 401
         result = client.get(url, headers=headers)
         assert result.status_code == 200
-        assert result.json()['progress']['files'] == 2
-        assert 'secret' not in result.text
-        assert result.headers['content-disposition'].endswith(f'mirror-job-{job_id}.json"')
+        assert result.json()["progress"]["files"] == 2
+        assert "secret" not in result.text
+        assert result.headers["content-disposition"].endswith(f'mirror-job-{job_id}.json"')
 
 
 def test_gui_download_uses_authorized_fetch_not_navigation():
     from pathlib import Path
-    js = (Path(__file__).resolve().parents[1] / 'packsphere/static/site.js').read_text()
+
+    js = (Path(__file__).resolve().parents[1] / "packsphere/static/site.js").read_text()
     assert "download.onclick=async()=>{try{const r=await fetch(" in js
     assert "headers:{Authorization:'Bearer '+token}" in js
     assert "window.location.href='/api/admin/mirrors/jobs/'" not in js
@@ -35,7 +52,8 @@ def test_gui_download_uses_authorized_fetch_not_navigation():
 
 def test_publish_metering_code_uses_generation_identity():
     from pathlib import Path
-    app = ''.join((Path(__file__).resolve().parents[1] / 'packsphere/app.py').read_text().split()).replace('\"', "'")
-    assert app.count('account_repository_publish(db,tenant.id,result)') == 2
+
+    app = "".join((Path(__file__).resolve().parents[1] / "packsphere/app.py").read_text().split()).replace('"', "'")
+    assert app.count("account_repository_publish(db,tenant.id,result)") == 2
     assert "f'repository-publish:{tenant_id}:{generation}'" in app
     assert "'publish_jobs',1" in app

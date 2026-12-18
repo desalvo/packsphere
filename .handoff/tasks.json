@@ -13,7 +13,8 @@
     "status": "in_progress",
     "evidence": [
       "CI run 50343976483 failed at ruff check .; check_release passed, pytest skipped, docker/packages skipped.",
-      "New staged quality gate preserves all 1763 recorded Ruff findings as debt; full lint remains blocking for release tags. CI on next commit unverified."
+      "New staged quality gate preserves all 1763 recorded Ruff findings as debt; full lint remains blocking for release tags. CI on next commit unverified.",
+      "Ruff format-only preview 50347995484: 406 files, 1554 tests passed; remaining 403 Ruff diagnostics. Full clean lint and CI on new source commit pending."
     ]
   },
   {

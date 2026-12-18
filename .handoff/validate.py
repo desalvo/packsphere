@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """UAHP structural checks; no network, release or readiness assertions."""
+
 import json
 import re
 import subprocess
@@ -7,17 +8,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / ".handoff"
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
 def ref_path(value):
     require(isinstance(value, str) and value, "Invalid referenced path")
     path = (ROOT / value).resolve()
     require(path.is_relative_to(ROOT) and path.exists(), "Missing or unsafe reference: " + value)
+
+
 def validate():
-    for path in ["AGENTS.md", "CLAUDE.md", "HANDOFF.md", "AI_RESUME_PROMPTS.md", ".handoff/PROTOCOL.md", ".handoff/state.schema.json"]:
+    for path in [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "HANDOFF.md",
+        "AI_RESUME_PROMPTS.md",
+        ".handoff/PROTOCOL.md",
+        ".handoff/state.schema.json",
+    ]:
         ref_path(path)
     state = read_json(BASE / "state.json")
     schema = read_json(BASE / "state.schema.json")
@@ -30,7 +46,9 @@ def validate():
     require(isinstance(state["last_agent"], str) and bool(state["last_agent"]), "Missing agent")
     require(isinstance(state["summary"], str) and bool(state["summary"]), "Missing summary")
     require(isinstance(state["ci_status"], str) and bool(state["ci_status"]), "Missing CI status")
-    require(isinstance(state["evidence"], list) and all(isinstance(x, str) for x in state["evidence"]), "Invalid evidence")
+    require(
+        isinstance(state["evidence"], list) and all(isinstance(x, str) for x in state["evidence"]), "Invalid evidence"
+    )
     sha = state["baseline_source_commit"]
     if sha is not None:
         require(bool(re.fullmatch(r"[0-9a-f]{40}", sha)), "Invalid source SHA")
@@ -41,7 +59,9 @@ def validate():
     p = state["progress_percent"]
     require(p is None or (type(p) in (float, int) and 0 <= p <= 100), "Invalid progress")
     require(isinstance(state["progress_basis"], str) and bool(state["progress_basis"]), "Missing progress basis")
-    require(re.fullmatch(r"[A-Za-z0-9._-]+\.md", state["library_backup_filename"]) is not None, "Invalid backup filename")
+    require(
+        re.fullmatch(r"[A-Za-z0-9._-]+\.md", state["library_backup_filename"]) is not None, "Invalid backup filename"
+    )
     require(isinstance(state["detail_paths"], list), "Invalid detail paths")
     for path in state["detail_paths"]:
         ref_path(path)
@@ -55,13 +75,17 @@ def validate():
         require(isinstance(task["title"], str) and task["title"], "Missing task title")
         require(isinstance(task["evidence"], list), "Missing task evidence")
         require(task["status"] != "done" or bool(task["evidence"]), "Done task requires evidence")
-    events = [json.loads(line) for line in (BASE / "history.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    events = [
+        json.loads(line) for line in (BASE / "history.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     require(bool(events), "History is empty")
     require(len({e["id"] for e in events}) == len(events), "Duplicate event IDs")
     require(all(e["repository"] == state["repository"] for e in events), "Mixed repository history")
     require(all(e.get("agent") and e.get("at") and e.get("summary") for e in events), "Incomplete event")
     require(events[-1]["baseline_source_commit"] == sha, "History and state baseline mismatch")
     print("UAHP structure: PASS (not an application/CI/release certification)")
+
+
 if __name__ == "__main__":
     try:
         validate()

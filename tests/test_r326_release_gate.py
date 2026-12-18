@@ -1,4 +1,5 @@
 """Release-gate safety regressions, including optimized Python execution."""
+
 import shutil
 import subprocess
 import sys
@@ -10,7 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _fixture(tmp_path):
-    for rel in ["VERSION", "REVISION", ".github/workflows/ci.yml", "scripts/install_packsphere.py", "packaging/build.sh"]:
+    for rel in [
+        "VERSION",
+        "REVISION",
+        ".github/workflows/ci.yml",
+        "scripts/install_packsphere.py",
+        "packaging/build.sh",
+    ]:
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, target)

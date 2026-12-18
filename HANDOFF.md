@@ -49,3 +49,7 @@ All **12 complete PDF manuals** for r326 are published as ordinary `docs/PackSph
 On GitHub commit `09216b1652ae28db161083c326ee16635829729c`, [quality workflow 50348757012](https://github.com/desalvo/packsphere/actions/runs/50348757012) **PASSED in all four jobs**: pytest/coverage, complete-PDF verification for all 12 bilingual manuals, DEB, RPM and Docker. [PDF workflow 50348756958](https://github.com/desalvo/packsphere/actions/runs/50348756958) also passed. Direct single-file PDF downloads are indexed at [docs/MANUALS.md](docs/MANUALS.md). The internal chunk directories are not the manuals.
 
 Status: **pre-RC**. Ruff's original 1,763 violations were reduced to 403 only in a **tested disposable formatter preview**, not yet applied to authoritative `main`. Release tag still demands clean full Ruff; B08–B13 and live PostgreSQL/S3/HA/DR remain open.
+
+## Verified Ruff formatting checkpoint — 2026-12-18
+
+**406 Python files** imported from passing Ruff format-only preview [50347995484](https://github.com/desalvo/packsphere/actions/runs/50347995484), matching all blob hashes. **1554 tests passed** (2 warnings), legacy Ruff diagnostics reduced **1763 → 403**. CI on this exact formatted commit remains pending. Mandatory full clean Ruff release gate, B08–B13, PostgreSQL/S3 and HA/DR gates remain open. See [Ruff evidence](docs/validation/ruff-formatting-evidence.md). GitHub main is authoritative; Library is only backup.

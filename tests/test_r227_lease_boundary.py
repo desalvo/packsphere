@@ -1,4 +1,5 @@
 """An expired lease is never admitted as a still-running worker."""
+
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -10,7 +11,7 @@ def test_exact_deadline_recovers_and_rejects_old_owner(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'boundary.db'}")
     Base.metadata.create_all(engine)
     with Session(engine) as session:
-        job_id = enqueue(session, 'backup', {})
+        job_id = enqueue(session, "backup", {})
         job = claim(session)
         old_token = job.lease_token
         deadline = datetime.now(timezone.utc) + timedelta(seconds=100)

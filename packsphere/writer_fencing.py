@@ -5,6 +5,7 @@ captured. PostgreSQL shared advisory locks held by writers conflict with the
 exclusive advisory lock held by coordinated_capture.capture. This protocol
 cannot stop direct S3, POSIX or database writes from non-participating actors.
 """
+
 from contextlib import contextmanager
 
 from sqlalchemy import text
@@ -18,8 +19,8 @@ class WriterFenceBusy(RuntimeError):
 
 def writer_lock_key(resource):
     if not isinstance(resource, str) or not resource.strip() or len(resource) > 200:
-        raise ValueError('A nonempty distributed resource identity is required')
-    return mirror_lock_key('coordinated-capture:' + resource)
+        raise ValueError("A nonempty distributed resource identity is required")
+    return mirror_lock_key("coordinated-capture:" + resource)
 
 
 @contextmanager
@@ -32,20 +33,19 @@ def coordinated_writer_lock(engine, resource):
     form of the same PostgreSQL advisory key.
     """
     key = writer_lock_key(resource)
-    if engine.dialect.name != 'postgresql':
-        raise WriterFenceBusy('Coordinated writer fencing requires PostgreSQL')
+    if engine.dialect.name != "postgresql":
+        raise WriterFenceBusy("Coordinated writer fencing requires PostgreSQL")
     with engine.connect() as connection:
         try:
-            acquired = connection.scalar(
-                text('SELECT pg_try_advisory_lock_shared(:key)'), {'key': key})
+            acquired = connection.scalar(text("SELECT pg_try_advisory_lock_shared(:key)"), {"key": key})
             connection.commit()
         except BaseException:
             connection.invalidate()
             raise
         if acquired is not True:
-            raise WriterFenceBusy('A coordinated capture is active for this resource')
+            raise WriterFenceBusy("A coordinated capture is active for this resource")
         try:
-            pid = connection.scalar(text('SELECT pg_backend_pid()'))
+            pid = connection.scalar(text("SELECT pg_backend_pid()"))
             connection.commit()
         except BaseException:
             # The shared session lock was acquired already. Never return an
@@ -55,12 +55,13 @@ def coordinated_writer_lock(engine, resource):
 
         def assert_writer_lock():
             try:
-                current = connection.scalar(text('SELECT pg_backend_pid()'))
+                current = connection.scalar(text("SELECT pg_backend_pid()"))
                 connection.commit()
                 if current != pid:
                     connection.invalidate()
-                    raise WriterFenceBusy('Writer fencing session changed')
-                held = connection.scalar(text('''
+                    raise WriterFenceBusy("Writer fencing session changed")
+                held = connection.scalar(
+                    text("""
                     SELECT EXISTS (
                       SELECT 1 FROM pg_locks
                       WHERE locktype='advisory' AND pid=pg_backend_pid()
@@ -68,16 +69,18 @@ def coordinated_writer_lock(engine, resource):
                         AND classid=((CAST(:key AS bigint) >> 32) & 4294967295)::oid
                         AND objid=(CAST(:key AS bigint) & 4294967295)::oid
                         AND objsubid=1 AND granted
-                    )'''), {'key': key})
+                    )"""),
+                    {"key": key},
+                )
                 connection.commit()
                 if held is not True:
                     connection.invalidate()
-                    raise WriterFenceBusy('Writer advisory lock is no longer held')
+                    raise WriterFenceBusy("Writer advisory lock is no longer held")
             except WriterFenceBusy:
                 raise
             except Exception as exc:
                 connection.invalidate()
-                raise WriterFenceBusy('Cannot verify writer fencing session') from exc
+                raise WriterFenceBusy("Cannot verify writer fencing session") from exc
 
         try:
             assert_writer_lock()
@@ -86,11 +89,10 @@ def coordinated_writer_lock(engine, resource):
         finally:
             if not connection.invalidated:
                 try:
-                    released = connection.scalar(
-                        text('SELECT pg_advisory_unlock_shared(:key)'), {'key': key})
+                    released = connection.scalar(text("SELECT pg_advisory_unlock_shared(:key)"), {"key": key})
                     connection.commit()
                     if released is not True:
-                        raise WriterFenceBusy('Writer lock was not owned at release')
+                        raise WriterFenceBusy("Writer lock was not owned at release")
                 except BaseException:
                     try:
                         connection.rollback()

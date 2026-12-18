@@ -571,3 +571,10 @@ reali. La chiusura DR resta subordinata ai gate documentati in
 - Tenant mirror and native package mirror downloads now use shared metered streaming, supporting HEAD and single HTTP ranges; SHA-256 and no-store retained.
 - Regression tests: 7/7 selected pass; Python compilation and ZIP validation separately recorded.
 - Product weighted estimate: 43.7% (84.82/194), planning-grade only. B08–B13 and RC gates remain open; live socket, PostgreSQL/S3, Ruff and full suite not validated.
+
+## GitHub r326 — 2026-12-18 Ruff formatting checkpoint
+
+- 406 Python files reformatted; 406/406 Git blob SHA-1 matches passing disposable preview 50347995484.
+- 1554 tests passed, 2 warnings in preview; Ruff findings reduced 1763 to 403, full release lint still failing.
+- Normalized the historical F811 line references for formatting-safe nonregression checks; no lint debt inflation. Exact GitHub post-commit CI is pending.
+- B08–B13 and live PostgreSQL/S3, HA/DR acceptance remain unfinished. Weighted progress 44.2% (85.82/194) unchanged. No RC, tag, release or production deployment performed.

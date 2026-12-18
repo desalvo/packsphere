@@ -1,4 +1,5 @@
 """Offline signer rotation plan: prepare -> overlap -> retire; never handles private keys."""
+
 from __future__ import annotations
 import argparse
 import hashlib
@@ -13,7 +14,9 @@ SCHEMA = "packsphere-signer-rotation-v1"
 
 
 def _digest(payload: dict) -> str:
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    ).hexdigest()
 
 
 def create_plan(current: set[str], incoming: set[str]) -> dict:
@@ -84,7 +87,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
-            current = args.current.split(","); incoming = args.replacement.split(",")
+            current = args.current.split(",")
+            incoming = args.replacement.split(",")
             if any(not x or x.strip() != x for x in current + incoming):
                 raise SigningPolicyError("Malformed signer list")
             _write_new(Path(args.output), create_plan(set(current), set(incoming)))
@@ -101,6 +105,7 @@ def main(argv=None) -> int:
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"Signer rotation rejected: {exc}", file=sys.stderr)
         return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

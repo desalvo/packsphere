@@ -1,4 +1,5 @@
 """Database-backed global queue with bounded admission and recoverable leases."""
+
 import json
 import secrets
 from datetime import datetime, timezone, timedelta
@@ -9,6 +10,7 @@ DEFAULT_LEASE_SECONDS = 3600
 MAX_ATTEMPTS = 3
 MAX_LEASE_SECONDS = 86400
 MAX_CONCURRENT_JOBS = 128
+
 
 def validate_lease_seconds(value):
     """Reject invalid lease durations before mutating or locking a job."""
@@ -23,11 +25,13 @@ def validate_concurrency(value):
         raise ValueError("max_concurrent_jobs must be an integer from 1 to 128")
     return value
 
+
 def configured_concurrency(option, default):
     if option is None:
         return validate_concurrency(default)
     raw = option.value
     return validate_concurrency(raw)
+
 
 def utcnow():
     return datetime.now(timezone.utc)
@@ -52,6 +56,7 @@ def aware_utc(value):
     if value is None:
         return None
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
 
 def enqueue_in_transaction(db, kind, payload, owner_id=None):
     """Stage a queued job in the caller's business transaction.
@@ -86,10 +91,17 @@ def enqueue(db, kind, payload, owner_id=None):
         db.rollback()
         raise
 
+
 def recover_expired(db, now=None):
     """Recover abandoned work while holding the admission lock in claim()."""
     now = now if now is not None else lease_now(db)
-    stale = list(db.scalars(select(GlobalJob).where(GlobalJob.status == "running", GlobalJob.lease_until <= now).with_for_update(skip_locked=True)))
+    stale = list(
+        db.scalars(
+            select(GlobalJob)
+            .where(GlobalJob.status == "running", GlobalJob.lease_until <= now)
+            .with_for_update(skip_locked=True)
+        )
+    )
     for job in stale:
         job.status = "failed" if job.attempts >= MAX_ATTEMPTS else "queued"
         job.last_error = "Worker lease expired"
@@ -103,6 +115,7 @@ def recover_expired(db, now=None):
             job.started_at = None
     db.flush()
     return len(stale)
+
 
 def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
     try:
@@ -129,9 +142,7 @@ def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
         # Reject already-exhausted queued records under the same admission lock.
         # This covers administrative requeues and legacy rows whose attempt count
         # was not checked during an earlier recovery. Never issue a fourth lease.
-        exhausted = select(GlobalJob).where(
-            GlobalJob.status == "queued", GlobalJob.attempts >= MAX_ATTEMPTS
-        )
+        exhausted = select(GlobalJob).where(GlobalJob.status == "queued", GlobalJob.attempts >= MAX_ATTEMPTS)
         if db.bind.dialect.name == "postgresql":
             exhausted = exhausted.with_for_update(skip_locked=True)
         for abandoned in db.scalars(exhausted):
@@ -161,12 +172,20 @@ def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
         db.rollback()
         raise
 
+
 def renew(db, job_id, lease_seconds=DEFAULT_LEASE_SECONDS, *, token=None):
     try:
         validate_lease_seconds(lease_seconds)
         job = db.scalar(select(GlobalJob).where(GlobalJob.id == job_id).with_for_update())
         now = lease_now(db)
-        if not job or job.status != "running" or not job.lease_until or aware_utc(job.lease_until) <= now or not token or not secrets.compare_digest(job.lease_token or "", token):
+        if (
+            not job
+            or job.status != "running"
+            or not job.lease_until
+            or aware_utc(job.lease_until) <= now
+            or not token
+            or not secrets.compare_digest(job.lease_token or "", token)
+        ):
             db.rollback()
             return False
         job.lease_until = now + timedelta(seconds=lease_seconds)
@@ -176,15 +195,23 @@ def renew(db, job_id, lease_seconds=DEFAULT_LEASE_SECONDS, *, token=None):
         db.rollback()
         raise
 
+
 def finish(db, job_id, success=True, error=None, *, token=None):
     try:
         job = db.scalar(select(GlobalJob).where(GlobalJob.id == job_id).with_for_update())
         now = lease_now(db)
-        if not job or job.status != "running" or not job.lease_until or aware_utc(job.lease_until) <= now or not token or not secrets.compare_digest(job.lease_token or "", token):
+        if (
+            not job
+            or job.status != "running"
+            or not job.lease_until
+            or aware_utc(job.lease_until) <= now
+            or not token
+            or not secrets.compare_digest(job.lease_token or "", token)
+        ):
             db.rollback()
             return False
         job.status = "completed" if success else "failed"
-        job.last_error = (str(error)[:500] if error else None)
+        job.last_error = str(error)[:500] if error else None
         job.lease_until = None
         job.lease_token = None
         job.finished_at = now

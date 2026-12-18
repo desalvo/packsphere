@@ -3,6 +3,7 @@
 
 Read newline-delimited paths from stdin (git diff HEAD^ HEAD --name-only).
 """
+
 from __future__ import annotations
 
 import sys
@@ -13,10 +14,7 @@ REQUIRED = {"HANDOFF.md", ".handoff/state.json", ".handoff/history.jsonl"}
 
 
 def validate(changed: set[str]) -> list[str]:
-    code_changed = any(
-        name.startswith(CODE_PREFIXES) or name in CODE_FILES
-        for name in changed
-    )
+    code_changed = any(name.startswith(CODE_PREFIXES) or name in CODE_FILES for name in changed)
     if not code_changed:
         return []
     return sorted(REQUIRED - changed)

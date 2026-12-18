@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconstruct byte-exact PDF manuals from Git-stored binary chunks."""
+
 import argparse
 import hashlib
 import json
@@ -24,8 +25,9 @@ def restore(check_only=False):
         temporary = None
         try:
             if not check_only:
-                with tempfile.NamedTemporaryFile(prefix=".pdf-restore-", suffix=".tmp",
-                        dir=DEST, delete=False) as handle:
+                with tempfile.NamedTemporaryFile(
+                    prefix=".pdf-restore-", suffix=".tmp", dir=DEST, delete=False
+                ) as handle:
                     temporary = Path(handle.name)
                     for i in range(entry["parts"]):
                         part = PARTS / name / f"{i:03}.part"

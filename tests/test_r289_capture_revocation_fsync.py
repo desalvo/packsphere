@@ -1,4 +1,5 @@
 """Revocation must continue even when marker durability cannot be confirmed."""
+
 from unittest.mock import patch
 
 from packsphere import coordinated_capture as cc

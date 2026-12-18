@@ -1,4 +1,5 @@
 """Ensure app/CI code changes cannot omit the portable handoff checkpoint."""
+
 from scripts.check_handoff_commit import REQUIRED, validate
 
 

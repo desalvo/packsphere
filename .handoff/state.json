@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "2199d74e027bb109b577e217512400ff5fda9c0f",
+  "baseline_source_commit": "e6bfb7aa9924c9b07ff9e83726224fd5628c693d",
   "status": "active",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "GitHub remains canonical; PackSphere r326 source and all 12 complete bilingual PDFs directly accessible in docs/; docs/MANUALS.md indexed in README. Quality CI 50348757012 passed all 4 jobs on source/docs commit 09216b1 (quality including 12 complete PDF validation, pytest/coverage, DEB, RPM, Docker). Ruff full release cleanliness and B08–B13/infrastructure/HA/DR gates remain open.",
+  "summary": "GitHub remains canonical: 406 Python files formatted in one verified source checkpoint; 406/406 blob SHA-1 match Ruff preview artifact. Ruff diagnostics reduced from 1763 to 403 in disposable preview; 1554 tests passed, 2 warnings. Exact new commit CI pending; full clean Ruff mandatory for RC.",
   "progress_percent": 44.2,
   "progress_basis": "Historical r326 weighted product scope estimate: 85.82/194 points. Not an RC or coverage percentage; imports and handoff do not increase weighted completion.",
-  "ci_status": "Quality & packages 50348757012 on 09216b1652ae28db161083c326ee16635829729c: SUCCESS (quality, DEB, RPM, Docker); manual workflow 50348756958 SUCCESS. Ruff legacy non-regression PASS, but strict release Ruff still open.",
+  "ci_status": "Pre-commit Ruff format preview 50347995484 SUCCESS, 1554 tests passed 2 warnings, 403 Ruff diagnostics. GitHub quality/DEB/RPM/Docker succeeded on earlier commit; formatted checkpoint CI pending. No RC claim.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -20,7 +20,9 @@
     "Ruff 1763 diagnostics by file/code/message from GitHub Actions run 50343976483; staged regression gate and full tag lint gate introduced",
     "CI run 50346332158 Ruff nonregression PASS; pytest collection error (scripts path and PyYAML dev extra)",
     "Verified GitHub main has 12 complete standalone PDF files docs/PackSphere-*.pdf, ~3.6 MB each; CI manual verification added",
-    "https://github.com/desalvo/packsphere/actions/runs/50348757012 SUCCESS: quality, DEB, RPM, Docker on exact manual-index commit 09216b1; full 12-PDF pypdf check PASS"
+    "https://github.com/desalvo/packsphere/actions/runs/50348757012 SUCCESS: quality, DEB, RPM, Docker on exact manual-index commit 09216b1; full 12-PDF pypdf check PASS",
+    "Ruff format preview: https://github.com/desalvo/packsphere/actions/runs/50347995484 (success; 406 files formatted, 1554 tests passed 2 warnings; 403 diagnostics)",
+    "Imported 406/406 independently SHA-1 verified Ruff-formatted file blobs into Git tree based on latest main e6bfb7aa9924c9b07ff9e83726224fd5628c693d"
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

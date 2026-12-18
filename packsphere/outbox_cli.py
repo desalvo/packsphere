@@ -1,4 +1,5 @@
 """Operational CLI for transactional usage outbox; no direct external side effects."""
+
 import argparse
 import json
 from sqlalchemy import select
@@ -11,12 +12,22 @@ def list_dead_letters(factory, tenant_id, limit=100):
     if tenant_id < 1 or not 1 <= limit <= 1000:
         raise ValueError("Invalid tenant or limit")
     with factory() as db:
-        rows = db.scalars(select(OutboxEvent).where(
-            OutboxEvent.tenant_id == tenant_id, OutboxEvent.dead_letter.is_(True)
-        ).order_by(OutboxEvent.id).limit(limit)).all()
-        return [{"id": row.id, "event_key": row.event_key,
-                 "event_type": row.event_type, "attempts": row.attempts,
-                 "last_error": row.last_error} for row in rows]
+        rows = db.scalars(
+            select(OutboxEvent)
+            .where(OutboxEvent.tenant_id == tenant_id, OutboxEvent.dead_letter.is_(True))
+            .order_by(OutboxEvent.id)
+            .limit(limit)
+        ).all()
+        return [
+            {
+                "id": row.id,
+                "event_key": row.event_key,
+                "event_type": row.event_type,
+                "attempts": row.attempts,
+                "last_error": row.last_error,
+            }
+            for row in rows
+        ]
 
 
 def run_cli(argv=None, *, factory=None):
@@ -44,7 +55,11 @@ def run_cli(argv=None, *, factory=None):
     review.add_argument("--limit", type=int, default=100)
     review.add_argument("--confirm", action="store_true", help="Requeue all selected events only if all validate")
     args = parser.parse_args(argv)
-    if args.command in {"dead-letters", "requeue", "inspect", "stats", "review"} and getattr(args, "tenant", None) is not None and args.tenant < 1:
+    if (
+        args.command in {"dead-letters", "requeue", "inspect", "stats", "review"}
+        and getattr(args, "tenant", None) is not None
+        and args.tenant < 1
+    ):
         parser.error("tenant must be positive")
     if args.command in {"requeue", "inspect"} and args.event_id < 1:
         parser.error("event ID must be positive")
@@ -59,10 +74,13 @@ def run_cli(argv=None, *, factory=None):
             result = outbox_stats(factory, args.tenant)
         elif args.command == "dispatch":
             try:
-                count = dispatch_batch(factory, limit=args.limit,
-                                       max_attempts=args.max_attempts,
-                                       base_retry_seconds=args.retry_seconds,
-                                       raise_on_error=False)
+                count = dispatch_batch(
+                    factory,
+                    limit=args.limit,
+                    max_attempts=args.max_attempts,
+                    base_retry_seconds=args.retry_seconds,
+                    raise_on_error=False,
+                )
             except ValueError as exc:
                 parser.error(str(exc))
             result = {"delivered_in_run": count, **outbox_stats(factory)}
@@ -81,14 +99,21 @@ def run_cli(argv=None, *, factory=None):
             with factory() as db:
                 if args.validate:
                     inspection = inspect_dead_letter(db, args.event_id, args.tenant)
-                    if not inspection['valid']:
+                    if not inspection["valid"]:
                         result = {"requeued": False, "inspection": inspection}
                     else:
                         result = {"requeued": requeue_dead_letter(db, args.event_id, args.tenant)}
                 else:
                     result = {"requeued": requeue_dead_letter(db, args.event_id, args.tenant)}
         print(json.dumps(result, sort_keys=True))
-        return 0 if (args.command not in {"requeue", "review"} or (result["requeued"] if args.command == "requeue" else result["valid"])) else 1
+        return (
+            0
+            if (
+                args.command not in {"requeue", "review"}
+                or (result["requeued"] if args.command == "requeue" else result["valid"])
+            )
+            else 1
+        )
     finally:
         if engine is not None:
             engine.dispose()

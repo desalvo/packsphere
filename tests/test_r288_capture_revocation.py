@@ -1,4 +1,5 @@
 """A hostile or racing marker must not leave a failed capture attested."""
+
 import os
 from unittest.mock import patch
 from packsphere import coordinated_capture as cc
