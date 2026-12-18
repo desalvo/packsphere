@@ -43,3 +43,9 @@ The initial Ruff safe-fix preview failed because removing fixture imports during
 ## Full PDF manuals (user-visible, source-of-truth)
 
 All **12 complete PDF manuals** for r326 are published as ordinary `docs/PackSphere-*-IT.pdf` and `docs/PackSphere-*-EN.pdf` files. [Open the manual index](docs/MANUALS.md) for direct downloads. Do **not** confuse internal `docs/.pdf-parts/` recovery chunks with the final PDF files. Quality CI now runs `python scripts/build_manuals.py --check`, checking that every final PDF has readable pages and the current release metadata. This checkpoint does not certify production deployment or outstanding B08–B13 features.
+
+## Verified complete manual and package checkpoint
+
+On GitHub commit `09216b1652ae28db161083c326ee16635829729c`, [quality workflow 50348757012](https://github.com/desalvo/packsphere/actions/runs/50348757012) **PASSED in all four jobs**: pytest/coverage, complete-PDF verification for all 12 bilingual manuals, DEB, RPM and Docker. [PDF workflow 50348756958](https://github.com/desalvo/packsphere/actions/runs/50348756958) also passed. Direct single-file PDF downloads are indexed at [docs/MANUALS.md](docs/MANUALS.md). The internal chunk directories are not the manuals.
+
+Status: **pre-RC**. Ruff's original 1,763 violations were reduced to 403 only in a **tested disposable formatter preview**, not yet applied to authoritative `main`. Release tag still demands clean full Ruff; B08–B13 and live PostgreSQL/S3/HA/DR remain open.
