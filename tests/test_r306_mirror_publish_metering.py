@@ -35,7 +35,7 @@ def test_gui_download_uses_authorized_fetch_not_navigation():
 
 def test_publish_metering_code_uses_generation_identity():
     from pathlib import Path
-    app = (Path(__file__).resolve().parents[1] / 'packsphere/app.py').read_text()
-    assert app.count('account_repository_publish(db, tenant.id, result)') == 2
+    app = ''.join((Path(__file__).resolve().parents[1] / 'packsphere/app.py').read_text().split()).replace('\"', "'")
+    assert app.count('account_repository_publish(db,tenant.id,result)') == 2
     assert "f'repository-publish:{tenant_id}:{generation}'" in app
-    assert "'publish_jobs', 1" in app
+    assert "'publish_jobs',1" in app

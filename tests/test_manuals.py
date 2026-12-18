@@ -11,7 +11,7 @@ def test_generator_exists_and_is_source_driven():
     code = (ROOT / 'scripts' / 'build_manuals.py').read_text()
     assert 'TableOfContents' in code
     assert 'multiBuild(story)' in code
-    assert "ROOT/'BUILD_INFO'" in code
+    assert "ROOT/'BUILD_INFO'" in ''.join(code.split()).replace('"', "'")
     assert 'def endpoints()' in code
     assert 'manual-cover.jpg' in code
 

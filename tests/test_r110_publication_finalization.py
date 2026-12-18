@@ -3,12 +3,12 @@ from pathlib import Path
 
 
 def test_state_finalized_under_ownership_barrier():
-    source = (Path(__file__).resolve().parents[1] / 'packsphere/mirror.py').read_text()
-    start = source.index('with publication_barrier() if publication_barrier is not None else nullcontext():')
-    finish = source.index('except BaseException:', start)
+    source = ''.join((Path(__file__).resolve().parents[1] / 'packsphere/mirror.py').read_text().split()).replace('\"', "'")
+    start = source.index('publication_barrier()')
+    finish = source.index('exceptBaseException:', start)
     section = source[start:finish]
-    assert "_atomic_json(mirror_dir / 'state.json', report)" in section
-    assert section.index("os.replace(pointer, mirror_dir / 'CURRENT')") < section.index("_atomic_json(mirror_dir / 'state.json', report)")
+    assert "_atomic_json(mirror_dir/'state.json',report)" in section
+    assert section.index("os.replace(pointer,mirror_dir/'CURRENT')") < section.index("_atomic_json(mirror_dir/'state.json',report)")
     assert 'intent_path.unlink' not in section
 
 

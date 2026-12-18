@@ -16,17 +16,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e '.[dev]'
-      - name: Apply Ruff safe fixes and formatting in disposable checkout
+      - name: Apply Ruff formatting in disposable checkout (preserve pytest fixture imports)
         shell: bash
         run: |
-          ruff check --fix . || true
           ruff format .
           git diff --binary > ruff-remediation.patch
           git diff --name-only > ruff-remediation-files.txt
           git diff --stat
           # Include complete proposed file contents to enable exact reviewed import.
           git diff --name-only -z | tar --null -czf ruff-fixed-files.tar.gz -T -
-      - name: Count remaining Ruff findings after safe auto-fixes
+      - name: Count remaining Ruff findings after formatting
         continue-on-error: true
         run: ruff check . --statistics
       - name: Run complete regression suite on proposed formatting

@@ -37,3 +37,5 @@ Every code, test, packaging, deployment, workflow, or release-metadata change mu
 A separate read-only [Ruff remediation preview workflow](.github/workflows/ruff-remediation.yml) prepares **safe Ruff fixes and formatting in a disposable checkout**, runs the complete test suite and uploads a reviewable patch. This workflow never pushes or merges. Do not apply a patch without checking test results, reviewing the changes, and co-committing updated UAHP files. The **1,763-issue historical baseline remains debt**; a release tag still requires a fully clean `ruff check .`.
 
 Ruff preview now includes `ruff-fixed-files.tar.gz` with proposed complete changed files, in addition to the unified patch; no automated commit is performed. Verify full suite and review changes before applying.
+
+The initial Ruff safe-fix preview failed because removing fixture imports during pytest collection and brittle source-string tests broke the suite. We now use **format-only** preview and source-inspection tests that tolerate formatting; 6 targeted local checks passed. Do not treat the first preview as safe to merge.
