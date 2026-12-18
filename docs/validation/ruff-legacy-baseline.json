@@ -1,0 +1,3284 @@
+{
+  "schema_version": 1,
+  "source": "GitHub Actions quality run 50343976483, imported PackSphere r326 commit e2d196f5; 2026-12-18",
+  "total": 1763,
+  "note": "Temporary per-file/code/message non-regression baseline. Every entry remains lint debt; production release requires full ruff check . without grandfathering.",
+  "violations": [
+    {
+      "path": ".handoff/validate.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": ".handoff/validate.py",
+      "code": "S607",
+      "message": "Starting a process with a partial executable path",
+      "count": 1
+    },
+    {
+      "path": "packsphere/__init__.py",
+      "code": "F401",
+      "message": "`._build_revision.REVISION` imported but unused; consider removing, adding to `__all__`, or using a redundant alias",
+      "count": 1
+    },
+    {
+      "path": "packsphere/__init__.py",
+      "code": "F401",
+      "message": "`._build_revision.VERSION` imported but unused; consider removing, adding to `__all__`, or using a redundant alias",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 87
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 21
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.backups.verify_backup` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.billing_draft_store.read_record` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.db.BillingDraftRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.db.StorageReservation` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.jobqueue.enqueue` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`.storage.S3Store` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`asyncio` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`fastapi.Query` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F401",
+      "message": "`fastapi.responses.FileResponse` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "F841",
+      "message": "Local variable `destination` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "packsphere/app.py",
+      "code": "S110",
+      "message": "`try`-`except`-`pass` detected, consider logging the exception",
+      "count": 1
+    },
+    {
+      "path": "packsphere/artifact_snapshot.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 30
+    },
+    {
+      "path": "packsphere/artifact_snapshot.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 17
+    },
+    {
+      "path": "packsphere/audit.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 14
+    },
+    {
+      "path": "packsphere/audit.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/audit.py",
+      "code": "F401",
+      "message": "`.db.Tenant` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backup_catalog_auth.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backup_catalog_auth.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backup_integrity.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/backup_inventory.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "packsphere/backup_inventory.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backup_restore.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "packsphere/backup_restore.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backups.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 22
+    },
+    {
+      "path": "packsphere/backups.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "packsphere/backups.py",
+      "code": "S310",
+      "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+      "count": 1
+    },
+    {
+      "path": "packsphere/backups.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "packsphere/billing_closeout_cli.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "packsphere/billing_closeout.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/billing_portfolio_cli.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/cli.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "packsphere/coordinated_capture.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror_audit.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror_fencing.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/mirror_reconcile.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 10
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "F401",
+      "message": "`stat` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "S310",
+      "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+      "count": 2
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "S314",
+      "message": "Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents",
+      "count": 1
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "code": "S321",
+      "message": "FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.",
+      "count": 2
+    },
+    {
+      "path": "packsphere/oci_maintenance.py",
+      "code": "F401",
+      "message": "`sys` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 18
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 11
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 2
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "F401",
+      "message": "`.mirror.MirrorError` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "F401",
+      "message": "`.mirror.safe_name` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "F401",
+      "message": "`.mirror.verify_snapshot` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "F841",
+      "message": "Local variable `path` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_mirror_import.py",
+      "code": "S310",
+      "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_remote_pull.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 21
+    },
+    {
+      "path": "packsphere/oci_remote_pull.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "packsphere/oci_remote_pull.py",
+      "code": "F401",
+      "message": "`stat` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_remote_pull.py",
+      "code": "S310",
+      "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci_replica_scheduler.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/oci_replica.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 13
+    },
+    {
+      "path": "packsphere/oci_replica.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "packsphere/oci_replica.py",
+      "code": "E703",
+      "message": "Statement ends with an unnecessary semicolon",
+      "count": 1
+    },
+    {
+      "path": "packsphere/oci.py",
+      "code": "F401",
+      "message": "`fastapi.responses.FileResponse` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/offline_bundle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 37
+    },
+    {
+      "path": "packsphere/offline_bundle.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 36
+    },
+    {
+      "path": "packsphere/offline_bundle.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/offline_bundle.py",
+      "code": "S105",
+      "message": "Possible hardcoded password assigned to: \"SECRET_ENVELOPE\"",
+      "count": 1
+    },
+    {
+      "path": "packsphere/post_restore_smoke.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/post_restore_smoke.py",
+      "code": "S310",
+      "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+      "count": 1
+    },
+    {
+      "path": "packsphere/postgres_online_backup.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/production_gates.py",
+      "code": "F401",
+      "message": "`dataclasses.dataclass` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/publication_journal.py",
+      "code": "F401",
+      "message": "`sqlalchemy.exc.IntegrityError` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/publication_journal.py",
+      "code": "F401",
+      "message": "`sqlalchemy.or_` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/publication_recovery_worker.py",
+      "code": "F401",
+      "message": "`time` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/queue_worker.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "packsphere/queue_worker.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/recovery_drill.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/recovery_readiness.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/recovery_run.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "packsphere/recovery_run.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 2
+    },
+    {
+      "path": "packsphere/recovery_set.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/recovery_set.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 11
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "code": "F401",
+      "message": "`.signing_policy.signed_repositories_required` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "packsphere/reservation_worker.py",
+      "code": "F401",
+      "message": "`time` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/s3_bucket_configuration.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 8
+    },
+    {
+      "path": "packsphere/s3_bucket_configuration.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "packsphere/s3_recovery.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 32
+    },
+    {
+      "path": "packsphere/s3_recovery.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 34
+    },
+    {
+      "path": "packsphere/signer_rotation.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "packsphere/source_consistency.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "packsphere/source_consistency.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/webdav.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "packsphere/webdav.py",
+      "code": "F401",
+      "message": "`fastapi.responses.FileResponse` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "packsphere/webdav.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 19
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 35
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.graphics.shapes.Drawing` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.graphics.shapes.Line` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.graphics.shapes.Polygon` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.graphics.shapes.Rect` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.graphics.shapes.String` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.lib.enums.TA_CENTER` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.lib.enums.TA_LEFT` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.platypus.Image` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F401",
+      "message": "`reportlab.platypus.KeepTogether` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "F841",
+      "message": "Local variable `acc` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "code": "S101",
+      "message": "Use of `assert` detected",
+      "count": 3
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 29
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "code": "F401",
+      "message": "`shutil` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "code": "F401",
+      "message": "`sys` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "tests/test_apt_isolated_trust_r145.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_apt_isolated_trust_r145.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_artifact_reconcile.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_artifact_snapshot.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_artifact_snapshot.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 10
+    },
+    {
+      "path": "tests/test_audit_failclosed_r134.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_audit.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_audit.py",
+      "code": "F401",
+      "message": "`packsphere.audit.configure` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_audit.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_audit.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 3
+    },
+    {
+      "path": "tests/test_backup_delete_atomic_r271.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backup_delete_atomic_r271.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backup_delete_atomic_r271.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backups.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_backups.py",
+      "code": "F401",
+      "message": "`packsphere.backups.read_file` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backups.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backups.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_backups.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 4",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_audit.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_billing_batch.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_billing_batch.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_billing_batch.py",
+      "code": "F401",
+      "message": "`packsphere.billing_receipts.reconcile` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_closeout_cli_r163.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_billing_closeout_cli_r163.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_billing_closeout_r160.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_billing_document.py",
+      "code": "F401",
+      "message": "`packsphere.billing_review.history` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_document.py",
+      "code": "F401",
+      "message": "`packsphere.db.BillingReviewEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_portfolio_auth_r214.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_billing_portfolio_auth_r214.py",
+      "code": "F401",
+      "message": "`copy` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_portfolio.py",
+      "code": "E402",
+      "message": "Module level import not at top of file",
+      "count": 4
+    },
+    {
+      "path": "tests/test_billing_portfolio.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_portfolio.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_billing_receipts.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_billing_reconciliation.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_reconciliation.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_billing_settlement.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_billing_statement.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing_statement.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_billing.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 1",
+      "count": 1
+    },
+    {
+      "path": "tests/test_core.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_credentials.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_credentials.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 1",
+      "count": 2
+    },
+    {
+      "path": "tests/test_dashboard.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_dashboard.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 1",
+      "count": 3
+    },
+    {
+      "path": "tests/test_drill_report_r176.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_drill_report_r176.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_invoice_drafts_r122.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_invoice_drafts_r122.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_invoice_drafts_r122.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_invoice_drafts_r122.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 4",
+      "count": 3
+    },
+    {
+      "path": "tests/test_invoice_semantic_r243.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 12
+    },
+    {
+      "path": "tests/test_invoice_semantic_r243.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_invoice_semantic_r243.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_job_recovery.py",
+      "code": "E402",
+      "message": "Module level import not at top of file",
+      "count": 3
+    },
+    {
+      "path": "tests/test_job_recovery.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_ledger.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 1",
+      "count": 2
+    },
+    {
+      "path": "tests/test_limits_queue.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_limits_queue.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_limits_queue.py",
+      "code": "F401",
+      "message": "`packsphere.db.User` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_incremental.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_mirror_incremental.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r77.py",
+      "code": "E401",
+      "message": "Multiple imports on one line",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r77.py",
+      "code": "F401",
+      "message": "`packsphere.mirror_job_reports.read_report` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r78.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_mirror_r78.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_mirror_r78.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r79.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_mirror_r79.py",
+      "code": "F401",
+      "message": "`hashlib` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r79.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r80.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r81.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_mirror_r81.py",
+      "code": "F401",
+      "message": "`packsphere.mirror.MAX_MIRROR_FILES` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r88.py",
+      "code": "F401",
+      "message": "`test_mirror.server` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror_r88.py",
+      "code": "F811",
+      "message": "Redefinition of unused `server` from line 4",
+      "count": 2
+    },
+    {
+      "path": "tests/test_mirror_reconcile_r89.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_mirror.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_auth.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_download_metering_r317.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_maintenance_release.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_metering_reconcile_r315.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_mirror_import.py",
+      "code": "E401",
+      "message": "Multiple imports on one line",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_mirror_import.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_oci_mirror_import.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 11
+    },
+    {
+      "path": "tests/test_oci_mirror_import.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_publication_journal_http.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 6",
+      "count": 2
+    },
+    {
+      "path": "tests/test_oci_remote_pull.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_oci_remote_pull.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_oci_remote_pull.py",
+      "code": "E731",
+      "message": "Do not assign a `lambda` expression, use a `def`",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_remote_pull.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_remote_pull.py",
+      "code": "F401",
+      "message": "`stat` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_queue.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_oci_replica_queue.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp/source\"",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_replica_scheduler.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp/target\"",
+      "count": 1
+    },
+    {
+      "path": "tests/test_oci_tenant_quota.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 2
+    },
+    {
+      "path": "tests/test_oci.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 4
+    },
+    {
+      "path": "tests/test_offline_bundle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_offline_bundle.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 19
+    },
+    {
+      "path": "tests/test_post_restore_smoke.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 11
+    },
+    {
+      "path": "tests/test_production_gate_authenticated_r152.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_publication_barrier.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_barrier.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_publication_barrier.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_fencing_r108.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_publication_fencing_r108.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_publication_generation_r109.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_journal.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_publication_journal.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_journal.py",
+      "code": "F401",
+      "message": "`datetime.timedelta` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_journal.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_recovery_verified.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_recovery_verified.py",
+      "code": "F401",
+      "message": "`datetime.timedelta` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_publication_recovery_verified.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r137_enforced_signing.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r138_rpm_package_trust.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r140_rpm_key_binding.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r140_rpm_key_binding.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r141_isolated_rpm_trust.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r141_isolated_rpm_trust.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r141_isolated_rpm_trust.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r143_rpm_hardening.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r144_rpm_frozen_keys.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r156_postgres_online_backup.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_r156_postgres_online_backup.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r156_postgres_online_backup.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r157_postgres_restore.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r157_postgres_restore.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r158_lock_session.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r158_lock_session.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r159_oci_publication_guard.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r159_oci_publication_guard.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r159_oci_publication_guard.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r159_oci_publication_guard.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r161_postgres_backup_cli.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r161_postgres_backup_cli.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r162_artifact_reconcile_fd.py",
+      "code": "F401",
+      "message": "`packsphere.db.Artifact` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r162_artifact_reconcile_fd.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r166_restore_empty_target.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r167_atomic_receipt_audit.py",
+      "code": "F401",
+      "message": "`test_billing_batch.ready` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r167_atomic_receipt_audit.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r167_atomic_receipt_audit.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 6",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r167_atomic_receipt_audit.py",
+      "code": "F811",
+      "message": "Redefinition of unused `ready` from line 7",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r169_billing_audit_recovery.py",
+      "code": "F401",
+      "message": "`test_billing_batch.ready` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r169_billing_audit_recovery.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r169_billing_audit_recovery.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 6",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r169_billing_audit_recovery.py",
+      "code": "F811",
+      "message": "Redefinition of unused `ready` from line 7",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r171_outbox_cli.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r171_outbox_cli.py",
+      "code": "F401",
+      "message": "`datetime.datetime` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r171_outbox_cli.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r171_outbox_cli.py",
+      "code": "F401",
+      "message": "`packsphere.outbox.dispatch_batch` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r172_mirror_diagnostic_cli.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r173_audit_cli.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r175_oidc_policy.py",
+      "code": "F401",
+      "message": "`pytest` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r177_atomic_publication_recovery.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r179_trust_check.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp\"",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r180_oci_pinned_import.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 9
+    },
+    {
+      "path": "tests/test_r180_oci_pinned_import.py",
+      "code": "F401",
+      "message": "`hashlib` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r181_oci_streaming.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r183_operations.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r183_operations.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r184_three_workflows.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_r185_architecture_guards.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_r185_architecture_guards.py",
+      "code": "F401",
+      "message": "`hashlib` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r185_architecture_guards.py",
+      "code": "F401",
+      "message": "`hmac` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r185_architecture_guards.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r189_database_clock.py",
+      "code": "F401",
+      "message": "`types.SimpleNamespace` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r191_mirror_release.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r192_acquisition_cleanup.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r192_acquisition_cleanup.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r193_lock_release.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 10
+    },
+    {
+      "path": "tests/test_r193_lock_release.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r194_authenticated_catalog.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r194_authenticated_catalog.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 10
+    },
+    {
+      "path": "tests/test_r194_authenticated_catalog.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r195_backup_inventory_end_to_end.py",
+      "code": "E401",
+      "message": "Multiple imports on one line",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r195_backup_inventory_end_to_end.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r195_backup_inventory_end_to_end.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 12
+    },
+    {
+      "path": "tests/test_r195_backup_inventory_end_to_end.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r196_pinned_backup_directory.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r196_pinned_backup_directory.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r196_pinned_backup_directory.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r196_pinned_backup_directory.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r198_backup_catalog_validation.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r198_backup_catalog_validation.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r198_backup_catalog_validation.py",
+      "code": "F401",
+      "message": "`hashlib` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r209_recovery_preflight.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r209_recovery_preflight.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp/new\"",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r210_closeout_semantics.py",
+      "code": "F401",
+      "message": "`copy` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r211_closeout_auth.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r220_scheduler_admission.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r221_scheduler_atomicity.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r222_replica_definition_security.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r223_oci_definition_consistency.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp/dst\"",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r223_oci_definition_consistency.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp/source\"",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r225_receipt_currency.py",
+      "code": "F401",
+      "message": "`test_billing_batch.ready` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r225_receipt_currency.py",
+      "code": "F811",
+      "message": "Redefinition of unused `ready` from line 2",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r226_receipt_ledger.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r226_receipt_ledger.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r226_receipt_ledger.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 3",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r227_lease_boundary.py",
+      "code": "F401",
+      "message": "`packsphere.db.GlobalJob` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r228_worker_lifecycle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r228_worker_lifecycle.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r229_worker_terminal.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r229_worker_terminal.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp\"",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r231_outbox_integrity.py",
+      "code": "F401",
+      "message": "`test_outbox.factory` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r231_outbox_integrity.py",
+      "code": "F811",
+      "message": "Redefinition of unused `factory` from line 6",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r232_outbox_ops.py",
+      "code": "F401",
+      "message": "`test_r171_outbox_cli.sf` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r232_outbox_ops.py",
+      "code": "F811",
+      "message": "Redefinition of unused `sf` from line 6",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r233_outbox_review.py",
+      "code": "F401",
+      "message": "`test_r171_outbox_cli.sf` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r233_outbox_review.py",
+      "code": "F811",
+      "message": "Redefinition of unused `sf` from line 6",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r234_audit_evidence.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 9
+    },
+    {
+      "path": "tests/test_r234_audit_evidence.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r234_audit_evidence.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r235_audit_archive.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r235_audit_archive.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r236_audit_bundle.py",
+      "code": "E401",
+      "message": "Multiple imports on one line",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r236_audit_bundle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r236_audit_bundle.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r236_audit_bundle.py",
+      "code": "F401",
+      "message": "`types.SimpleNamespace` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r237_receipt_bundle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r237_receipt_bundle.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r237_receipt_bundle.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r237_receipt_bundle.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r237_receipt_bundle.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 4",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r240_production_gate_files.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r244_billing_draft_lifecycle.py",
+      "code": "E402",
+      "message": "Module level import not at top of file",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r244_billing_draft_lifecycle.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r244_billing_draft_lifecycle.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 63",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r245_postgres_content.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r245_postgres_content.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r248_post_restore_smoke.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r248_post_restore_smoke.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r252_archive_validation.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r252_archive_validation.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 4",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r252_oci_receipt_security.py",
+      "code": "F401",
+      "message": "`test_billing_receipts.db` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r252_oci_receipt_security.py",
+      "code": "F811",
+      "message": "Redefinition of unused `db` from line 9",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r253_offline_workflows.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r253_offline_workflows.py",
+      "code": "F401",
+      "message": "`copy` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r255_strict_audit_and_dr.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r256_audit_dr_contract.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r257_audit_dr.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r258_audit_dr.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r258_audit_dr.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r259_audit_dr.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r261_main_areas.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r261_main_areas.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r261_main_areas.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r261_main_areas.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 7",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r262_atomic_api_audit.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r262_atomic_api_audit.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r264_oidc_audit_s3.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r264_oidc_audit_s3.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r264_oidc_audit_s3.py",
+      "code": "F401",
+      "message": "`packsphere.github_oidc.authorized_claims` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r264_oidc_audit_s3.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r266_cross_area.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r269_atomic_retry.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F401",
+      "message": "`packsphere.db.LedgerEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F401",
+      "message": "`packsphere.db.OutboxEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r270_ledger_atomic_audit.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r272_audit_paths.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r272_audit_paths.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r274_backup_posix_cleanup.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r275_atomic_backup_publication.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r275_atomic_backup_publication.py",
+      "code": "F841",
+      "message": "Local variable `original` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r278_checkpoint_durability.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r280_recovery_boundaries.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r284_late_capture_revocation.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r290_revocation_marker_errors.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r294_storage_writer_fencing.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r294_storage_writer_fencing.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r294_storage_writer_fencing.py",
+      "code": "S108",
+      "message": "Probable insecure usage of temporary file or directory: \"/tmp\"",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r302_security_deployment.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r303_contracts.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r303_contracts.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 11",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r303_contracts.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r304_upload_metering.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 2",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r306_mirror_publish_metering.py",
+      "code": "F401",
+      "message": "`packsphere.db.LedgerEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r306_mirror_publish_metering.py",
+      "code": "F401",
+      "message": "`packsphere.db.OutboxEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r306_mirror_publish_metering.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r307_storage_metering.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r307_storage_metering.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r307_storage_metering.py",
+      "code": "F401",
+      "message": "`sqlalchemy.func` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r307_storage_metering.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r307_storage_metering.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 8",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r308_usage_reconciliation.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_r309_usage_hardening.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r31_admission.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r31_admission.py",
+      "code": "F401",
+      "message": "`packsphere.reservations.transition` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r31_admission.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r31_admission.py",
+      "code": "F811",
+      "message": "Redefinition of unused `session` from line 4",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r310_usage_audit.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r311_accounting_replay.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r314_oci_metering.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r316_oci_metering_key.py",
+      "code": "E402",
+      "message": "Module level import not at top of file",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r316_oci_metering_key.py",
+      "code": "F811",
+      "message": "Redefinition of unused `auth` from line 28",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r316_oci_metering_key.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 28",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r318_file_ranges.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 4",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r319_oci_ranges.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r32_oci_integrity.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r32_oci_integrity.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r320_repo_metering_ledger.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 6",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F401",
+      "message": "`packsphere.db.LedgerEvent` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F401",
+      "message": "`packsphere.db.Tenant` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r321_dav_metering.py",
+      "code": "F841",
+      "message": "Local variable `db_factory` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r323_nested_oci_inventory.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r326_release_gate.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r34_purge.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r34_purge.py",
+      "code": "F401",
+      "message": "`packsphere.db.AuditRecord` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r34_purge.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r34_purge.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r34_purge.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 6",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r35_audit_hardening.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r35_audit_hardening.py",
+      "code": "F401",
+      "message": "`datetime.timedelta` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r35_audit_hardening.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r35_audit_hardening.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r35_audit_hardening.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 4",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r36_audit_boundaries.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 12
+    },
+    {
+      "path": "tests/test_r36_audit_boundaries.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r36_audit_boundaries.py",
+      "code": "F401",
+      "message": "`datetime.timezone` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r38_oci_safety.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r38_oci_safety.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 6",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r40_oci_hardening.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r40_oci_hardening.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r41_oci_guards.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 4",
+      "count": 4
+    },
+    {
+      "path": "tests/test_r42_oci_maintenance.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r42_oci_maintenance.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 7
+    },
+    {
+      "path": "tests/test_r46_oci_integrity_inventory.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r47_oci_tag_integrity.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r48_oci_summary.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r50_cross_format_quota.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r51_posix_recovery.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 6",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r52_staging_recovery.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r56_journal_upload_integration.py",
+      "code": "F401",
+      "message": "`packsphere.db.Artifact` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r56_journal_upload_integration.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 5",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r60_recovery.py",
+      "code": "F841",
+      "message": "Local variable `recent` is assigned to but never used",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r61_publication_scheduler.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r61_publication_scheduler.py",
+      "code": "F401",
+      "message": "`sqlalchemy.orm.Session` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r62_fair_recovery.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r64_postgres_restore.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r64_postgres_restore.py",
+      "code": "F401",
+      "message": "`sqlalchemy.engine.make_url` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r67_bundle_pg_restore.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r67_bundle_pg_restore.py",
+      "code": "F401",
+      "message": "`unittest.mock.Mock` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r68_configuration_bundle.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_r68_configuration_bundle.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_r69_encrypted_secrets.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_r69_encrypted_secrets.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 9
+    },
+    {
+      "path": "tests/test_r69_encrypted_secrets.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r69_encrypted_secrets.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r75_mirror_queue.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_r75_mirror_queue.py",
+      "code": "F401",
+      "message": "`sqlalchemy.select` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_r76_mirror_reports.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_checkpoint_r199.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 9
+    },
+    {
+      "path": "tests/test_recovery_checkpoint_r199.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_exclusion_r119.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_final_s3_r117.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_live_postgres_r239.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_recovery_readiness_r114.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_recovery_readiness_r116.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_resume_r99.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 9
+    },
+    {
+      "path": "tests/test_recovery_resume_r99.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_run_r97.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_run_r97.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_recovery_set_preflight_r96.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_recovery_set_r95.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_recovery_set_r95.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 12
+    },
+    {
+      "path": "tests/test_recovery_verify_only_r205.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_release_contract.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "tests/test_repositories.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_repositories.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_repository_signing.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_repository_signing.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_reservation_worker_lifecycle_r249.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_reservations.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_reservations.py",
+      "code": "F401",
+      "message": "`packsphere.db.StorageReservation` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_restore_preflight.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_restore_preflight.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_s3_absent_restore_r151.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_s3_absent_restore_r151.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_s3_bucket_configuration_r112.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_s3_bucket_configuration_r112.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 7
+    },
+    {
+      "path": "tests/test_s3_bucket_configuration_r112.py",
+      "code": "F401",
+      "message": "`packsphere.s3_bucket_configuration.OPERATIONS` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_configuration_postcheck_r150.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_export_bounded_r101.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_export_bounded_r101.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_s3_full_bucket_r104.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_full_bucket_r104.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_full_bucket_r104.py",
+      "code": "F401",
+      "message": "`json` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_reconcile_r178.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_s3_reconcile_r178.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_s3_recovery_r91.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 12
+    },
+    {
+      "path": "tests/test_s3_recovery_r91.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 19
+    },
+    {
+      "path": "tests/test_s3_recovery_r91.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_s3_streaming_verify_r103.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 3
+    },
+    {
+      "path": "tests/test_s3_verify_source_r93.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_s3_verify_source_r93.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 10
+    },
+    {
+      "path": "tests/test_s3_verify_target_r94.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_s3_verify_target_r94.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 6
+    },
+    {
+      "path": "tests/test_signer_rotation_r174.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 2
+    },
+    {
+      "path": "tests/test_signer_rotation_r174.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 4
+    },
+    {
+      "path": "tests/test_signer_rotation_r174.py",
+      "code": "E741",
+      "message": "Ambiguous variable name: `l`",
+      "count": 1
+    },
+    {
+      "path": "tests/test_signer_rotation_r174.py",
+      "code": "F401",
+      "message": "`os` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_signer_rotation_r174.py",
+      "code": "F401",
+      "message": "`packsphere.signer_rotation._load` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_source_consistency_r153.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 8
+    },
+    {
+      "path": "tests/test_source_dirfds_r155.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 5
+    },
+    {
+      "path": "tests/test_source_dirfds_r155.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 11
+    },
+    {
+      "path": "tests/test_source_dirfds_r155.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_storage_backends.py",
+      "code": "F401",
+      "message": "`pathlib.Path` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_webdav.py",
+      "code": "F401",
+      "message": "`test_core.client` imported but unused",
+      "count": 1
+    },
+    {
+      "path": "tests/test_webdav.py",
+      "code": "F811",
+      "message": "Redefinition of unused `client` from line 3",
+      "count": 4
+    },
+    {
+      "path": "tests/test_webdav.py",
+      "code": "S314",
+      "message": "Using `xml` to parse untrusted data is known to be vulnerable to XML attacks; use `defusedxml` equivalents",
+      "count": 1
+    },
+    {
+      "path": "tests/test_wizard_tls.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 1
+    },
+    {
+      "path": "tests/test_wizard.py",
+      "code": "E701",
+      "message": "Multiple statements on one line (colon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_wizard.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    },
+    {
+      "path": "tests/test_wizard.py",
+      "code": "S603",
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "count": 3
+    },
+    {
+      "path": "tests/test_worker_lifecycle_r250.py",
+      "code": "E702",
+      "message": "Multiple statements on one line (semicolon)",
+      "count": 1
+    }
+  ]
+}

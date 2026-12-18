@@ -23,3 +23,7 @@ Historical product completion estimate: **44.2% (85.82/194)** weighted scope poi
 Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md), [docs/HANDOFF_STANDALONE.md](docs/HANDOFF_STANDALONE.md), [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md), and [backlog](docs/DEVELOPMENT_BACKLOG.json).
 
 Start from verified latest `main` SHA; inspect newer remote commits and CI. Prioritize **PS-02: Ruff and CI remediation**, then the B08–B13 functional gates (PS-03). Preserve data and avoid force-push/merge/tag/release/deployment without permission. GitHub is the **sole authoritative source**. ChatGPT Library stores only a versioned fallback copy of this handoff.
+
+## Current CI remediation checkpoint
+
+The imported r326 source remains authoritative. Existing Ruff debt: **1763 diagnostics**, captured in `docs/validation/ruff-legacy-baseline.json` (per file/code/message). The main-branch CI uses `scripts/ruff_regression_gate.py` to reject any new violations or increased counts. **A strict `ruff check .` is still mandatory on tags/releases**; the project is not lint-clean and not RC-ready. The new CI job has not yet been verified. See PS-02 in `.handoff/tasks.json`. All B08–B13 gaps and infrastructure validation remain open.

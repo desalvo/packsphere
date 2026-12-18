@@ -12,7 +12,8 @@
     "title": "Reconcile B01–B41 and full suite/coverage/Ruff on imported GitHub source; repair CI before packages.",
     "status": "in_progress",
     "evidence": [
-      "CI run 50343976483 failed at ruff check .; check_release passed, pytest skipped, docker/packages skipped."
+      "CI run 50343976483 failed at ruff check .; check_release passed, pytest skipped, docker/packages skipped.",
+      "New staged quality gate preserves all 1763 recorded Ruff findings as debt; full lint remains blocking for release tags. CI on next commit unverified."
     ]
   },
   {
