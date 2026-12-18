@@ -6,16 +6,18 @@
   "status": "source_import_pending",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "Exact r325 cumulative archive independently recovered and validated (SHA-256, CRC); 24 local targeted tests passed. GitHub still has only UAHP handoff, NOT the application sources. Source import and release gates pending.",
+  "summary": "Verified local PackSphere r326 cumulative candidate, based on recovered r325. GitHub main remains UAHP-only: application source import NOT completed. r325 full suite 1539 passed; r326 targeted 33 passed; release gate fixes stale mirror image and checks Python -O and nested/unqualified images.",
   "progress_percent": null,
-  "progress_basis": "Historical r325 planning estimate 85.82/194 (44.2%), not independently re-estimated or certified on GitHub.",
-  "ci_status": "No GitHub application CI performed. Local selected tests: 24 passed; Ruff unavailable; full suite, PostgreSQL/S3 and HA/DR unverified.",
+  "progress_basis": "Historical candidate model 44.2% (85.82/194); not verified as active GitHub application source or RC.",
+  "ci_status": "No GitHub application CI; r325 local full suite 1539 passed 1 warning; r326 local selected 33 passed, compileall and optimized release check passed. Ruff unavailable, live integration pending.",
   "evidence": [
-    "r325 ZIP size 40004041 bytes, SHA-256 247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b, CRC OK",
-    "PYTHONPATH=. python -m pytest -q tests/test_r325_storage_service.py tests/test_oci_metering_reconcile_r315.py tests/test_r319_oci_ranges.py: 24 passed on recovered local source"
+    "PackSphere-0.1.0-r326-cumulative.zip 40009195 bytes SHA-256 0a1fc9519d747f9b2016c8bf4b1f56d835d60bfa7c2fc77cef5580a3880e8f37; ZIP CRC OK",
+    "r325 full local suite: 1539 passed, 1 warning in 176.17 seconds (not r326 full suite)",
+    "r326 local targeted release/OCI/metering tests: 33 passed; python -O scripts/check_release.py: PASS"
   ],
   "detail_paths": [
-    ".handoff/source-recovery-r325.md"
+    ".handoff/source-recovery-r325.md",
+    ".handoff/source-recovery-r326.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

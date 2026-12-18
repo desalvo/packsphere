@@ -1,20 +1,16 @@
-# packsphere — portable handoff
+# packsphere — portable AI-independent handoff (UAHP v1.0)
 
-**UAHP v1.0 • 2026-12-18**
+Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere). Authorized branch: `main`.
 
-Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere)  
-Authorized branch: `main`
+**Important: source_import_pending.** The current repository contains the protocol and recovery checkpoints, **not** PackSphere source code. Do not use the GitHub status as evidence of a working application release.
 
-## Current authoritative GitHub status
-**Source import verified locally but still pending on GitHub.** The current repository contains the UAHP handoff files, not the PackSphere application source. Do not infer the original code exists on main.
+Latest verified **local** source candidate: `PackSphere-0.1.0-r326-cumulative.zip` (40,009,195 bytes; SHA-256 `0a1fc9519d747f9b2016c8bf4b1f56d835d60bfa7c2fc77cef5580a3880e8f37`). Based on r325. r325 full suite: **1539 passed, 1 warning** (not rerun fully after r326). r326 selected tests: **33 passed**, optimized release gate PASS. Source still not committed to GitHub.
 
-Recovered candidate: `PackSphere-0.1.0-r325-cumulative.zip`, **40,004,041 bytes**, SHA-256 `247885cd29e0a59bade1fe628c2e4b938d18a79cf6058c71ed3454c8b9bf121b`. ZIP integrity OK; 24 local selected tests passed. See [recovery verification](.handoff/source-recovery-r325.md).
+Historical weighted scope completion estimate: **44.2% = 85.82/194**, not remotely verified or RC readiness. Ruff, PostgreSQL/S3 and HA/DR live gates remain incomplete; B08–B13 open. See [r326 evidence](.handoff/source-recovery-r326.md), [r325 evidence](.handoff/source-recovery-r325.md).
 
-Historical product estimate **44.2% (85.82/194)** is only a planning-grade estimate derived from the recovered archive, not verified remote completion or release readiness.
+## Next tasks
+- **PS-01:** import all reviewed source/tests/manuals into GitHub, preserving the existing UAHP root and .handoff history. Validate against exact remote SHA and avoid unreviewed binaries/secrets.
+- **PS-02:** reconcile baseline, B01–B41, full CI/Ruff and release-gate results on imported SHA.
+- **PS-03:** complete B08–B13 and remaining release candidate/infrastructure gates.
 
-## Source and development priorities
-1. PS-01 — perform source + docs import preserving UAHP history, after public-repository secret/license/artifact review.
-2. PS-02 — reconcile B01–B41 and full suite/CI/Ruff on the exact GitHub source commit. B08–B13, infrastructure gate and release-candidate work remain incomplete.
-
-## Resume in any AI
-Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md), and the reviewed source archive's own `docs/HANDOFF_STANDALONE.md` before editing. GitHub is authoritative; Library is only backup. Never promote readiness without tests of the exact source SHA. No force-push, tag, release, deploy, or real server modifications.
+Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md). GitHub is authoritative; ChatGPT Library is a versioned backup only. Never force push/merge/tag/release/deploy or claim tests on an unimported source.
