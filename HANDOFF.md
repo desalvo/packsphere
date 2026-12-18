@@ -89,3 +89,5 @@ Fixture-safe import preview also retriggers on helper or helper-test changes, pr
 ## Manual PDF gate hardening — 2026-12-18
 
 The 12-PDF verification and cover-panel placement checks now use explicit exception paths instead of optimization-sensitive `assert`, so `python -O scripts/build_manuals.py --check` cannot silently bypass page-count and release-metadata requirements. Targeted tests are committed; exact CI validation remains pending. Strict Ruff, B08–B13 and live infrastructure acceptance remain open.
+
+CI [50356121555](https://github.com/desalvo/packsphere/actions/runs/50356121555) reported 1566 passing tests, one failed newly added PDF-short test (77.13% coverage). Fix checks page count before text extraction; updated CI pending. No lint baseline expansion or RC claim.

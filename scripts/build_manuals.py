@@ -931,9 +931,9 @@ def main():
             for lang in ("EN", "IT"):
                 file = DOC / f"PackSphere-{kind}-{lang}.pdf"
                 r = PdfReader(str(file))
-                text = "\n".join(p.extract_text() or "" for p in r.pages)
                 if len(r.pages) < 5:
                     raise ValueError(f"{file}: manual requires at least five pages, got {len(r.pages)}")
+                text = "\n".join(p.extract_text() or "" for p in r.pages)
                 for token in (RELEASE, BUILD, AUTHOR, EMAIL, REPOSITORY):
                     if token not in text:
                         raise ValueError(f"{file}: required release metadata missing: {token}")
