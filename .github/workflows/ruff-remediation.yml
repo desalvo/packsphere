@@ -24,6 +24,8 @@ jobs:
           git diff --binary > ruff-remediation.patch
           git diff --name-only > ruff-remediation-files.txt
           git diff --stat
+          # Include complete proposed file contents to enable exact reviewed import.
+          git diff --name-only -z | tar --null -czf ruff-fixed-files.tar.gz -T -
       - name: Count remaining Ruff findings after safe auto-fixes
         continue-on-error: true
         run: ruff check . --statistics
@@ -36,4 +38,5 @@ jobs:
           path: |
             ruff-remediation.patch
             ruff-remediation-files.txt
+            ruff-fixed-files.tar.gz
           retention-days: 7
