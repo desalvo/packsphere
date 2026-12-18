@@ -1,16 +1,23 @@
-# packsphere — portable AI-independent handoff (UAHP v1.0)
+# PackSphere — portable AI-independent handoff (UAHP v1.0)
 
-Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere). Authorized branch: `main`.
+Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere) • authorized branch: `main`.
 
-**Important: source_import_pending.** The current repository contains the protocol and recovery checkpoints, **not** PackSphere source code. Do not use the GitHub status as evidence of a working application release.
+## Authoritative source status
+**PackSphere 0.1.0-r326 IS IMPORTED ON GITHUB.** Source import commit `e2d196f5fe6529ff8ef59311c486e6689dc9d814`; PDF manual materialization commit `9baaa2cce1231df6c0828aaed8da298ee0da1b83`.
 
-Latest verified **local** source candidate: `PackSphere-0.1.0-r326-cumulative.zip` (40,009,195 bytes; SHA-256 `0a1fc9519d747f9b2016c8bf4b1f56d835d60bfa7c2fc77cef5580a3880e8f37`). Based on r325. r325 full suite: **1539 passed, 1 warning** (not rerun fully after r326). r326 selected tests: **33 passed**, optimized release gate PASS. Source still not committed to GitHub.
+Independent comparison of the verified r326 archive against the GitHub main tree: **782/782 expected Git blob hashes matched**. The **12 PDF manuals** were additionally verified present with native file sizes and expected Git blob hashes. Existing UAHP root files preserved.
 
-Historical weighted scope completion estimate: **44.2% = 85.82/194**, not remotely verified or RC readiness. Ruff, PostgreSQL/S3 and HA/DR live gates remain incomplete; B08–B13 open. See [r326 evidence](.handoff/source-recovery-r326.md), [r325 evidence](.handoff/source-recovery-r325.md).
+Verified r326 source archive checksum: `0a1fc9519d747f9b2016c8bf4b1f56d835d60bfa7c2fc77cef5580a3880e8f37` (40,009,195 bytes).
 
-## Next tasks
-- **PS-01:** import all reviewed source/tests/manuals into GitHub, preserving the existing UAHP root and .handoff history. Validate against exact remote SHA and avoid unreviewed binaries/secrets.
-- **PS-02:** reconcile baseline, B01–B41, full CI/Ruff and release-gate results on imported SHA.
-- **PS-03:** complete B08–B13 and remaining release candidate/infrastructure gates.
+## Current quality and readiness
+Historical product completion estimate: **44.2% (85.82/194)** weighted scope points; **pre-RC**, not production certification.
 
-Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md). GitHub is authoritative; ChatGPT Library is a versioned backup only. Never force push/merge/tag/release/deploy or claim tests on an unimported source.
+- On commit `e2d196f5`, GitHub quality workflow [50343976483](https://github.com/desalvo/packsphere/actions/runs/50343976483) **FAILED at `ruff check .`**. `scripts/check_release.py` succeeded; CI pytest and Docker/DEB/RPM package jobs were skipped. Do **not** claim CI green.
+- PDF workflow [50343976419](https://github.com/desalvo/packsphere/actions/runs/50343976419) succeeded.
+- Historical local r325 complete suite: 1539 passed, 1 warning; local r326 selected tests: 33 passed. The full suite **has not been certified on the GitHub r326 commit**.
+- B08–B13, coverage, Ruff cleanup and live PostgreSQL/S3/HA/DR/infrastructure gates remain open.
+
+## AI-independent continuation (ChatGPT, Claude, others)
+Read [AGENTS.md](AGENTS.md), [.handoff/PROTOCOL.md](.handoff/PROTOCOL.md), [.handoff/state.json](.handoff/state.json), [.handoff/tasks.json](.handoff/tasks.json), [.handoff/history.jsonl](.handoff/history.jsonl), [AI_RESUME_PROMPTS.md](AI_RESUME_PROMPTS.md), [docs/HANDOFF_STANDALONE.md](docs/HANDOFF_STANDALONE.md), [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md), and [backlog](docs/DEVELOPMENT_BACKLOG.json).
+
+Start from verified latest `main` SHA; inspect newer remote commits and CI. Prioritize **PS-02: Ruff and CI remediation**, then the B08–B13 functional gates (PS-03). Preserve data and avoid force-push/merge/tag/release/deployment without permission. GitHub is the **sole authoritative source**. ChatGPT Library stores only a versioned fallback copy of this handoff.

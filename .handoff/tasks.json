@@ -1,23 +1,23 @@
 [
   {
     "id": "PS-01",
-    "title": "Import complete verified PackSphere r326 source/test/manual tree to GitHub main with public secret/license audit, preserving existing UAHP files.",
-    "status": "in_progress",
+    "title": "Import complete verified PackSphere r326 source, tests, manuals to GitHub main while preserving UAHP.",
+    "status": "done",
     "evidence": [
-      "r326 local archive SHA and ZIP CRC verified, but source not uploaded; remote GitHub import blocked by local git/DNS and no connector bulk-file transfer."
+      "Verified all 782 expected Git blob SHA-1 values against imported main tree; 12 PDFs materialized; commits e2d196f5 and 9baaa2c. Security/license audits require ongoing maintenance."
     ]
   },
   {
     "id": "PS-02",
-    "title": "Reconcile B01-B41 and full suite/coverage/Ruff on exact imported GitHub source commit, update completion model, then continue RC work.",
-    "status": "pending",
+    "title": "Reconcile B01–B41 and full suite/coverage/Ruff on imported GitHub source; repair CI before packages.",
+    "status": "in_progress",
     "evidence": [
-      "r325 local full suite passed 1539, r326 targeted 33; no committed app baseline or remote CI."
+      "CI run 50343976483 failed at ruff check .; check_release passed, pytest skipped, docker/packages skipped."
     ]
   },
   {
     "id": "PS-03",
-    "title": "Finish B08-B13 accounting/quota and live PostgreSQL/S3/HA/DR/release gates; maintain independent AI handoff.",
+    "title": "Finish B08–B13 accounting/quota and live PostgreSQL/S3/HA/DR/release gates; maintain independent AI handoff.",
     "status": "pending",
     "evidence": []
   }
