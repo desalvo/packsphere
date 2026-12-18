@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import collections
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,7 +24,12 @@ def diagnostics(raw: list[dict]) -> collections.Counter[tuple[str, str, str]]:
             relative = path.relative_to(ROOT).as_posix()
         except ValueError:
             relative = issue["filename"].replace("\\", "/").removeprefix("./")
-        counts[(relative, issue["code"], issue["message"])] += 1
+        message = issue["message"]
+        if issue["code"] == "F811":
+            # The JSON renderer adds an explanatory clause that is absent
+            # from the human-readable header used to capture our baseline.
+            message = re.sub(r": `[^`]+` redefined here$", "", message)
+        counts[(relative, issue["code"], message)] += 1
     return counts
 
 
