@@ -27,8 +27,6 @@ def test_oci_key_invalid_inputs():
             oci_upload_key(tenant, repo, digest)
 
 
-from test_core import auth
-
 
 def test_long_repository_upload_is_accounted(client):
     from test_core import auth

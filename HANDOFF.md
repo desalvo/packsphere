@@ -71,3 +71,5 @@ Remote PROPFIND XML now uses `defusedxml` with DTD, entity and external-referenc
 ## Pytest fixture cleanup — 2026-12-18
 
 The shared `client` fixture is now registered from `tests/conftest.py` instead of redundantly imported into **43 modules** where test function arguments shadowed it. No lint rules disabled, no legacy baseline enlarged; targeted local 18 tests passed. Full CI on this commit is mandatory before considering this refactor validated. For release, Ruff must be fully clean and B08–B13 plus infrastructure DR gates remain outstanding.
+
+Fixture refactor CI [50353126989](https://github.com/desalvo/packsphere/actions/runs/50353126989) measured **255 Ruff findings** (down from 359) but failed on one newly unused module-level `auth` import. The redundant import has been removed; full CI of the follow-up commit is pending. No baseline increase or RC claim.
