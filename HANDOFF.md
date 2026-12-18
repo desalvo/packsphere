@@ -26,4 +26,8 @@ Start from verified latest `main` SHA; inspect newer remote commits and CI. Prio
 
 ## Current CI remediation checkpoint
 
-The imported r326 source remains authoritative. Existing Ruff debt: **1763 diagnostics**, captured in `docs/validation/ruff-legacy-baseline.json` (per file/code/message). The main-branch CI uses `scripts/ruff_regression_gate.py` to reject any new violations or increased counts. **A strict `ruff check .` is still mandatory on tags/releases**; the project is not lint-clean and not RC-ready. The new CI job has not yet been verified. See PS-02 in `.handoff/tasks.json`. All B08–B13 gaps and infrastructure validation remain open.
+The imported r326 source remains authoritative. Existing Ruff debt: **1763 diagnostics**, captured in `docs/validation/ruff-legacy-baseline.json` (per file/code/message). The main-branch CI uses `scripts/ruff_regression_gate.py` to reject any new violations or increased counts. **A strict `ruff check .` is still mandatory on tags/releases**; the project is not lint-clean and not RC-ready. The staged lint gate and ancestry validator passed in CI 50346645024; full test and package outcome remain pending. See PS-02 in `.handoff/tasks.json`. All B08–B13 gaps and infrastructure validation remain open.
+
+## Protected source-of-truth checkpoint policy
+
+Every code, test, packaging, deployment, workflow, or release-metadata change must include in **the same commit** updates to `HANDOFF.md`, `.handoff/state.json` and `.handoff/history.jsonl`. CI enforces this via `scripts/check_handoff_commit.py`, in addition to `python .handoff/validate.py`. Do not bypass these controls. Non-code documentation-only changes may omit the checkpoint. GitHub `main` is authoritative, never a local ZIP or ChatGPT Library copy.
