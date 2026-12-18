@@ -1,1 +1,2 @@
 {"id":"2026-12-18-uahp-v1-bootstrap","at":"2026-12-18","agent":"ChatGPT","repository":"desalvo/packsphere","baseline_source_commit":null,"summary":"Adopt UAHP; preserve existing detailed records and project policy; no source or readiness changes."}
+{"id":"2026-12-18-uahp-recovery-reference","at":"2026-12-18","agent":"ChatGPT","repository":"desalvo/packsphere","baseline_source_commit":null,"summary":"Record the historical r325 archive and sidecar checksum as recovery references only; source remains not imported."}
