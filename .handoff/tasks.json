@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PS-01",
+    "title": "Recover and verify the r325 cumulative source archive (including SHA-256, license and secret audit); import reviewed source into GitHub with owner-approved publication scope.",
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "PS-02",
+    "title": "Reconcile the r325 development status, backlog, full test gate and documentation against the imported exact source before resuming.",
+    "status": "pending",
+    "evidence": []
+  }
+]
