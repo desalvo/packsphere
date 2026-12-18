@@ -86,7 +86,7 @@ def test_empty_and_invalid_draft_identifier(db):
             get_draft(db, 1, val)
 
 
-from test_core import client  # noqa: F401
+
 
 
 def test_http_draft_lifecycle(client):

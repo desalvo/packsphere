@@ -1,6 +1,6 @@
 """Exercise atomic audit across several administrative business transactions."""
 
-from test_core import client, auth
+from test_core import auth
 
 
 def test_tenant_user_membership_and_credential_audit(client):

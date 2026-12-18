@@ -1,7 +1,7 @@
 """OCI metadata-only inventory and authorization boundaries."""
 
 import hashlib
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_summary_inventory_and_authorization(client):

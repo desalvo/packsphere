@@ -1,6 +1,6 @@
 import base64
 import xml.etree.ElementTree as ET
-from test_core import client, auth
+from test_core import auth
 
 
 def issue(client, headers, tenants=None, projects=None):

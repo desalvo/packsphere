@@ -67,3 +67,7 @@ Validated [Ruff remediation preview 50350434841](https://github.com/desalvo/pack
 ## WebDAV mirror XML hardening — 2026-12-18
 
 Remote PROPFIND XML now uses `defusedxml` with DTD, entity and external-reference parsing disabled; malformed documents fail closed as `MirrorError`. Runtime dependency and regression tests are committed with this UAHP checkpoint. Run GitHub quality/coverage and actual WebDAV mirror interoperability tests before RC; no live deployment was performed. Strict zero-debt Ruff and B08–B13 remain incomplete.
+
+## Pytest fixture cleanup — 2026-12-18
+
+The shared `client` fixture is now registered from `tests/conftest.py` instead of redundantly imported into **43 modules** where test function arguments shadowed it. No lint rules disabled, no legacy baseline enlarged; targeted local 18 tests passed. Full CI on this commit is mandatory before considering this refactor validated. For release, Ruff must be fully clean and B08–B13 plus infrastructure DR gates remain outstanding.

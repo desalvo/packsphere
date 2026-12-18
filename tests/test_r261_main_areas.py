@@ -5,7 +5,7 @@ from unittest.mock import patch
 from packsphere import recovery_readiness
 from packsphere.db import AuditRecord
 from sqlalchemy import select
-from test_core import client, auth
+from test_core import auth
 
 
 def test_account_password_audit_atomic(client):

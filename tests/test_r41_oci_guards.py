@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def publish_token(client, slug):

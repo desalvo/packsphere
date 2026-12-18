@@ -1,4 +1,4 @@
-from test_core import auth, client
+from test_core import auth
 
 
 def test_dashboard_routes(client):

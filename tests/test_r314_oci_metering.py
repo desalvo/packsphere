@@ -1,7 +1,7 @@
 """OCI monolithic/resumable uploads share digest-based billing identity."""
 
 import hashlib
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_oci_upload_metered_once_across_protocols(client):

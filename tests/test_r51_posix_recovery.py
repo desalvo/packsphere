@@ -4,7 +4,7 @@ import hashlib
 import os
 
 from packsphere.oci import rollback_partial_upload, durable_directory_sync
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_rollback_restores_acknowledged_offset(tmp_path):

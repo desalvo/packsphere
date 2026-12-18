@@ -4,3 +4,9 @@
 - Applied reviewed Ruff `F401/E401` safe fixes in 18 app/script files; all 18 Git SHA-1 hashes verified, 43 warnings removed, 359 remain.
 - Preview 50350434841 completed with **1554 tests passed and 2 warnings**, exact GitHub CI after commit pending.
 - Strict full Ruff, B08–B13, PostgreSQL/S3 and HA/DR acceptance gates remain open. No RC/production status promotion. 44.2% unchanged.
+
+## GitHub checkpoint: shared test fixtures (2026-12-18)
+
+- Refactored 43 tests importing the same `test_core.client` fixture to use `tests/conftest.py`. This addresses historical F811/F401 errors without suppressing Ruff.
+- 18 focused local tests passed. Full GitHub CI/coverage, package builds and actual lint reduction on this commit **pending**.
+- Planning completion remains 44.2% (85.82/194). No RC or infrastructure acceptance asserted.

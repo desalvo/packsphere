@@ -1,4 +1,4 @@
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_billing_estimates_are_tenant_isolated_and_idempotent(client):

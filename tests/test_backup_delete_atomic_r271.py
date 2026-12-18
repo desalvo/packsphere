@@ -1,6 +1,6 @@
 """Administrative backup deletion must record its database audit in the same commit."""
 
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 from sqlalchemy import select
 from packsphere.db import AuditRecord
 

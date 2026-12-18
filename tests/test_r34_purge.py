@@ -3,7 +3,7 @@ from packsphere.audit import event, purge, configure, page, query
 from packsphere.db import Base, AuditRecord, make_engine, session_factory
 from packsphere.config import Settings
 from sqlalchemy import select
-from test_core import client, auth
+from test_core import auth
 
 
 def test_purge_date_count_and_preview(tmp_path):

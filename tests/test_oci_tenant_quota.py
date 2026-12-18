@@ -1,5 +1,5 @@
 import hashlib
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_oci_tenant_quota_across_repositories_and_unlimited_admin(client):

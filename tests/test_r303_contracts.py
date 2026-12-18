@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from packsphere.db import Base, GlobalJob
 from packsphere.jobqueue import enqueue
-from test_core import client, auth
+from test_core import auth
 
 ROOT = Path(__file__).resolve().parents[1]
 

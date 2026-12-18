@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 from packsphere.db import LedgerEvent, Tenant
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_file_ranges_and_metering(client, tmp_path):

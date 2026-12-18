@@ -4,7 +4,7 @@ from sqlalchemy import select
 from packsphere.db import LedgerEvent, Tenant, make_engine
 from packsphere.config import Settings
 from sqlalchemy.orm import Session
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_repository_ranges_metering_and_head(client, tmp_path, monkeypatch):

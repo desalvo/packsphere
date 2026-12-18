@@ -3,7 +3,7 @@
 import hashlib
 from sqlalchemy import select
 from packsphere.db import LedgerEvent, Tenant
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_oci_get_counts_distinct_transfers_but_not_head_or_denials(client, tmp_path):

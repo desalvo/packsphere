@@ -3,7 +3,7 @@
 import hashlib
 from pathlib import Path
 
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_ci_read_cannot_write_and_publish_can_upload(client):

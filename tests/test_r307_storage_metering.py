@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from packsphere.db import Base, User, Tenant, Artifact, LedgerEvent, OutboxEvent
 from packsphere.storage_metering import sample_hour, storage_bytes
 from packsphere.outbox import validate_usage_event
-from test_core import client, auth
+from test_core import auth
 
 
 def test_hourly_snapshot_replay_with_changed_usage(tmp_path):

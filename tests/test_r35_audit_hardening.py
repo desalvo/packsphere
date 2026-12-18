@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone, timedelta
 import pytest
-from test_core import client, auth
+from test_core import auth
 from packsphere.audit import clean_resource, validate_filters
 
 

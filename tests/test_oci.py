@@ -1,6 +1,6 @@
 import hashlib
 import json
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_oci_manifest_blob_and_isolation(client):

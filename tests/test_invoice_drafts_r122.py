@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from copy import deepcopy
 import pytest
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 from packsphere.invoice_drafts import verify
 
 

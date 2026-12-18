@@ -1,7 +1,7 @@
 """Protected, paginated OCI blob reconciliation diagnostics."""
 
 import hashlib
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_inventory_permissions_pagination_and_checksum(client):

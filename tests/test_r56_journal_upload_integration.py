@@ -3,7 +3,7 @@
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from packsphere.db import PublicationIntent, Tenant, Artifact
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_user_upload_commits_journal_before_completion(client, tmp_path):

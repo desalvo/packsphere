@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "08335a2989a49e4f68c36d3b5c4ad1c154efc33b",
+  "baseline_source_commit": "be769c4e6940ab9ac4c53b225265f626c04f27af",
   "status": "active",
   "updated_at": "2026-12-18",
   "last_agent": "ChatGPT",
-  "summary": "GitHub remains canonical; current r326 main hardens WebDAV mirror XML listing against DTD, external entities and malformed payloads with defusedxml; 5 new focused security regressions. CI and full suite pending on new commit. Previous 08335a quality job succeeded; package jobs were still running when inspected.",
+  "summary": "GitHub remains canonical; 43 previously F811-flagged test modules now source shared client fixture from tests/conftest.py rather than imported symbols shadowed by test arguments. Initial local selected 18 tests passed; all 43 changed modules and full suite must be proven by CI. Previous WebDAV XML security commit CI fully green.",
   "progress_percent": 44.2,
   "progress_basis": "Historical r326 weighted product scope estimate: 85.82/194 points. Not an RC or coverage percentage; imports and handoff do not increase weighted completion.",
-  "ci_status": "Quality for prior commit 08335a completed successfully; DEB/RPM/Docker were in progress at inspection. New XML security hardening commit CI pending; Ruff strict tag gate and B08–B13 infrastructure gates still open.",
+  "ci_status": "Previous WebDAV XML security commit be769c4 quality+DEB/RPM+Docker all successful. Current 43-file fixture refactor new CI pending; do not claim passed until exact commit validated. Ruff clean release gate and live infra gates remain open.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -25,7 +25,9 @@
     "Imported 406/406 independently SHA-1 verified Ruff-formatted file blobs into Git tree based on latest main e6bfb7aa9924c9b07ff9e83726224fd5628c693d",
     "Ruff safe import cleanup preview: https://github.com/desalvo/packsphere/actions/runs/50350434841 (43 fixes, 1554 tests passed, 359 Ruff remaining).",
     "18/18 Git blob hashes validated against safe-fix preview artifact before commit",
-    "WebDAV XML parser: reject DTD/entities/malformed XML; preserve normal DAV listing and cross-origin guard. New tests/test_webdav_mirror_xml_security.py; exact new commit CI pending."
+    "WebDAV XML parser: reject DTD/entities/malformed XML; preserve normal DAV listing and cross-origin guard. New tests/test_webdav_mirror_xml_security.py; exact new commit CI pending.",
+    "Shared pytest client fixture: first local targeted 18 tests passed; cleaned imports in 43 test modules, full exact-commit CI pending.",
+    "WebDAV XML security CI https://github.com/desalvo/packsphere/actions/runs/50351824549 SUCCESS"
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

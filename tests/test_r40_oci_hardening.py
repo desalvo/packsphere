@@ -3,7 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def _setup(client, slug="r40registry"):

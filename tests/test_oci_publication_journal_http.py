@@ -4,7 +4,7 @@ import hashlib
 from sqlalchemy import select, create_engine
 from sqlalchemy.orm import Session
 from packsphere.db import PublicationIntent
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_monolithic_blob_persists_committed_journal(client, tmp_path):

@@ -1,7 +1,7 @@
 """Cross-format quota admission for generic and OCI artifacts."""
 
 import hashlib
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_generic_storage_blocks_later_oci_blob(client):

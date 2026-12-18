@@ -1,7 +1,7 @@
 """Tag-pointer integrity diagnostics: broken manifests, pagination and scope."""
 
 import hashlib
-from test_core import auth, client  # noqa: F401
+from test_core import auth
 
 
 def test_tag_integrity_access_and_invalid_pointers(client, tmp_path):

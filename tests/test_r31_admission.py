@@ -1,6 +1,6 @@
 from datetime import timedelta
 import pytest
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 from test_reservations import session  # noqa: F401
 from packsphere.reservations import reserve, transition, ReservationError, utcnow
 

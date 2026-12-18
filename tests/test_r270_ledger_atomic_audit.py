@@ -1,7 +1,7 @@
 """Ledger, outbox and audit must share one durable transaction."""
 
 from sqlalchemy import select
-from test_core import client, auth
+from test_core import auth
 from packsphere.db import AuditRecord, LedgerEvent, OutboxEvent
 
 

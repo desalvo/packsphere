@@ -1,6 +1,6 @@
 """End-to-end coverage for the three atomic audit mutation paths in r272."""
 
-from test_core import client, auth
+from test_core import auth
 
 
 def test_audit_settings_and_purge_record_business_events(client):

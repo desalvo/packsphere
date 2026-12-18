@@ -1,4 +1,4 @@
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def test_ledger_idempotence_and_tenant_scoping(client):

@@ -3,7 +3,7 @@
 import os
 import time
 from pathlib import Path
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 
 
 def _setup(client, slug):

@@ -1,6 +1,6 @@
 """Regression: accepted uploads are metered once with an atomic outbox."""
 
-from test_core import client, auth  # noqa: F401
+from test_core import auth
 from packsphere.db import LedgerEvent, OutboxEvent
 from packsphere.outbox import validate_usage_event
 from sqlalchemy import select, create_engine

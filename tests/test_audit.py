@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
-from test_core import client, auth
+from test_core import auth
 from packsphere.db import AuditRecord
 from packsphere.audit import event, purge, export_csv, query, configure, page
 
