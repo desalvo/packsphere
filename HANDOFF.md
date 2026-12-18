@@ -55,3 +55,7 @@ Status: **pre-RC**. Ruff's original 1,763 violations were reduced to 403 only in
 **406 Python files** imported from passing Ruff format-only preview [50347995484](https://github.com/desalvo/packsphere/actions/runs/50347995484), matching all blob hashes. **1554 tests passed** (2 warnings), legacy Ruff diagnostics reduced **1763 → 403**. CI on this exact formatted commit remains pending. Mandatory full clean Ruff release gate, B08–B13, PostgreSQL/S3 and HA/DR gates remain open. See [Ruff evidence](docs/validation/ruff-formatting-evidence.md). GitHub main is authoritative; Library is only backup.
 
 Format checkpoint CI [50349821975](https://github.com/desalvo/packsphere/actions/runs/50349821975) found one new S608 due to relocated inline `noqa` on a quoted/escaped PostgreSQL identifier. Narrow annotation moved to SQL f-string line; no baseline expansion. New CI pending.
+
+## Safe import cleanup preview
+
+An isolated Ruff preview targets **F401/E401 safe fixes only** for application and script modules, excluding pytest tests/fixtures and `__init__.py` public exports. It runs the full suite and exports reviewed patch/snapshots without modifying `main`; no RC or clean-lint assertion.

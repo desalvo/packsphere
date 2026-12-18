@@ -16,9 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e '.[dev]'
-      - name: Apply Ruff formatting in disposable checkout (preserve pytest fixture imports)
+      - name: Apply safe F401/E401 fixes in application modules only (preserve tests/fixtures)
         shell: bash
         run: |
+          ruff check --fix --select F401,E401 --exclude __init__.py packsphere scripts || true
           ruff format .
           git diff --binary > ruff-remediation.patch
           git diff --name-only > ruff-remediation-files.txt
