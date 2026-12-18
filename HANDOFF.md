@@ -63,3 +63,7 @@ An isolated Ruff preview targets **F401/E401 safe fixes only** for application a
 ## Safe import cleanup checkpoint — 2026-12-18
 
 Validated [Ruff remediation preview 50350434841](https://github.com/desalvo/packsphere/actions/runs/50350434841) fixed 43 `F401/E401` diagnostics in 18 application/script files, verified 18/18 hashes. Preview passed **1554 tests (2 warnings)**, Ruff 403 → **359**. No fixture imports removed. Full strict Ruff release gate remains red; exact post-import CI pending. Product progress 44.2% unchanged; see [evidence](docs/validation/ruff-safe-import-evidence.md).
+
+## WebDAV mirror XML hardening — 2026-12-18
+
+Remote PROPFIND XML now uses `defusedxml` with DTD, entity and external-reference parsing disabled; malformed documents fail closed as `MirrorError`. Runtime dependency and regression tests are committed with this UAHP checkpoint. Run GitHub quality/coverage and actual WebDAV mirror interoperability tests before RC; no live deployment was performed. Strict zero-debt Ruff and B08–B13 remain incomplete.

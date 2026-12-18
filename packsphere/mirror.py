@@ -23,7 +23,8 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as SecureET
+from defusedxml.common import DefusedXmlException
 
 
 class MirrorError(ValueError):
@@ -125,7 +126,10 @@ def _http_files(entry: dict):
             xml = r.read(8 * 1024 * 1024 + 1)
         if len(xml) > 8 * 1024 * 1024:
             raise MirrorError("WebDAV listing too large")
-        root = ET.fromstring(xml)
+        try:
+            root = SecureET.fromstring(xml, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+        except (DefusedXmlException, SecureET.ParseError) as exc:
+            raise MirrorError("Unsafe or malformed WebDAV XML response") from exc
         base_path = urllib.parse.unquote(parsed.path).rstrip("/") + "/"
         responses = root.findall(".//{DAV:}response")
         if len(responses) > MAX_MIRROR_FILES:
