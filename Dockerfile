@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PACKSPHERE_HOST=0.0.0.0 PACKSPHERE_STORAGE_ROOT=/var/lib/packsphere
+WORKDIR /opt/packsphere
+COPY pyproject.toml VERSION REVISION BUILD_INFO RELEASE_CHANNEL ./
+COPY packsphere ./packsphere
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client rsync openssh-client gnupg dpkg-dev rpm createrepo-c && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir ".[s3]" && groupadd -g 10001 packsphere && useradd -u 10001 -g 10001 -d /var/lib/packsphere packsphere && mkdir -p /var/lib/packsphere && chown 10001:10001 /var/lib/packsphere
+USER 10001:10001
+EXPOSE 8000
+CMD ["packsphere"]

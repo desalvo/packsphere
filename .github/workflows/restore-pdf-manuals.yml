@@ -1,0 +1,27 @@
+name: Materialize verified PDF manuals
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/.pdf-parts/**'
+      - 'scripts/restore_pdf_manuals.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Materialize and SHA-256 verify source manuals
+        run: python scripts/restore_pdf_manuals.py
+      - name: Commit recovered PDFs to main (one-time, no tags)
+        run: |
+          git add docs/PackSphere-*.pdf
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: materialize verified PackSphere PDF manuals'
+            git push origin HEAD:main
+          fi

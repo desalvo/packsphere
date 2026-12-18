@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "source": "PackSphere-0.1.0-r326-cumulative.zip",
+  "chunk_bytes": 750000,
+  "manuals": [
+    {
+      "filename": "PackSphere-ADMIN-EN.pdf",
+      "size": 3656794,
+      "sha256": "c2f3df4c486300e0d9c94c27bee2c3423c275ba27122686376671f30c67b9d13",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-ADMIN-IT.pdf",
+      "size": 3652153,
+      "sha256": "0df68937da153195806b0a0890a62b45a40fd00045ccef7f3491f71d57dea768",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-DEPLOYMENT-EN.pdf",
+      "size": 3640441,
+      "sha256": "cf67f253adb10e60149b61e8516edaa9436fbea505a16f1a52f4102e0a01d9c0",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-DEPLOYMENT-IT.pdf",
+      "size": 3636080,
+      "sha256": "e6e18c8b9c47e80f1d2e8874c8ff23cecb07adab91493a5fe3be2693dabe8e63",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-DEVELOPER-EN.pdf",
+      "size": 3626167,
+      "sha256": "f3179aff952f111188e0bf7fe1611573fe4539916fb19bd109e1411d4d91a677",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-DEVELOPER-IT.pdf",
+      "size": 3624631,
+      "sha256": "2dd5fef3b174b509697c5263960f60832552d476dbe91d393452e7b247fd3e1c",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-PROJECT-EN.pdf",
+      "size": 3632866,
+      "sha256": "7231ff4e461b19f6fbaaf1deacbdb4c81a16daf770d9c3c9ce1e3af17f43a68c",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-PROJECT-IT.pdf",
+      "size": 3630694,
+      "sha256": "31ae8a299cee1b6961bafaa4f2c79ff51bcadb9125459deb3a2cdb0562679c52",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-SECURITY-EN.pdf",
+      "size": 3626637,
+      "sha256": "ab225f6d6be68e83795ba7ceb03cbdb2946826bd301b5f0f26b1dc97f706c60a",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-SECURITY-IT.pdf",
+      "size": 3625151,
+      "sha256": "186216033fbf5f751f4288cb7aa4c2affcfe7212fe37946ef598746d6e0a237f",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-USER-EN.pdf",
+      "size": 3634440,
+      "sha256": "08025f862f165ac6730dab1f22142337664e24c3fea1ce698a1f15226defaf10",
+      "parts": 5
+    },
+    {
+      "filename": "PackSphere-USER-IT.pdf",
+      "size": 3632397,
+      "sha256": "4d9edcc7656333f4f2c8381a5da36bc0997bf6a8b6957a6734829c27ea9e7da1",
+      "parts": 5
+    }
+  ]
+}

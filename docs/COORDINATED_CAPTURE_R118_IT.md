@@ -1,0 +1,5 @@
+# Acquisizione coordinata del recovery — r118
+
+L'API Python `packsphere.coordinated_capture.capture()` prepara l'esportazione di tutto il bucket S3, il bundle database/POSIX in quiescenza e, opzionalmente, la configurazione del bucket, quindi produce un recovery set attestato. Il chiamante DEVE imporre un arresto delle scritture affidabile a tutti i writer di database, artefatti, code e S3 per l'intera acquisizione. Il callback `freeze_assertion` deve restituire esattamente `True` durante i controlli tra le fasi. La sola attestazione non costituisce fencing distribuito. Se il controllo fallisce, l'attestazione viene rimossa e i dati parziali restano disponibili per analisi manuale. La destinazione deve essere nuova e non viene mai riattivata l'installazione.
+
+È una **acquisizione offline con writer fermi**, non un backup online consistente: sono ancora aperti la coordinazione dello snapshot PostgreSQL con POSIX/S3, il failover HA e i collaudi Ceph RGW reali. Proteggere i file del recovery, che possono includere policy sensibili.

@@ -1,0 +1,32 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="PACKSPHERE_", extra="ignore")
+    database_url: str = "sqlite:///./packsphere.db"
+    storage_root: str = "./storage"
+    jwt_secret: str = ""
+    bootstrap_user: str = "admin"
+    bootstrap_password: str = ""
+    max_upload_bytes: int = 500 * 1024 * 1024
+    max_concurrent_jobs: int = 4
+    default_user_quota_bytes: int = 5 * 1024**3
+    ingress_upload_multiplier: int = 3
+    token_minutes: int = 60
+    public_base_url: str = "http://localhost:8000"
+    github_oidc_audience: str = "packsphere"
+    github_oidc_rules: str = "[]"
+
+    storage_backend: str = "local"  # local | nfs | cephfs | s3
+    s3_bucket: str = ""
+    s3_endpoint_url: str = ""  # e.g. Ceph RGW HTTPS endpoint
+    s3_region: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_encryption: str = "AES256"
+
+    backup_path: str = ""  # defaults to <storage_root>/backup for POSIX
+    backup_prefix: str = "backup"  # S3 prefix, configurable by administrator
+    backup_retention_days: int = 30
+    backup_interval_hours: int = 24
+    backup_enabled: bool = False
+    backup_peer_urls: str = "[]"  # HTTPS endpoints for optional replica copies
+    backup_peer_token: str = ""  # shared secret for backup replica ingestion

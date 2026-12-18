@@ -1,0 +1,31 @@
+# Optional file-level mirroring: mount a trusted mirrors.json ConfigMap or Secret
+# and a RWX storage volume. Do not enable alongside an uncoordinated mirror worker.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: packsphere-mirror
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: mirror
+              image: desalvo/packsphere:0.1.0-r326
+              command: ["packsphere-mirror", "--config", "/etc/packsphere/mirrors.json", "--root", "/var/lib/packsphere/mirrors", "--once"]
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/packsphere
+                  readOnly: true
+                - name: artifact-data
+                  mountPath: /var/lib/packsphere
+          volumes:
+            - name: config
+              secret:
+                secretName: packsphere-mirror-config
+            - name: artifact-data
+              persistentVolumeClaim:
+                claimName: packsphere-artifacts

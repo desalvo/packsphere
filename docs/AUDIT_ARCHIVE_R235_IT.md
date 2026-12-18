@@ -1,0 +1,5 @@
+# Archivio audit multipagina — r235
+
+La CLI `python -m packsphere.audit_cli archive-evidence FILE --tenant ID --page-size 1000 --hmac-key-file KEY` salva un archivio JSON multipagina con watermark fissato al primo accesso. La verifica offline si esegue con `python -m packsphere.audit_cli verify-archive FILE --hmac-key-file KEY --require-authentication`. La chiave privata deve avere almeno 32 byte e permessi privati.
+
+Ogni pagina include cursori, watermark, digest SHA-256 e, se richiesta, autenticazione HMAC-SHA256; il verificatore rifiuta pagine mancanti, disordinate, manomesse, tenant discordanti o una pagina finale che dichiara altre pagine. Lo strumento non dimostra che l'audit copra tutte le operazioni applicative; verificare separatamente tale copertura. Per limitare memoria e file ostili, l'archivio JSON è limitato a 8 MiB. Per dataset più grandi adottare estrazioni più granulari. Le cancellazioni per retention possono creare lacune negli ID, che non equivalgono a pagine mancanti.

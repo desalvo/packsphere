@@ -1,0 +1,3 @@
+# Billing receipt batch preview and approval (r133)
+
+POST `/api/tenants/{slug}/billing/drafts/{draft_id}/receipts/batch/preview` with JSON array of entries and `If-Match-Digest` review SHA-256. The preview is read-only, tenant-scoped, checks the current reviewed draft, validates all evidence and returns a deterministic SHA-256 manifest. POST the same entries to `/receipts/batch` with both `If-Match-Digest` and optional `If-Match-Preview`: a changed plan is rejected, and successful batches remain atomic and idempotent. Preview must not be treated as an external bank authorization. All receipts are unverified manual references, not fiscal records. Locking is cooperative and subject to the backing database isolation.

@@ -1,0 +1,3 @@
+# Riconciliazione bozze billing (r124)
+
+`GET /api/tenants/{slug}/billing/reconciliation?after_id=0&limit=100` restituisce una pagina di bozze amministrative non fiscali, filtrata per tenant e ordinata per ID crescente. Ogni bozza è verificata rispetto al digest persistito; la pagina include SHA-256 del JSON canonico. Il limite massimo è 500 righe. In caso di corruzione di un documento, l'intera richiesta viene rifiutata (HTTP 409): nessun risultato parziale è considerato verificato. Non vengono emesse fatture fiscali, disposizioni di pagamento o scritture contabili. Il digest della pagina non è una firma né prova della completezza di tutto lo storico.

@@ -1,0 +1,34 @@
+# Requires the same ReadWriteMany POSIX volume as the registry.
+# Do not use for S3-native storage: remote coordination is not implemented.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: packsphere-oci-maintenance
+spec:
+  schedule: "35 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: oci-maintenance
+              image: ghcr.io/desalvo/packsphere:0.1.0-r326
+              imagePullPolicy: IfNotPresent
+              command: ["packsphere-oci-maintenance", "--once", "--limit", "10000", "--staging"]
+              env:
+                - name: PACKSPHERE_STORAGE_ROOT
+                  value: /var/lib/packsphere
+                - name: PACKSPHERE_STORAGE_BACKEND
+                  value: local
+              volumeMounts:
+                - name: artifact-data
+                  mountPath: /var/lib/packsphere
+          volumes:
+            - name: artifact-data
+              persistentVolumeClaim:
+                claimName: packsphere-data

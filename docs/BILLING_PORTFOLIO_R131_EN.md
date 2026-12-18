@@ -1,0 +1,5 @@
+# Administrative settlement portfolio (r131)
+
+The authenticated `GET /api/tenants/{slug}/billing/portfolio` endpoint provides a tenant-isolated view of reviewed billing drafts and operator-entered receipt evidence. Optional `after_id`, `through_id` and `limit` (1–500) paginate a stable high-watermark set; use the first response's `through_id` for subsequent pages. Each draft's immutable snapshot, review chain and receipt digest are checked before returning the page. Any integrity failure aborts the whole request. SHA-256 signs no claims: it is an integrity checksum, not an external attestation. Each page includes sums in EUR minor units; cross-currency evidence remains separately flagged and cannot be counted as EUR. The totals are per page, not across all pages. Draft/void amounts are excluded from expected and remaining portfolio totals. No payment is executed or independently verified; this is not tax invoicing. Explicitly investigate inconsistent or foreign-currency evidence before external accounting.
+
+CI job timeout is 60 minutes. Real payment provider connectivity and fiscal invoicing remain out of scope of this administrative portfolio.

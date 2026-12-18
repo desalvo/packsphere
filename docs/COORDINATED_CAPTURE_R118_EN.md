@@ -1,0 +1,5 @@
+# Coordinated recovery capture — r118
+
+The `packsphere.coordinated_capture.capture()` Python API stages a complete-bucket S3 export, a quiesced database/POSIX bundle and optionally bucket configuration, then produces one attested recovery set. The caller MUST enforce a reliable external writer freeze for every database, artifact, queue and S3 writer throughout the capture. A callable `freeze_assertion` must return exactly `True` at multiple boundaries. A freeze assertion is not itself a distributed fencing mechanism. If it becomes false the attestation is removed and incomplete evidence remains for manual inspection. Capture requires a fresh destination and never activates a restored installation.
+
+This is an **offline, quiesced capture**, not a live consistent backup: PostgreSQL snapshot coordination with POSIX/S3 writers, live HA failover and real Ceph RGW certification remain open. Use independently administered write fences and validate recovered copies before activation. The S3 configuration contains security-sensitive policy data; guard the recovery directory.

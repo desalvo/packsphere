@@ -1,0 +1,139 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: packsphere
+      POSTGRES_USER: packsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U packsphere"]
+      interval: 5s
+      retries: 12
+  packsphere:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_JWT_SECRET: ${PACKSPHERE_JWT_SECRET:?Set PACKSPHERE_JWT_SECRET}
+      PACKSPHERE_PUBLIC_BASE_URL: ${PACKSPHERE_PUBLIC_BASE_URL:-http://localhost:8000}
+      PACKSPHERE_BOOTSTRAP_USER: ${PACKSPHERE_BOOTSTRAP_USER:-admin}
+      PACKSPHERE_BOOTSTRAP_PASSWORD: ${PACKSPHERE_BOOTSTRAP_PASSWORD:?Set PACKSPHERE_BOOTSTRAP_PASSWORD}
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+      PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
+      PACKSPHERE_S3_BUCKET: ${PACKSPHERE_S3_BUCKET:-}
+      PACKSPHERE_S3_ENDPOINT_URL: ${PACKSPHERE_S3_ENDPOINT_URL:-}
+      PACKSPHERE_S3_REGION: ${PACKSPHERE_S3_REGION:-}
+      PACKSPHERE_S3_ENCRYPTION: ${PACKSPHERE_S3_ENCRYPTION:-AES256}
+      PACKSPHERE_S3_ACCESS_KEY: ${PACKSPHERE_S3_ACCESS_KEY:-}
+      PACKSPHERE_S3_SECRET_KEY: ${PACKSPHERE_S3_SECRET_KEY:-}
+    volumes: [artifact_data:/var/lib/packsphere]
+    depends_on:
+      postgres: {condition: service_healthy}
+  worker:
+    build: .
+    command: ["packsphere-worker", "--interval", "5"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+    depends_on:
+      postgres: {condition: service_healthy}
+      packsphere: {condition: service_started}
+    restart: unless-stopped
+  backup:
+    build: .
+    command: ["packsphere-backup", "--once"]
+    profiles: ["backup"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+      PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
+      PACKSPHERE_BACKUP_ENABLED: ${PACKSPHERE_BACKUP_ENABLED:-false}
+      PACKSPHERE_BACKUP_RETENTION_DAYS: ${PACKSPHERE_BACKUP_RETENTION_DAYS:-30}
+      PACKSPHERE_S3_BUCKET: ${PACKSPHERE_S3_BUCKET:-}
+      PACKSPHERE_S3_ENDPOINT_URL: ${PACKSPHERE_S3_ENDPOINT_URL:-}
+      PACKSPHERE_S3_ACCESS_KEY: ${PACKSPHERE_S3_ACCESS_KEY:-}
+      PACKSPHERE_S3_SECRET_KEY: ${PACKSPHERE_S3_SECRET_KEY:-}
+    volumes: [artifact_data:/var/lib/packsphere]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  queue:
+    build: .
+    command: ["packsphere-queue", "--interval", "3"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+      PACKSPHERE_MAX_CONCURRENT_JOBS: ${PACKSPHERE_MAX_CONCURRENT_JOBS:-4}
+    volumes: [artifact_data:/var/lib/packsphere]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+
+  audit-maintenance:
+    build: .
+    command: ["packsphere-audit", "--interval-hours", "24"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+  oci-maintenance:
+    build: .
+    command: ["packsphere-oci-maintenance", "--interval-hours", "24"]
+    environment:
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+      PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
+    volumes: [artifact_data:/var/lib/packsphere]
+    restart: unless-stopped
+
+  reservation-maintenance:
+    build: .
+    command: ["packsphere-reservations", "--interval-hours", "24", "--limit", "1000"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+
+  publication-recovery:
+    build: .
+    command: ["packsphere-publication-scheduler", "--interval-hours", "24", "--apply-verified", "--age-seconds", "7200"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+      PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
+    volumes: [artifact_data:/var/lib/packsphere]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+
+
+  mirror:
+    build: .
+    profiles: ["mirror"]
+    command: ["packsphere-mirror", "--config", "/etc/packsphere/mirrors.json", "--root", "/var/lib/packsphere/mirrors"]
+    volumes:
+      - artifact_data:/var/lib/packsphere
+      - ${PACKSPHERE_MIRROR_CONFIG:-./examples/mirrors.json}:/etc/packsphere/mirrors.json:ro
+    restart: unless-stopped
+
+
+  storage-metering:
+    build: .
+    profiles: ["metering"]
+    command: ["packsphere-storage-metering-worker", "--interval-seconds", "300", "--limit", "1000"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
+    volumes: [artifact_data:/var/lib/packsphere:ro]
+    depends_on:
+      postgres: {condition: service_healthy}
+      packsphere: {condition: service_started}
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  artifact_data:

@@ -1,0 +1,10 @@
+WARNING: The directory '/home/oai/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing /mnt/data/packsphere_work/PackSphere-0.1.0-r301
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: packsphere
+  Building wheel for packsphere (pyproject.toml): started
+  Building wheel for packsphere (pyproject.toml): finished with status 'done'
+  Created wheel for packsphere: filename=packsphere-0.1.0-py3-none-any.whl size=248492 sha256=7446cc8bf81c2340e511631dcde3b376376c5e176250a06ccf34c04f04b7a457
+  Stored in directory: /tmp/pip-ephem-wheel-cache-s5dh_8i5/wheels/c7/a1/2b/ef457e80d7847d56fce1b48fea53f9667ff290ef67eb31f03b
+Successfully built packsphere

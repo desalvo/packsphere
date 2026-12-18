@@ -1,0 +1,1 @@
+r314: OCI digest-scoped metering on completed monolithic and resumable uploads. Known limitation: published POSIX blob may remain without billable record if process/DB fails before ledger commit. Tests are local SQLite-oriented, not PostgreSQL/S3.

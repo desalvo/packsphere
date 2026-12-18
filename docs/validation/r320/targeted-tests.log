@@ -1,0 +1,7 @@
+COMMAND: python -m pytest -q tests/test_r320_repo_metering_ledger.py tests/test_repositories.py tests/test_r306_mirror_publish_metering.py tests/test_r308_usage_reconciliation.py tests/test_r309_usage_hardening.py tests/test_r310_usage_audit.py tests/test_r311_accounting_replay.py tests/test_r314_oci_metering.py tests/test_r316_oci_metering_key.py tests/test_oci_download_metering_r317.py tests/test_oci_metering_reconcile_r315.py tests/test_r318_file_ranges.py tests/test_r319_oci_ranges.py tests/test_ledger.py
+
+...................................                                      [100%]
+35 passed in 5.80s
+
+PYTHON compileall passed. NOT full suite, Ruff, CI or live infrastructure tests.
+Release metadata gate: PASS (`python scripts/check_release.py`).

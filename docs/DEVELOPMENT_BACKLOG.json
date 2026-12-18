@@ -1,0 +1,1204 @@
+{
+  "project": "PackSphere",
+  "version": "0.1.0-r323",
+  "date": "2026-10-23",
+  "baseline_archive_sha256": "df5633e3d50da77fc1a15cfcaa70fa93e02653c7e1c39d987360b7f0480effc7",
+  "method": "Analisi statica sull’intero perimetro, letture manuali dei flussi principali, build wheel e sonde HTTP locali. Suite completa con coverage conclusa: 1471 test passati, 77.66% di coverage. Nessun cambiamento al software.",
+  "measurement_note": "Voci non equivalenti per costo. Non rappresentano una percentuale globale del prodotto. Le estensioni richiedono conferma del perimetro prima di diventare obblighi.",
+  "items": [
+    {
+      "id": "B01",
+      "priority": "P0",
+      "scope": "core",
+      "title": "Scope delle credenziali CI",
+      "status": "Corretto e verificato localmente",
+      "finding": "Una credenziale read effettua upload CI con HTTP 201.",
+      "evidence": "packsphere/app.py:963-980",
+      "acceptance": "Il token read ottiene 403 per ogni scrittura CI; upload/publish hanno una matrice di autorizzazione testata.",
+      "r302_update": "Controllo di scrittura CI: read=403, upload/publish=201; test r302. Restano matrici live/SSO."
+    },
+    {
+      "id": "B02",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Compose e servizio mirror",
+      "status": "Corretto staticamente; Compose runtime da validare",
+      "finding": "mirror è sotto volumes anziché services; contiene chiavi di servizio non valide per un volume. Il wizard copia questa struttura.",
+      "evidence": "docker-compose.yml; scripts/install_packsphere.py:109-120",
+      "acceptance": "docker/podman compose config valida il file; il profilo mirror crea il servizio corretto.",
+      "r302_update": "Servizio mirror spostato sotto services; parser YAML e struttura verificati. Docker/Podman Compose CLI indisponibili."
+    },
+    {
+      "id": "B03",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Prerequisiti immagine container",
+      "status": "Mitigato; build immagine da collaudare",
+      "finding": "Dockerfile installa soltanto postgresql-client; APT/RPM e rsync/SCP richiedono altri eseguibili.",
+      "evidence": "Dockerfile; packsphere/repositories.py:106,420-453; packsphere/mirror.py:333-337",
+      "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job.",
+      "r302_update": "Aggiunte dipendenze apt-ftparchive, gnupg, RPM, createrepo-c, rsync e OpenSSH nel Dockerfile; build e presenza binari non eseguite."
+    },
+    {
+      "id": "B04",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Pacchetti DEB/RPM funzionanti",
+      "status": "Corretto staticamente; installazione da collaudare",
+      "finding": "fpm include solo usr ma il virtualenv viene creato in opt; il launcher punta a un runtime escluso dal pacchetto.",
+      "evidence": "packaging/build.sh:5-17",
+      "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso.",
+      "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata."
+    },
+    {
+      "id": "B05",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Metadati release nel wheel",
+      "status": "Corretto e verificato nel wheel",
+      "finding": "Wheel compilato e importato in isolamento riporta 0.1.0-r1: VERSION/REVISION/BUILD_INFO non sono inclusi e __init__ cerca fuori dal package.",
+      "evidence": "packsphere/__init__.py; pyproject.toml [tool.setuptools.package-data]",
+      "acceptance": "Wheel installato isolatamente e /healthz riportano r301 o la revisione corrente, con test automatico sul wheel.",
+      "r302_update": "Metadati _build_revision.py inclusi nel wheel, estrazione ZIP conferma 0.1.0-r302."
+    },
+    {
+      "id": "B06",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Limite upload dinamico OCI",
+      "status": "Corretto e verificato localmente",
+      "finding": "Dopo impostazione amministrativa a 512 byte un blob OCI da 768 byte viene accettato; il router conserva il limite iniziale.",
+      "evidence": "packsphere/app.py:1183; packsphere/oci.py:65; packsphere/app.py:744",
+      "acceptance": "Stesso limite persistente applicato a file, CI, OCI monolitico e resumable, inclusi aggiornamenti runtime.",
+      "r302_update": "Limite OCI recuperato dal DB ad ogni verifica, regressioni monolitico e resumable 413 dopo aggiornamento admin."
+    },
+    {
+      "id": "B07",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Tenant con quota illimitata",
+      "status": "Corretto e verificato localmente",
+      "finding": "Il tenant amministrativo e il nuovo tenant creato senza quota risultano a 5 GiB anziché None: il default SQLAlchemy prevale sul valore None inserito.",
+      "evidence": "packsphere/db.py:18-24; packsphere/app.py:872-881",
+      "acceptance": "Il tenant illimitato salva SQL NULL e torna quota_bytes=null; resta distinto da zero e dalla quota di default.",
+      "r302_update": "Rimosso default ORM che riscriveva None; test tenant default e tenant creato con SQL NULL."
+    },
+    {
+      "id": "B08",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Quote utente coerenti fra protocolli e tenant",
+      "status": "Parziale, concorrenza da provare",
+      "finding": "OCI riserva con user_id=None; CI non attribuisce uploader_id. La serializzazione è per tenant mentre il consumo utente è globale.",
+      "evidence": "packsphere/app.py:1009-1016,1136-1151; packsphere/reservations.py:37-70",
+      "acceptance": "Proprietario dei consumi definito e verificato per file/CI/OCI; test PostgreSQL concorrenti cross-tenant e ricalcolo sotto lock.",
+      "r304_update": "Non affrontato: ownership degli upload OCI/CI e quota utente cross-tenant restano aperte.",
+      "r312_update": "Global per-user active reservations across tenants included in quota check; PostgreSQL user advisory lock before tenant lock. 16 reservation tests pass. OCI/CI ownership and live PG concurrency remain open.",
+      "r313_update": "Global reservation expiry cleanup now takes ordered tenant advisory locks on PostgreSQL; regression test added. B08 remains open for OCI/CI ownership and live PG concurrency."
+    },
+    {
+      "id": "B09",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Metering automatico degli upload",
+      "status": "Parziale: upload file e CI con ledger/outbox transazionali; OCI ancora aperto",
+      "finding": "Upload file registra Usage ma la stima billing legge LedgerEvent; dopo upload da 32 byte la quantità upload del billing resta zero.",
+      "evidence": "packsphere/app.py:1016,1249,1374; packsphere/billing.py:17-27",
+      "acceptance": "Upload file/CI/OCI producono eventi ledger e outbox idempotenti nella transazione corretta, senza doppio conteggio.",
+      "r304_update": "Upload file e CI inseriscono ledger+outbox con chiave univoca artifact-upload:<id> nella transazione dei metadati. Test HTTP confermano 7 byte file, 5 byte CI e nessun evento per rifiuti, collisioni o scope read. OCI e failure/storage recovery restano da integrare.",
+      "r314_update": "OCI POST monolithic and PUT resumable successful blob uploads record digest-scoped idempotent ledger/outbox; retry does not double-meter; DB commit follows POSIX publication, crash-recovery still outstanding. 15 targeted tests pass.",
+      "r315_update": "POSIX OCI upload accounting reconciliation command can dry-run/apply verified journal entries; still partial: long OCI keys, S3, transaction crash windows, scheduler and PG integration."
+    },
+    {
+      "id": "B10",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Metering automatico dei download",
+      "status": "Parziale: GET file con Range/HEAD e accounting dei chunk, GET OCI; altri protocolli/semantica socket da verificare",
+      "finding": "Manca un emettitore dei byte effettivamente inviati per file, DAV, OCI e repository; il codice download rinvia esplicitamente a una pipeline streaming-safe.",
+      "evidence": "packsphere/app.py:1271-1287; packsphere/webdav.py:160-170; packsphere/oci.py:635-655",
+      "acceptance": "Conteggio del trasferimento reale, richieste Range/HEAD e trasferimenti interrotti, idempotenza e isolamento tenant testati.",
+      "r304_update": "Non affrontato; streaming e Range richiedono metering a trasferimento effettivo.",
+      "r305_update": "Contabilizzazione byte emessi dallo streaming GET /files con chiave per trasferimento; 2 nuove regressioni. Limiti: conteggio yield non prova recapito socket, gestione interruzione dipendente dal server ASGI; Range/HEAD, OCI, DAV e repository restano aperti.",
+      "r317_update": "OCI GET blob yields metered download_bytes event per request, HEAD does not meter; streaming chunks are not socket delivery proof; 9 focused OCI tests passed.",
+      "r318_update": "GET /files supports a single HTTP bytes Range (start-end/open/suffix), HEAD without metering, 416 for invalid/multi-range, range-specific emitted-byte accounting, private authorization retained. 8 focused regressions pass. Socket delivery, interrupted streams, DAV/repository and OCI Range remain open.",
+      "r320_update": "Repository and immutable snapshot endpoints now meter GET bytes per transfer, support single Range / HEAD without accounting for HEAD. Verified locally, still not complete: DAV/mirror, socket disconnect proof, runtime backend checks.",
+      "r321_update": "WebDAV GET/HEAD single Range and usage ledger/outbox integrated and tested; mirror/socket delivery pending. B10 remains OPEN.",
+      "r322_update": "Tenant mirror and native APT/RPM mirror package downloads: GET/HEAD/Range with emitted-byte ledger/outbox and local regression. Still open: socket confirmation and other remaining paths."
+    },
+    {
+      "id": "B11",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Campionamento storage byte-hours",
+      "status": "Managed local observation workflow implemented; exact temporal integration and live infrastructure OPEN",
+      "finding": "r325 adds bounded current-hour worker, ledger/outbox replay integrity validation, paginated crash-safe sampling and optional deployment configurations.",
+      "evidence": "packsphere/billing.py:7-15; packsphere/worker.py; packsphere/app.py:1360",
+      "acceptance": "Campionamento persistente temporale per tenant, ripresa dopo crash e assenza di doppio conteggio.",
+      "r304_update": "Non affrontato; manca campionatore persistente byte-hours.",
+      "r325_evidence": "docs/validation/r325/targeted-tests.log: 42 passed; tests/test_r325_storage_service.py"
+    },
+    {
+      "id": "B12",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Metering automatico publish_jobs",
+      "status": "Parziale: metering publish repo CI/tenant con chiave generation; crash gap e riconciliazione aperti",
+      "finding": "La metrica è ammessa nel ledger ma la pubblicazione APT/RPM non la emette automaticamente.",
+      "evidence": "packsphere/app.py:1029-1049,1289-1307,1360; packsphere/repositories.py:474",
+      "acceptance": "Un job effettivo produce un solo evento di pubblicazione con politica esplicita per fallimenti e retry.",
+      "r304_update": "Non affrontato; publish_jobs deve seguire conferma riuscita e idempotenza."
+    },
+    {
+      "id": "B13",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Statistiche e contabilizzazione storage unificate",
+      "status": "Parziale: usage API ora include totali ledger; riconciliazione multi-backend mancante",
+      "finding": "Dopo 32 byte generici e 768 byte OCI, usage restituisce storage_bytes=32. Le quote tengono conto anche di OCI ma la dashboard no.",
+      "evidence": "packsphere/app.py:1669-1673; packsphere/app.py:1131-1151",
+      "acceptance": "Statistiche, quote, ledger e dashboard concordano sulle famiglie di oggetti incluse e sulla deduplicazione.",
+      "r303_update": "storage_bytes per OCI include blob sha256 e rispetta la stessa funzione della quota; regressione 7+768 bytes passata.",
+      "r308_update": "Read-only tenant-scoped ledger/outbox consistency audit and CLI; physical/backend reconciliation remains open.",
+      "r309_update": "Additional read-only checks for malformed ledger quantities/units and dead-letter events; physical reconciliation still open.",
+      "r310_update": "Audit detects cross-tenant outbox and invalid delivery state; duplicate usage replay refuses orphan/tampered outbox. Physical byte-hour reconciliation and backend parity remain open."
+    },
+    {
+      "id": "B14",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Audit globale delle operazioni",
+      "status": "Parziale",
+      "finding": "Molte API usano audit nella transazione; /v2 non rientra nella selezione del middleware e non c’è audit nei mutatori OCI. Preflight e outcome separati non rendono atomiche le operazioni esterne.",
+      "evidence": "packsphere/app.py:157-212; packsphere/audit.py:87-101; packsphere/oci.py",
+      "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
+    },
+    {
+      "id": "B15",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Copertura completa del writer fencing cooperativo",
+      "status": "Parziale",
+      "finding": "Il lock degli store copre put ma non l’intero commit metadati; rollback repository non riceve il contesto di recovery fencing. I manifest non impostano la variabile opzionale.",
+      "evidence": "packsphere/storage.py:47-60; packsphere/app.py:1246-1260,1317-1324; packsphere/repositories.py:80-89; docker-compose.yml",
+      "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
+    },
+    {
+      "id": "B16",
+      "priority": "P1",
+      "scope": "infrastructure",
+      "title": "Fencing fisico dei writer esterni",
+      "status": "Non realizzato dal software",
+      "finding": "I lock advisory sono cooperativi e non impediscono scritture dirette PostgreSQL/POSIX/S3; la freeze assertion è fornita dall’esterno.",
+      "evidence": "packsphere/writer_fencing.py; packsphere/coordinated_capture.py:139-158",
+      "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche."
+    },
+    {
+      "id": "B17",
+      "priority": "P1",
+      "scope": "infrastructure",
+      "title": "Drill DR distribuito completo",
+      "status": "Da collaudare e integrare",
+      "finding": "Esistono backup, import isolato e restore S3 separati, ma il drill/benchmark automatico resta locale e non certifica RPO/RTO di produzione.",
+      "evidence": "packsphere/recovery_run.py; packsphere/recovery_drill.py; packsphere/recovery_benchmark.py; docs/DR_CLOSURE_GATES_R299_IT.md",
+      "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO."
+    },
+    {
+      "id": "B18",
+      "priority": "P1",
+      "scope": "infrastructure",
+      "title": "HA e failover multinodo",
+      "status": "Da collaudare e integrare",
+      "finding": "Lease e lock esistono, ma non c’è dimostrazione di split-brain/failover; esempio Kubernetes API singola e PVC ReadWriteOnce con quattro queue worker.",
+      "evidence": "packsphere/jobqueue.py; packsphere/publication_barrier.py; deploy/kubernetes.yaml:13,20,112",
+      "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti."
+    },
+    {
+      "id": "B19",
+      "priority": "P3",
+      "scope": "extension",
+      "title": "Storage S3-native per repository e OCI",
+      "status": "Limite architetturale dichiarato",
+      "finding": "S3 è backend dei file generici; metadata APT/RPM e registry OCI restano POSIX. Il reconciliation worker rifiuta S3.",
+      "evidence": "packsphere/app.py:675-678; packsphere/oci.py:117-125; packsphere/publication_recovery_worker.py:125",
+      "acceptance": "Se incluso nel perimetro di prodotto: backend nativo e recovery coerenti; altrimenti mantenere esplicita l’architettura ibrida, senza dichiarare supporto totale S3."
+    },
+    {
+      "id": "B20",
+      "priority": "P2",
+      "scope": "infrastructure",
+      "title": "Conformità e interoperabilità OCI",
+      "status": "Sottoinsieme implementato",
+      "finding": "Il router dichiara non completa conformità; mancano endpoint per catalogo/referrers e cancellazione di manifest/blob pubblicati. Da separare requisiti client reali e spec opzionali.",
+      "evidence": "packsphere/oci.py:1-4,372-807",
+      "acceptance": "Matrice versionata Docker/Podman/ORAS/Apptainer, suite di conformità scelta e test reali; supporto dichiarato limitato ai risultati ottenuti."
+    },
+    {
+      "id": "B21",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Lifecycle OCI e garbage collection",
+      "status": "Non implementato come ciclo completo",
+      "finding": "Maintenance elimina sessioni upload scadute, non oggetti pubblicati non più referenziati; mancano rimozione tag/manifest e GC con protezioni concorrenza.",
+      "evidence": "packsphere/oci_maintenance.py; packsphere/oci.py",
+      "acceptance": "Delete/retention/GC con reachability, grace period e aggiornamento quote/ledger, senza rimuovere blob in uso."
+    },
+    {
+      "id": "B22",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Lifecycle dei file e dei tenant",
+      "status": "Parziale",
+      "finding": "Upload e lettura presenti; non risultano API di cancellazione file/tenant o sostituzione controllata dei file generici. Le generazioni APT/RPM non sono versioni dei file generici.",
+      "evidence": "packsphere/app.py elenco rotte; packsphere/db.py",
+      "acceptance": "Definire le operazioni supportate e implementare cancellazione/retention/recupero quote e politica di sostituzione con autorizzazioni e audit."
+    },
+    {
+      "id": "B23",
+      "priority": "P3",
+      "scope": "extension",
+      "title": "Mount virtuali OCI",
+      "status": "Non presenti",
+      "finding": "Il namespace DAV espone files e repositories, non un filesystem virtuale OCI. Il vecchio stato li lasciava pendenti.",
+      "evidence": "packsphere/webdav.py:58-122; STATUS.md sezione r22",
+      "acceptance": "Se confermato come requisito: namespace virtuale OCI in lettura, autorizzazioni e collaudi di mount."
+    },
+    {
+      "id": "B24",
+      "priority": "P3",
+      "scope": "extension",
+      "title": "Gateway SFTP",
+      "status": "Non presente",
+      "finding": "Nessun server/gateway SFTP; il protocollo scp nel mirror è un client in uscita e non fornisce accesso SFTP a PackSphere.",
+      "evidence": "packsphere/mirror.py:333-337; STATUS.md sezione r22",
+      "acceptance": "Se confermato come requisito: gateway autenticato e tenant-scoped, con politica read/write e test di un client reale."
+    },
+    {
+      "id": "B25",
+      "priority": "P2",
+      "scope": "extension",
+      "title": "Negoziazione autenticazione OCI remota",
+      "status": "Limitata al token fornito",
+      "finding": "Pull/import usano un Bearer già fornito; non implementano ottenimento e rinnovo del token da WWW-Authenticate del registry sorgente.",
+      "evidence": "packsphere/oci_remote_pull.py:49-82; packsphere/oci_mirror_import.py:169-205",
+      "acceptance": "Se richiesto per registry terzi: challenge, scope/service, rinnovo, credential isolation e test su registry autenticato."
+    },
+    {
+      "id": "B26",
+      "priority": "P2",
+      "scope": "extension",
+      "title": "Replica OCI con blob oltre 128 MiB",
+      "status": "Limite dichiarato, perimetro incoerente",
+      "finding": "Il downloader/configurazione ammette decine di GiB, ma ogni blob del layout importer è limitato a 128 MiB e letto in memoria.",
+      "evidence": "packsphere/oci_mirror_import.py:68-119; packsphere/oci_replica.py:36-38",
+      "acceptance": "Se i layer grandi sono richiesti: import streaming con limite configurabile e integrità; altrimenti rifiuto coerente in preflight prima del download."
+    },
+    {
+      "id": "B27",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Migrazioni DB gestite",
+      "status": "Parziale",
+      "finding": "Ci sono SQL manuali ma nessun runner/schema versioning automatico. create_all non aggiorna colonne delle tabelle già presenti.",
+      "evidence": "packsphere/app.py:128-130; migrations/0002-0009; packsphere/db.py",
+      "acceptance": "Upgrade riproducibile da revisioni supportate, schema versionato, backup e test su PostgreSQL reale."
+    },
+    {
+      "id": "B28",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Contratto coda e schema PostgreSQL",
+      "status": "Schema, migrazione e confini testati localmente; PostgreSQL reale da verificare",
+      "finding": "enqueue accetta kind fino a 80 e payload fino a 64 KiB, ma DB e migrazione definiscono VARCHAR(64) e VARCHAR(2000). SQLite non dimostra il rispetto di questi limiti.",
+      "evidence": "packsphere/jobqueue.py:42-52; packsphere/db.py:114-118; migrations/0003_jobs_quotas_limits.sql",
+      "acceptance": "Limiti condivisi fra validatore, schema e migrazioni; test PostgreSQL sui confini e rifiuti prima del commit.",
+      "r303_update": "VARCHAR(80)/VARCHAR(65536) in SQLAlchemy e migrazione 0010; boundary test SQLite. Live PostgreSQL migration pending."
+    },
+    {
+      "id": "B29",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Concorrenza globale delle operazioni costose",
+      "status": "Parziale",
+      "finding": "Il limite limita i job della coda; backup immediato e pubblicazione repository possono essere eseguiti direttamente dalle API sincrone.",
+      "evidence": "packsphere/app.py:611-616,1029-1049,1289-1307; packsphere/jobqueue.py:109",
+      "acceptance": "Definire il perimetro del limite; tutte le operazioni incluse passano da admission coerente, con stato e cancellazione/timeout documentati."
+    },
+    {
+      "id": "B30",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Completezza della GUI operativa",
+      "status": "Parziale",
+      "finding": "Dashboard file, utenti, backup, mirror e audit presenti; assenti pannelli completi per publish/rollback, credenziali, membership, quote, OCI, billing e DR. API/CLI non equivalgono a GUI completa.",
+      "evidence": "packsphere/static/index.html; packsphere/static/site.js",
+      "acceptance": "Matrice API/CLI/GUI e flussi richiesti implementati con errori, progressi, autorizzazioni e verifiche browser."
+    },
+    {
+      "id": "B31",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Download report mirror dalla GUI",
+      "status": "Corretto nel codice e testato via API/staticamente; prova browser manuale pendente",
+      "finding": "Il pulsante usa window.location.href senza Authorization; l’endpoint protetto richiede Bearer e senza header torna 401.",
+      "evidence": "packsphere/static/site.js:refreshMirrorJobs; packsphere/app.py:511",
+      "acceptance": "Download via fetch autenticata e Blob o meccanismo equivalente, verificato con sessione UI ordinaria."
+    },
+    {
+      "id": "B32",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Traduzione completa IT/EN",
+      "status": "Parziale",
+      "finding": "Il toggle modifica solo elementi con data-en; numerose etichette e messaggi JavaScript rimangono in inglese o misti.",
+      "evidence": "packsphere/static/index.html; packsphere/static/site.js:language",
+      "acceptance": "Catalogo completo, messaggi dinamici inclusi, scelta persistente e verifica di tutti i flussi principali in entrambe le lingue."
+    },
+    {
+      "id": "B33",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Readiness e osservabilità operativa",
+      "status": "Parziale",
+      "finding": "/healthz è una risposta statica; readiness Kubernetes non controlla DB/storage. Non risultano endpoint metriche o allarmi integrati sui job e dead-letter.",
+      "evidence": "packsphere/app.py:673-678; deploy/kubernetes.yaml:34-35; packsphere/worker.py",
+      "acceptance": "Separare liveness/readiness, verificare dipendenze con timeout e rendere osservabili code, outbox, spazio, backup e failure."
+    },
+    {
+      "id": "B34",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Documentazione e manuali completi",
+      "status": "Difetto statico confermato",
+      "finding": "I riferimenti già suffissati _IT/_EN ricevono un secondo suffisso nel generatore e sono saltati. Esempio ADMIN: 63/78 riferimenti non risolti per lingua. Roadmap e documenti base restano r1.",
+      "evidence": "scripts/build_manuals.py:54-62,263-266; docs/PROJECT_IT.md; docs/ROADMAP_IT.md",
+      "acceptance": "Resolver sorgenti corretto per lingua, nessuna omissione silenziosa, manifest capitoli verificato e stato corrente consolidato."
+    },
+    {
+      "id": "B35",
+      "priority": "P1",
+      "scope": "core",
+      "title": "Lint globale e controlli statici",
+      "status": "Gate CI fallito",
+      "finding": "1700 segnalazioni: soprattutto E701/E702, import inutilizzati e ridefinizioni fixture; non sono 1700 vulnerabilità confermate. La CI esegue ruff come gate.",
+      "evidence": "pyproject.toml [tool.ruff]; .github/workflows/ci.yml:19-20",
+      "acceptance": "Lint verde con correzioni mirate e nessuna disabilitazione indiscriminata; nuova regressione dopo modifiche."
+    },
+    {
+      "id": "B36",
+      "priority": "P1",
+      "scope": "infrastructure",
+      "title": "Validazione release e piattaforme",
+      "status": "Da completare",
+      "finding": "CI definisce build su Ubuntu, non una matrice reale EL9/EL10/Debian, client APT/DNF/OCI e cluster. Le unità/test mocked non costituiscono certificazione reale.",
+      "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
+      "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili."
+    },
+    {
+      "id": "B37",
+      "priority": "P1",
+      "scope": "core",
+      "title": "URL pubblico e challenge OCI nel deployment",
+      "status": "Wizard e Compose integrati; login OCI esterno da verificare",
+      "finding": "Il realm OCI usa public_base_url, default localhost; wizard, Compose e manifest non propagano PACKSPHERE_PUBLIC_BASE_URL anche quando è scelto un host pubblico.",
+      "evidence": "packsphere/config.py:14; packsphere/app.py:1120; scripts/install_packsphere.py; docker-compose.yml",
+      "acceptance": "Host pubblico HTTPS propagato e validato; un client esterno riceve il realm del server effettivo e completa login/pull.",
+      "r303_update": "PUBLIC_BASE_URL in .env, Compose e Secret Kubernetes; validator HTTPS/host; probe wizard locale. HTTPS client challenge live pending."
+    },
+    {
+      "id": "B38",
+      "priority": "P2",
+      "scope": "release",
+      "title": "Materiale della release",
+      "status": "Aperto esplicito",
+      "finding": "LICENSE è un avviso con link e dichiara esplicitamente che il testo completo va incluso prima della release pubblica.",
+      "evidence": "LICENSE; .github/workflows/ci.yml",
+      "acceptance": "Includere nella distribuzione il testo di licenza richiesto dal progetto e verificarne presenza nel sorgente e negli artefatti."
+    },
+    {
+      "id": "B39",
+      "priority": "P1",
+      "scope": "commercial",
+      "title": "Abbonamenti e pagamenti effettivi",
+      "status": "Non implementati",
+      "finding": "Piani e preventivi sono simulazioni; le ricevute sono riferimenti inseriti manualmente e non verifiche di incasso. Nessuna integrazione provider/subscription/payment intent/webhook.",
+      "evidence": "packsphere/billing.py; packsphere/billing_receipts.py; packsphere/billing_settlement.py; packsphere/app.py:1406",
+      "acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati."
+    },
+    {
+      "id": "B40",
+      "priority": "P1",
+      "scope": "commercial",
+      "title": "Emissione di documenti fiscali",
+      "status": "Non implementata",
+      "finding": "I documenti e le bozze sono esplicitamente NON_FISCAL; approvazione e closeout non emettono fatture fiscali.",
+      "evidence": "packsphere/invoice_drafts.py; packsphere/billing_document.py; packsphere/billing_closeout.py",
+      "acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti."
+    },
+    {
+      "id": "B41",
+      "priority": "P2",
+      "scope": "core",
+      "title": "Lifecycle utenti e membership",
+      "status": "Parziale",
+      "finding": "API per creazione utenti, cambio password e aggiunta membership presenti; non risultano disabilitazione/rimozione utenti o modifica/revoca membership. I JWT utente non hanno un meccanismo di revoca server-side prima della scadenza.",
+      "evidence": "packsphere/app.py:680-738,858-913; packsphere/security.py",
+      "acceptance": "Gestione delle operazioni di amministrazione richieste, revoca accessi e sessioni secondo politica esplicita, controllo degli owner rimasti e test di autorizzazione."
+    }
+  ],
+  "verification": {
+    "command": "python -m pytest -q --cov=packsphere --cov-report=json:audit-r301-coverage.json --cov-report=term --cov-fail-under=70",
+    "passed": 1471,
+    "failed": 0,
+    "warnings": 2,
+    "seconds": 878.61,
+    "coverage_percent": 77.66,
+    "threshold_percent": 70,
+    "lint_findings": 1700,
+    "ci_overall_green": false,
+    "coverage_by_module": [
+      {
+        "module": "packsphere/__init__.py",
+        "coverage_percent": 100.0,
+        "statements": 5,
+        "missing_lines": 0,
+        "branches": 0,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/app.py",
+        "coverage_percent": 73.12,
+        "statements": 1350,
+        "missing_lines": 319,
+        "branches": 328,
+        "missing_branches": 132
+      },
+      {
+        "module": "packsphere/artifact_reconcile.py",
+        "coverage_percent": 72.49,
+        "statements": 133,
+        "missing_lines": 36,
+        "branches": 56,
+        "missing_branches": 16
+      },
+      {
+        "module": "packsphere/artifact_snapshot.py",
+        "coverage_percent": 81.0,
+        "statements": 151,
+        "missing_lines": 17,
+        "branches": 70,
+        "missing_branches": 25
+      },
+      {
+        "module": "packsphere/audit.py",
+        "coverage_percent": 92.44,
+        "statements": 199,
+        "missing_lines": 13,
+        "branches": 92,
+        "missing_branches": 9
+      },
+      {
+        "module": "packsphere/audit_bundle.py",
+        "coverage_percent": 78.37,
+        "statements": 148,
+        "missing_lines": 25,
+        "branches": 60,
+        "missing_branches": 20
+      },
+      {
+        "module": "packsphere/audit_cli.py",
+        "coverage_percent": 84.32,
+        "statements": 182,
+        "missing_lines": 25,
+        "branches": 54,
+        "missing_branches": 12
+      },
+      {
+        "module": "packsphere/audit_evidence.py",
+        "coverage_percent": 75.52,
+        "statements": 174,
+        "missing_lines": 34,
+        "branches": 112,
+        "missing_branches": 36
+      },
+      {
+        "module": "packsphere/audit_worker.py",
+        "coverage_percent": 48.84,
+        "statements": 64,
+        "missing_lines": 32,
+        "branches": 22,
+        "missing_branches": 12
+      },
+      {
+        "module": "packsphere/backup_catalog_auth.py",
+        "coverage_percent": 83.43,
+        "statements": 121,
+        "missing_lines": 16,
+        "branches": 54,
+        "missing_branches": 13
+      },
+      {
+        "module": "packsphere/backup_integrity.py",
+        "coverage_percent": 85.29,
+        "statements": 72,
+        "missing_lines": 7,
+        "branches": 30,
+        "missing_branches": 8
+      },
+      {
+        "module": "packsphere/backup_inventory.py",
+        "coverage_percent": 88.73,
+        "statements": 102,
+        "missing_lines": 7,
+        "branches": 40,
+        "missing_branches": 9
+      },
+      {
+        "module": "packsphere/backup_restore.py",
+        "coverage_percent": 50.27,
+        "statements": 135,
+        "missing_lines": 61,
+        "branches": 50,
+        "missing_branches": 31
+      },
+      {
+        "module": "packsphere/backup_worker.py",
+        "coverage_percent": 57.72,
+        "statements": 93,
+        "missing_lines": 37,
+        "branches": 30,
+        "missing_branches": 15
+      },
+      {
+        "module": "packsphere/backups.py",
+        "coverage_percent": 59.92,
+        "statements": 179,
+        "missing_lines": 63,
+        "branches": 58,
+        "missing_branches": 32
+      },
+      {
+        "module": "packsphere/billing.py",
+        "coverage_percent": 94.87,
+        "statements": 27,
+        "missing_lines": 1,
+        "branches": 12,
+        "missing_branches": 1
+      },
+      {
+        "module": "packsphere/billing_audit.py",
+        "coverage_percent": 92.73,
+        "statements": 39,
+        "missing_lines": 2,
+        "branches": 16,
+        "missing_branches": 2
+      },
+      {
+        "module": "packsphere/billing_closeout.py",
+        "coverage_percent": 88.6,
+        "statements": 117,
+        "missing_lines": 11,
+        "branches": 76,
+        "missing_branches": 11
+      },
+      {
+        "module": "packsphere/billing_closeout_cli.py",
+        "coverage_percent": 65.18,
+        "statements": 88,
+        "missing_lines": 29,
+        "branches": 24,
+        "missing_branches": 10
+      },
+      {
+        "module": "packsphere/billing_document.py",
+        "coverage_percent": 100.0,
+        "statements": 20,
+        "missing_lines": 0,
+        "branches": 4,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/billing_draft_store.py",
+        "coverage_percent": 88.89,
+        "statements": 56,
+        "missing_lines": 6,
+        "branches": 16,
+        "missing_branches": 2
+      },
+      {
+        "module": "packsphere/billing_portfolio.py",
+        "coverage_percent": 76.41,
+        "statements": 166,
+        "missing_lines": 34,
+        "branches": 118,
+        "missing_branches": 33
+      },
+      {
+        "module": "packsphere/billing_portfolio_cli.py",
+        "coverage_percent": 35.79,
+        "statements": 77,
+        "missing_lines": 48,
+        "branches": 18,
+        "missing_branches": 13
+      },
+      {
+        "module": "packsphere/billing_receipt_ledger.py",
+        "coverage_percent": 85.82,
+        "statements": 87,
+        "missing_lines": 11,
+        "branches": 54,
+        "missing_branches": 9
+      },
+      {
+        "module": "packsphere/billing_receipts.py",
+        "coverage_percent": 90.4,
+        "statements": 133,
+        "missing_lines": 12,
+        "branches": 44,
+        "missing_branches": 5
+      },
+      {
+        "module": "packsphere/billing_reconciliation.py",
+        "coverage_percent": 100.0,
+        "statements": 12,
+        "missing_lines": 0,
+        "branches": 2,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/billing_review.py",
+        "coverage_percent": 91.43,
+        "statements": 54,
+        "missing_lines": 4,
+        "branches": 16,
+        "missing_branches": 2
+      },
+      {
+        "module": "packsphere/billing_settlement.py",
+        "coverage_percent": 82.35,
+        "statements": 28,
+        "missing_lines": 4,
+        "branches": 6,
+        "missing_branches": 2
+      },
+      {
+        "module": "packsphere/billing_statement.py",
+        "coverage_percent": 90.7,
+        "statements": 33,
+        "missing_lines": 2,
+        "branches": 10,
+        "missing_branches": 2
+      },
+      {
+        "module": "packsphere/cli.py",
+        "coverage_percent": 0.0,
+        "statements": 7,
+        "missing_lines": 7,
+        "branches": 0,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/config.py",
+        "coverage_percent": 100.0,
+        "statements": 30,
+        "missing_lines": 0,
+        "branches": 0,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/coordinated_capture.py",
+        "coverage_percent": 92.08,
+        "statements": 269,
+        "missing_lines": 20,
+        "branches": 72,
+        "missing_branches": 7
+      },
+      {
+        "module": "packsphere/db.py",
+        "coverage_percent": 100.0,
+        "statements": 191,
+        "missing_lines": 0,
+        "branches": 0,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/github_oidc.py",
+        "coverage_percent": 81.52,
+        "statements": 58,
+        "missing_lines": 10,
+        "branches": 34,
+        "missing_branches": 7
+      },
+      {
+        "module": "packsphere/invoice_drafts.py",
+        "coverage_percent": 86.09,
+        "statements": 77,
+        "missing_lines": 10,
+        "branches": 38,
+        "missing_branches": 6
+      },
+      {
+        "module": "packsphere/jobqueue.py",
+        "coverage_percent": 92.82,
+        "statements": 153,
+        "missing_lines": 8,
+        "branches": 42,
+        "missing_branches": 6
+      },
+      {
+        "module": "packsphere/mirror.py",
+        "coverage_percent": 65.9,
+        "statements": 589,
+        "missing_lines": 176,
+        "branches": 276,
+        "missing_branches": 119
+      },
+      {
+        "module": "packsphere/mirror_audit.py",
+        "coverage_percent": 90.36,
+        "statements": 63,
+        "missing_lines": 5,
+        "branches": 20,
+        "missing_branches": 3
+      },
+      {
+        "module": "packsphere/mirror_fencing.py",
+        "coverage_percent": 98.88,
+        "statements": 69,
+        "missing_lines": 0,
+        "branches": 20,
+        "missing_branches": 1
+      },
+      {
+        "module": "packsphere/mirror_job_reports.py",
+        "coverage_percent": 86.21,
+        "statements": 143,
+        "missing_lines": 16,
+        "branches": 60,
+        "missing_branches": 12
+      },
+      {
+        "module": "packsphere/mirror_reconcile.py",
+        "coverage_percent": 82.78,
+        "statements": 115,
+        "missing_lines": 18,
+        "branches": 36,
+        "missing_branches": 8
+      },
+      {
+        "module": "packsphere/oci.py",
+        "coverage_percent": 81.01,
+        "statements": 655,
+        "missing_lines": 106,
+        "branches": 272,
+        "missing_branches": 70
+      },
+      {
+        "module": "packsphere/oci_layout_verify.py",
+        "coverage_percent": 80.41,
+        "statements": 69,
+        "missing_lines": 9,
+        "branches": 28,
+        "missing_branches": 10
+      },
+      {
+        "module": "packsphere/oci_maintenance.py",
+        "coverage_percent": 77.6,
+        "statements": 244,
+        "missing_lines": 50,
+        "branches": 140,
+        "missing_branches": 36
+      },
+      {
+        "module": "packsphere/oci_mirror_import.py",
+        "coverage_percent": 84.33,
+        "statements": 190,
+        "missing_lines": 20,
+        "branches": 78,
+        "missing_branches": 22
+      },
+      {
+        "module": "packsphere/oci_remote_pull.py",
+        "coverage_percent": 79.84,
+        "statements": 172,
+        "missing_lines": 24,
+        "branches": 76,
+        "missing_branches": 26
+      },
+      {
+        "module": "packsphere/oci_replica.py",
+        "coverage_percent": 94.41,
+        "statements": 111,
+        "missing_lines": 2,
+        "branches": 50,
+        "missing_branches": 7
+      },
+      {
+        "module": "packsphere/oci_replica_scheduler.py",
+        "coverage_percent": 94.32,
+        "statements": 64,
+        "missing_lines": 4,
+        "branches": 24,
+        "missing_branches": 1
+      },
+      {
+        "module": "packsphere/offline_bundle.py",
+        "coverage_percent": 70.87,
+        "statements": 397,
+        "missing_lines": 98,
+        "branches": 166,
+        "missing_branches": 66
+      },
+      {
+        "module": "packsphere/outbox.py",
+        "coverage_percent": 91.72,
+        "statements": 119,
+        "missing_lines": 7,
+        "branches": 50,
+        "missing_branches": 7
+      },
+      {
+        "module": "packsphere/outbox_cli.py",
+        "coverage_percent": 91.67,
+        "statements": 82,
+        "missing_lines": 6,
+        "branches": 26,
+        "missing_branches": 3
+      },
+      {
+        "module": "packsphere/post_restore_smoke.py",
+        "coverage_percent": 73.42,
+        "statements": 156,
+        "missing_lines": 37,
+        "branches": 66,
+        "missing_branches": 22
+      },
+      {
+        "module": "packsphere/postgres_online_backup.py",
+        "coverage_percent": 85.11,
+        "statements": 157,
+        "missing_lines": 19,
+        "branches": 78,
+        "missing_branches": 16
+      },
+      {
+        "module": "packsphere/production_gates.py",
+        "coverage_percent": 87.32,
+        "statements": 149,
+        "missing_lines": 15,
+        "branches": 64,
+        "missing_branches": 12
+      },
+      {
+        "module": "packsphere/publication_barrier.py",
+        "coverage_percent": 100.0,
+        "statements": 32,
+        "missing_lines": 0,
+        "branches": 8,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/publication_journal.py",
+        "coverage_percent": 73.05,
+        "statements": 220,
+        "missing_lines": 52,
+        "branches": 114,
+        "missing_branches": 38
+      },
+      {
+        "module": "packsphere/publication_recovery_worker.py",
+        "coverage_percent": 58.82,
+        "statements": 107,
+        "missing_lines": 43,
+        "branches": 46,
+        "missing_branches": 20
+      },
+      {
+        "module": "packsphere/queue_worker.py",
+        "coverage_percent": 36.44,
+        "statements": 184,
+        "missing_lines": 107,
+        "branches": 52,
+        "missing_branches": 43
+      },
+      {
+        "module": "packsphere/receipt_bundle.py",
+        "coverage_percent": 79.08,
+        "statements": 99,
+        "missing_lines": 17,
+        "branches": 54,
+        "missing_branches": 15
+      },
+      {
+        "module": "packsphere/receipt_bundle_cli.py",
+        "coverage_percent": 0.0,
+        "statements": 33,
+        "missing_lines": 33,
+        "branches": 4,
+        "missing_branches": 4
+      },
+      {
+        "module": "packsphere/receipt_ledger_verify_cli.py",
+        "coverage_percent": 81.48,
+        "statements": 42,
+        "missing_lines": 5,
+        "branches": 12,
+        "missing_branches": 5
+      },
+      {
+        "module": "packsphere/recovery_benchmark.py",
+        "coverage_percent": 92.51,
+        "statements": 165,
+        "missing_lines": 9,
+        "branches": 62,
+        "missing_branches": 8
+      },
+      {
+        "module": "packsphere/recovery_drill.py",
+        "coverage_percent": 57.04,
+        "statements": 108,
+        "missing_lines": 45,
+        "branches": 34,
+        "missing_branches": 16
+      },
+      {
+        "module": "packsphere/recovery_pg_evidence.py",
+        "coverage_percent": 58.47,
+        "statements": 166,
+        "missing_lines": 67,
+        "branches": 82,
+        "missing_branches": 36
+      },
+      {
+        "module": "packsphere/recovery_postgres.py",
+        "coverage_percent": 85.71,
+        "statements": 30,
+        "missing_lines": 3,
+        "branches": 12,
+        "missing_branches": 3
+      },
+      {
+        "module": "packsphere/recovery_readiness.py",
+        "coverage_percent": 75.25,
+        "statements": 126,
+        "missing_lines": 38,
+        "branches": 76,
+        "missing_branches": 12
+      },
+      {
+        "module": "packsphere/recovery_run.py",
+        "coverage_percent": 86.29,
+        "statements": 303,
+        "missing_lines": 32,
+        "branches": 120,
+        "missing_branches": 26
+      },
+      {
+        "module": "packsphere/recovery_set.py",
+        "coverage_percent": 77.86,
+        "statements": 199,
+        "missing_lines": 44,
+        "branches": 72,
+        "missing_branches": 16
+      },
+      {
+        "module": "packsphere/repositories.py",
+        "coverage_percent": 71.58,
+        "statements": 436,
+        "missing_lines": 112,
+        "branches": 208,
+        "missing_branches": 71
+      },
+      {
+        "module": "packsphere/reservation_worker.py",
+        "coverage_percent": 60.45,
+        "statements": 94,
+        "missing_lines": 38,
+        "branches": 40,
+        "missing_branches": 15
+      },
+      {
+        "module": "packsphere/reservations.py",
+        "coverage_percent": 96.72,
+        "statements": 82,
+        "missing_lines": 1,
+        "branches": 40,
+        "missing_branches": 3
+      },
+      {
+        "module": "packsphere/s3_bucket_configuration.py",
+        "coverage_percent": 78.8,
+        "statements": 147,
+        "missing_lines": 26,
+        "branches": 70,
+        "missing_branches": 20
+      },
+      {
+        "module": "packsphere/s3_recovery.py",
+        "coverage_percent": 84.88,
+        "statements": 369,
+        "missing_lines": 47,
+        "branches": 160,
+        "missing_branches": 33
+      },
+      {
+        "module": "packsphere/security.py",
+        "coverage_percent": 100.0,
+        "statements": 9,
+        "missing_lines": 0,
+        "branches": 0,
+        "missing_branches": 0
+      },
+      {
+        "module": "packsphere/signer_rotation.py",
+        "coverage_percent": 85.98,
+        "statements": 85,
+        "missing_lines": 9,
+        "branches": 22,
+        "missing_branches": 6
+      },
+      {
+        "module": "packsphere/signing_policy.py",
+        "coverage_percent": 97.18,
+        "statements": 51,
+        "missing_lines": 1,
+        "branches": 20,
+        "missing_branches": 1
+      },
+      {
+        "module": "packsphere/source_consistency.py",
+        "coverage_percent": 87.37,
+        "statements": 71,
+        "missing_lines": 7,
+        "branches": 24,
+        "missing_branches": 5
+      },
+      {
+        "module": "packsphere/storage.py",
+        "coverage_percent": 82.24,
+        "statements": 116,
+        "missing_lines": 17,
+        "branches": 36,
+        "missing_branches": 10
+      },
+      {
+        "module": "packsphere/trust_check.py",
+        "coverage_percent": 83.33,
+        "statements": 32,
+        "missing_lines": 4,
+        "branches": 10,
+        "missing_branches": 3
+      },
+      {
+        "module": "packsphere/webdav.py",
+        "coverage_percent": 67.74,
+        "statements": 162,
+        "missing_lines": 40,
+        "branches": 86,
+        "missing_branches": 40
+      },
+      {
+        "module": "packsphere/worker.py",
+        "coverage_percent": 90.62,
+        "statements": 46,
+        "missing_lines": 2,
+        "branches": 18,
+        "missing_branches": 4
+      },
+      {
+        "module": "packsphere/writer_fencing.py",
+        "coverage_percent": 83.78,
+        "statements": 60,
+        "missing_lines": 11,
+        "branches": 14,
+        "missing_branches": 1
+      }
+    ]
+  },
+  "local_probes": {
+    "accounting_and_limits": {
+      "upload_status": 201,
+      "generic_uploaded_bytes": 32,
+      "billing_estimate_after_upload": {
+        "plan": "developer",
+        "currency": "EUR",
+        "billable": false,
+        "note": "Estimate only: no invoice, subscription, or charge is created",
+        "lines": [
+          {
+            "metric": "upload_bytes",
+            "quantity": 0,
+            "unit": "bytes",
+            "rate_eur": "0.01",
+            "amount_eur": "0.000000"
+          },
+          {
+            "metric": "download_bytes",
+            "quantity": 0,
+            "unit": "bytes",
+            "rate_eur": "0.05",
+            "amount_eur": "0.000000"
+          },
+          {
+            "metric": "storage_byte_hours",
+            "quantity": 0,
+            "unit": "byte_hours",
+            "rate_eur": "0.002",
+            "amount_eur": "0.000000"
+          },
+          {
+            "metric": "publish_jobs",
+            "quantity": 0,
+            "unit": "jobs",
+            "rate_eur": "0.10",
+            "amount_eur": "0.000000"
+          }
+        ],
+        "total_eur": "0.00"
+      },
+      "dynamic_limit_update": 200,
+      "configured_limit": 512,
+      "oci_blob_bytes": 768,
+      "oci_upload_status": 201,
+      "usage_after_both_uploads": {
+        "storage_bytes": 32,
+        "upload_bytes": 32,
+        "quota_bytes": 5368709120,
+        "billing_enabled": false
+      },
+      "unauthenticated_report_download_status": 401
+    },
+    "read_scope": {
+      "credential_requested_scope": "read",
+      "upload_with_read_credential_status": 201,
+      "upload_response": {
+        "name": "from-read-token",
+        "sha256": "b81f37a043a6f767e7c94d105f4bd31282f3ecc20680bb9d09bd93461cf4c863",
+        "size": 5,
+        "visibility": "public"
+      },
+      "tenant_configuration": [
+        {
+          "slug": "default",
+          "quota_bytes": 5368709120
+        },
+        {
+          "slug": "audit-scope",
+          "quota_bytes": 5368709120
+        }
+      ]
+    },
+    "wheel_isolated_version": "0.1.0-r1",
+    "wheel_build": "passed",
+    "tracked_source_changes": []
+  },
+  "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
+  "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
+  "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
+  "completion_estimate_percent": 42.3,
+  "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
+  "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
+  "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
+  "r319_update": "B10 OCI Range partial and B37 Kubernetes image tags; 55 selected tests passed; B08-B10 remain open",
+  "revision": "0.1.0-r325"
+}

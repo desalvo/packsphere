@@ -1,0 +1,3 @@
+# r148 — Strict evidence admission and signer policy validation
+
+Use `python -m packsphere.production_gates --strict --report-dir /secure/reports evidence.json` for strict admission. Without `--strict`, report-byte verification remains optional for compatibility, **not suitable as production admission**. Report digests prove byte integrity, not who generated the evidence. Validate verifier identity and infrastructure independently. Signing policy configuration rejects case-variant duplicate active or retired fingerprints. This does not complete payment, HA, recovery or end-to-end certification.

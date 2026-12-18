@@ -1,0 +1,3 @@
+# Anteprima e approvazione dei lotti di incassi (r133)
+
+Inviare POST a `/api/tenants/{slug}/billing/drafts/{draft_id}/receipts/batch/preview` con la lista JSON e l'intestazione `If-Match-Digest` della revisione. L'anteprima non modifica dati, verifica tenant, bozza revisionata e integrità delle evidenze, e restituisce un manifest deterministico SHA-256. Inviare poi lo stesso lotto a `/receipts/batch` con `If-Match-Digest` e facoltativamente `If-Match-Preview`; se il piano è cambiato la scrittura viene rifiutata. La registrazione è atomica e idempotente. Non costituisce verifica di accrediti bancari né emissione fiscale. Il blocco è cooperativo e dipende dall'isolamento del database.

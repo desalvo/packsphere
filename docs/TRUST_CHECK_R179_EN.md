@@ -1,0 +1,3 @@
+## Repository trust preflight (r179)
+
+Run `python -m packsphere.trust_check --format all` on each publishing worker. The command constructs the same isolated APT and RPM public-key trust stores as publication, verifies exact active signer fingerprint coverage, and returns nonzero on any failure. Select `--format apt` or `--format rpm` for deployments using one format. Configure `PACKSPHERE_REQUIRE_SIGNED_REPOSITORIES=true`, `PACKSPHERE_REPOSITORY_SIGNERS_ACTIVE`, and absolute `PACKSPHERE_APT_TRUSTED_KEY_DIR` and `PACKSPHERE_RPM_TRUSTED_KEY_DIR`. Run again after each rotation stage. This is a read-only public-key check, not private-key provisioning, client distribution, or package-manager certification.

@@ -1,0 +1,5 @@
+# Offline backup catalog validation — r197
+
+PackSphere validates every authenticated backup catalog entry before reconciling it to a descriptor-pinned directory scan. Entries require exactly `name`, `bytes`, `sha256`; backup names must match the approved timestamp/nonce format; sizes must be positive integers (not Boolean); SHA-256 must be lowercase hexadecimal. Unexpected fields and duplicates fail closed. The scanner rejects symlinks, hardlinks, file identity changes and directory substitutions. The HMAC key must be provisioned separately from the backup catalog; rotate it securely and limit filesystem access. Validate with `python -m packsphere.backup_inventory --root BACKUPS --verify-catalog CATALOG --catalog-key-file KEY`.
+
+This controls only local offline backup evidence. It does not establish simultaneous consistency across PostgreSQL, POSIX, and S3, complete authorization state, physical fencing, failover certification, or recovery activation. Rehearse restore in an isolated environment.

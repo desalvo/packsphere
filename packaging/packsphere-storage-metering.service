@@ -1,0 +1,19 @@
+[Unit]
+Description=PackSphere approximate hourly storage accounting
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=packsphere
+Group=packsphere
+EnvironmentFile=/etc/packsphere/packsphere.env
+ExecStart=/opt/packsphere/venv/bin/packsphere-storage-metering-worker --interval-seconds 300 --limit 1000
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

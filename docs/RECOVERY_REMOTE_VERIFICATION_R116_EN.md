@@ -1,0 +1,3 @@
+# Recovery activation: independently verify S3 (r116)
+
+Use `python -m packsphere.recovery_readiness ATTESTATION BUNDLE S3_EXPORT STAGE --s3-bucket BUCKET --s3-endpoint-url URL` to compare the remote target with the attested export before manual reactivation. The operation is **read only**; it rejects missing, altered and extra objects. Credentials use the standard boto3 credential chain and are not bundled. PostgreSQL integrity, secrets, writer isolation and operator approval still require separate evidence; this tool neither activates services nor guarantees an atomic backup. An unreachable S3 destination is a hard failure, even if an operator previously checked `--s3-verified`. For Ceph RGW validate the endpoint and credentials in a nonproduction environment first.

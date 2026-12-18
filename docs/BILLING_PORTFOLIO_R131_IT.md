@@ -1,0 +1,5 @@
+# Portafoglio di riconciliazione amministrativa (r131)
+
+L'endpoint autenticato `GET /api/tenants/{slug}/billing/portfolio` espone una vista isolata per tenant delle bozze e delle evidenze di incasso dichiarate dall'operatore. I parametri `after_id`, `through_id` e `limit` (1–500) consentono la paginazione con watermark stabile: utilizzare il `through_id` della prima pagina nelle successive. Prima di restituire una pagina sono verificati documento, storico delle revisioni e digest delle evidenze. Qualsiasi alterazione blocca l'intera richiesta. SHA-256 è un checksum d'integrità, non un'attestazione esterna. I totali sono espressi in centesimi EUR e riferiti alla singola pagina; evidenze in valute diverse non sono sommate agli EUR ma segnalate separatamente. Le bozze draft/void sono escluse dai totali attesi e residui. Non sono effettuati né verificati pagamenti bancari; non si tratta di fatturazione fiscale. Verificare esternamente le anomalie e gli incassi in valute differenti.
+
+Il timeout del job CI è 60 minuti. Integrazione con provider di pagamento e fatturazione fiscale restano da realizzare.

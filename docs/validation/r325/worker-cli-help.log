@@ -1,0 +1,12 @@
+usage: packsphere-storage-metering-worker [-h] [--once] [--dry-run]
+                                          [--interval-seconds INTERVAL_SECONDS]
+                                          [--limit LIMIT]
+
+Managed hourly storage observation with restart-safe ledger identity.
+
+options:
+  -h, --help            show this help message and exit
+  --once
+  --dry-run
+  --interval-seconds INTERVAL_SECONDS
+  --limit LIMIT

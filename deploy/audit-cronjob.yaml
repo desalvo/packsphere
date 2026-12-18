@@ -1,0 +1,28 @@
+# Standalone scheduled audit purge, for installations where backup scheduling is disabled.
+# Add this file as a Kustomize resource or apply directly after setting the image and DB secret.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: packsphere-audit-purge
+spec:
+  schedule: "15 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: audit-purge
+              image: ghcr.io/desalvo/packsphere:0.1.0-r326
+              imagePullPolicy: IfNotPresent
+              command: ["packsphere-audit", "--once"]
+              env:
+                - name: PACKSPHERE_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: packsphere-config
+                      key: database-url

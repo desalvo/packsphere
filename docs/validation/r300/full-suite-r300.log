@@ -1,0 +1,106 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+...........................F............................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+.......................................................................F [ 50%]
+FF...................................................................... [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+___________________ test_pdf_metadata_and_substantial_pages ____________________
+
+    def test_pdf_metadata_and_substantial_pages():
+        from pypdf import PdfReader
+        version = (ROOT / 'VERSION').read_text().strip()
+        revision = (ROOT / 'REVISION').read_text().strip()
+        build = (ROOT / 'BUILD_INFO').read_text().strip()
+        for kind in TYPES:
+            for lang in ('EN', 'IT'):
+                file = DOCS / f'PackSphere-{kind}-{lang}.pdf'
+                pdf = PdfReader(str(file))
+                assert len(pdf.pages) >= 5, str(file)
+                text = '\n'.join(page.extract_text() or '' for page in pdf.pages)
+                assert len(text) > 2000
+                for expected in (f'{version}-r{revision}', build, 'Alessandro De Salvo',
+                                 'braket71@gmail.com', 'https://github.com/desalvo/packsphere'):
+>                   assert expected in text, (str(file), expected)
+E                   AssertionError: ('/workspace/scratch/1adbea96a7db/work/PackSphere-0.1.0-r299/docs/PackSphere-USER-EN.pdf', '0.1.0-r300')
+E                   assert '0.1.0-r300' in 'PackSphere\nARTIFACT & REPOSITORY PLATFORM\nUser Manual\nVersion 0.1.0-r299  |  Build 20261017 PackSphere 0.1.0-r256 ...tion in your target environment.\n• Do not use simulated diagrams as evidence of actual GUI or infrastructure state.\n'
+
+tests/test_manuals.py:47: AssertionError
+_____________ test_audit_archive_rejects_boolean_tenant_and_counts _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_audit_archive_rejects_boo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3299929550>
+
+    def test_audit_archive_rejects_boolean_tenant_and_counts(tmp_path, monkeypatch):
+        monkeypatch.setattr(audit_bundle.audit_evidence, 'snapshot_page', _audit_page)
+        folder = tmp_path / 'audit'
+        audit_bundle.export(None, folder)
+        path = folder / 'manifest.json'
+        manifest = json.loads(path.read_text())
+        manifest['tenant_id'] = True
+        path.write_text(json.dumps(manifest))
+>       with pytest.raises(ValueError, match='totals'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'totals'
+E         Actual message: 'Audit bundle page metadata mismatch'
+
+tests/test_r252_archive_validation.py:22: AssertionError
+___________ test_archive_json_rejects_nonfinite_and_duplicate_fields ___________
+
+    def test_archive_json_rejects_nonfinite_and_duplicate_fields():
+        for raw in (b'{"x":NaN}', b'{"x":Infinity}', b'{"x":1,"x":2}'):
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_r252_archive_validation.py:33: Failed
+_______________ test_receipt_archive_rejects_boolean_descriptor ________________
+
+db = <sqlalchemy.orm.session.Session object at 0x7f3299a83a70>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_receipt_archive_rejects_b0')
+
+    def test_receipt_archive_rejects_boolean_descriptor(db, tmp_path):
+        folder = tmp_path / 'receipts'
+        receipt_bundle.export(db, folder, tenant_id=1)
+        manifest_file = folder / 'manifest.json'
+        manifest = json.loads(manifest_file.read_text())
+        manifest['pages'][0]['count'] = True
+        manifest_file.write_text(json.dumps(manifest))
+>       with pytest.raises(ValueError, match='page count'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'page count'
+E         Actual message: 'Receipt bundle page discontinuity'
+
+tests/test_r252_archive_validation.py:44: AssertionError
+=============================== warnings summary ===============================
+../../../../../root/.local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /root/.local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_core.py::test_token
+  /root/.local/lib/python3.12/site-packages/jwt/api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 5 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_manuals.py::test_pdf_metadata_and_substantial_pages - Asser...
+FAILED tests/test_r252_archive_validation.py::test_audit_archive_rejects_boolean_tenant_and_counts
+FAILED tests/test_r252_archive_validation.py::test_archive_json_rejects_nonfinite_and_duplicate_fields
+FAILED tests/test_r252_archive_validation.py::test_receipt_archive_rejects_boolean_descriptor
+4 failed, 1435 passed, 2 warnings in 715.20s (0:11:55)

@@ -1,0 +1,5 @@
+# Recovery acceptance gate r238
+
+`python -m packsphere.recovery_readiness` performs source and staging checks without mutating them. Use `--require-live-s3 --s3-bucket BUCKET` to require a live read-only S3 namespace comparison; the `--s3-verified` operator flag is insufficient for this mode. Add `--require-live-bucket-configuration --bucket-configuration CONFIG` to compare the actual bucket settings to attested source settings. boto3 uses configured ambient credentials. `--hmac-key-file FILE --require-authentication` enforces authenticated attestation.
+
+The JSON report includes `blocking_checks`, `independent_s3_required`, `live_bucket_configuration_required`, and `bucket_configuration_checked_remotely`. Exit code 0 means *eligible for manual activation*, 3 means blocked, 2 means verification failure. The gate does NOT activate services, write to PostgreSQL/S3, independently certify PostgreSQL or secret state, guarantee distributed atomicity, or fence uncooperative writers. Those conditions require separate operator evidence and real infrastructure testing.

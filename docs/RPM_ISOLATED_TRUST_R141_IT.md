@@ -1,0 +1,5 @@
+# Verifica RPM con database di fiducia isolato (r141)
+
+Quando una policy di firma e' configurata, PackSphere verifica ciascun pacchetto RPM tramite `rpmkeys` utilizzando un database RPM temporaneo. Vengono importate esclusivamente le chiavi pubbliche predisposte dall'amministratore nella directory `PACKSPHERE_RPM_TRUSTED_KEY_DIR`, dopo il confronto dei fingerprint GPG completi con la policy. Chiavi sconosciute, revocate, duplicate, mancanti, ambigue o collegate simbolicamente sono rifiutate. La directory deve essere assoluta e controllata dall'amministratore; ogni file `.asc` deve contenere una sola chiave pubblica. L'insieme delle chiavi deve coincidere con quello attivo nella policy. Il database RPM viene eliminato alla fine. Non vengono importate chiavi private. Servono i comandi `gpg`, `rpm` e `rpmkeys`.
+
+Questa protezione evita l'accettazione implicita delle chiavi nel database RPM dell'host. Restano da completare gestione del ciclo di vita delle chiavi private, audit distribuito atomico e collaudi DNF reali. Abilitare signed-only uniformemente su tutti i worker.

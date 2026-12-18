@@ -1,0 +1,5 @@
+# Restore concorrenti: esclusione locale (r119)
+
+Il comando `packsphere.recovery_run.stage` serializza i tentativi diretti alla stessa directory di staging mediante un lock `flock` non bloccante in un file adiacente `.NOME.recovery.lock` con permessi `0600`. Se il lock è occupato il restore termina con errore, senza avviare un secondo import PostgreSQL o scritture S3 dalla stessa destinazione. Il file lock non viene eliminato: eliminarlo consentirebbe lock su inode diversi.
+
+I controlli rifiutano symlink, file speciali, hard link e lock con permessi accessibili al gruppo o ad altri. I lock sono utilizzabili solo se i processi condividono lo stesso filesystem e il relativo servizio di lock è affidabile. Non sostituiscono il blocco distribuito dei writer, la coerenza online PostgreSQL/POSIX/S3 né il fencing del bucket remoto. In caso di crash, verificare lo staging e usare il resume esplicito seguendo il runbook di recovery; non cancellare manualmente il lock per eludere una procedura attiva.

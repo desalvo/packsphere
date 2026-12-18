@@ -1,0 +1,3 @@
+# Billing draft reconciliation (r124)
+
+`GET /api/tenants/{slug}/billing/reconciliation?after_id=0&limit=100` provides a read-only, tenant-scoped, ascending-ID page of previously stored non-fiscal billing drafts. Each item is checked against its persisted document hash and the page receives a canonical JSON SHA-256 digest. Pagination is bounded to 500 items. If any stored draft fails validation the whole request fails closed (HTTP 409); no verified partial response is returned. Neither a fiscal invoice, payment instruction, nor an accounting ledger is created. A page digest alone is **not** a signature or proof of completeness for the entire tenant history.

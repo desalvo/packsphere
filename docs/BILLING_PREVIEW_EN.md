@@ -1,0 +1,3 @@
+# Billing preview r122 (non-fiscal)
+
+The authenticated `GET /api/tenants/{slug}/billing/preview` accepts timezone-aware `start`, `end` (end exclusive), `plan` and optional `tax_rate` as percent. Its result is a **non-fiscal preview**, never an issued invoice or a payment request. It is tenant-scoped and computed from immutable ledger records without mutating accounting state. Canonical JSON SHA-256 is provided for integrity detection (not a cryptographic signature). Tax percentages are user-provided simulations; the service does not determine fiscal applicability. Do not present previews as fiscal documents. No payment gateway or tax service integration exists.

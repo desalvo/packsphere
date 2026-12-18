@@ -1,0 +1,38 @@
+# Copy into the consuming repository as .github/workflows/publish.yml.
+name: PackSphere publication example
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exchange GitHub OIDC token
+        env:
+          PACKSPHERE_URL: ${{ vars.PACKSPHERE_URL }}
+          PACKSPHERE_TENANT: ${{ vars.PACKSPHERE_TENANT }}
+          GH_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          GH_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${PACKSPHERE_URL:?Set PACKSPHERE_URL GitHub variable}"
+          : "${PACKSPHERE_TENANT:?Set PACKSPHERE_TENANT GitHub variable}"
+          oidc=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: bearer ${GH_REQUEST_TOKEN}" \
+            "${GH_REQUEST_URL}&audience=packsphere" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          PS_TOKEN=$(OIDC="$oidc" python3 - <<'PY'
+          import json,os,urllib.request
+          endpoint=os.environ['PACKSPHERE_URL'].rstrip('/')+'/api/ci/'+os.environ['PACKSPHERE_TENANT']+'/github-oidc/exchange'
+          data=json.dumps({'id_token':os.environ['OIDC'],'scope':'upload'}).encode()
+          r=urllib.request.Request(endpoint,data,headers={'Content-Type':'application/json'},method='POST')
+          print(json.load(urllib.request.urlopen(r,timeout=30))['access_token'])
+          PY
+          )
+          echo "::add-mask::${PS_TOKEN}"
+          echo "PACKSPHERE_TOKEN=${PS_TOKEN}" >> "$GITHUB_ENV"
+      # Add a build step and upload the generated file with:
+      # curl -fsS -H "Authorization: Bearer ${PACKSPHERE_TOKEN}" \
+      #   -F 'file=@dist/package.deb' "${PACKSPHERE_URL}/api/ci/${PACKSPHERE_TENANT}/artifacts/package.deb"

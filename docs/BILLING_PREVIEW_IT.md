@@ -1,0 +1,3 @@
+# Anteprima di fatturazione r122 (non fiscale)
+
+La rotta autenticata `GET /api/tenants/{slug}/billing/preview` accetta `start`, `end` con timezone (fine esclusa), `plan` e `tax_rate` percentuale opzionale. Il risultato è una **anteprima non fiscale** e non una fattura emessa né una richiesta di pagamento. È limitata al tenant e calcolata dal ledger senza modificarlo. Il digest SHA-256 su JSON canonico serve a rilevare alterazioni, non è una firma crittografica. L'aliquota è una simulazione inserita dall'utente; PackSphere non determina il trattamento fiscale. Non utilizzare l'anteprima come documento fiscale. Nessun gateway di pagamento è integrato.

@@ -1,0 +1,3 @@
+## Verifica preventiva dei trust store repository (r179)
+
+Eseguire `python -m packsphere.trust_check --format all` su ogni worker di pubblicazione. Il comando costruisce gli stessi trust store isolati APT e RPM usati per la pubblicazione, controlla la corrispondenza esatta dei fingerprint attivi ed esce con codice non zero se una verifica fallisce. `--format apt` e `--format rpm` permettono la selezione del formato. Configurare `PACKSPHERE_REQUIRE_SIGNED_REPOSITORIES=true`, `PACKSPHERE_REPOSITORY_SIGNERS_ACTIVE` e i percorsi assoluti `PACKSPHERE_APT_TRUSTED_KEY_DIR` e `PACKSPHERE_RPM_TRUSTED_KEY_DIR`. Ripetere dopo ogni fase di rotazione. Non genera chiavi private, non distribuisce chiavi ai client e non certifica i package manager reali.

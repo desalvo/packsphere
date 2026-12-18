@@ -1,0 +1,37 @@
+# Optional conservative POSIX publication-journal recovery. Run only on shared POSIX storage.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: packsphere-publication-recovery
+spec:
+  schedule: "15 4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: recovery
+              image: ghcr.io/desalvo/packsphere:0.1.0-r326
+              command: ["packsphere-publication-scheduler", "--once", "--apply-verified", "--age-seconds", "7200"]
+              env:
+                - name: PACKSPHERE_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: packsphere-config
+                      key: database-url
+                - name: PACKSPHERE_STORAGE_ROOT
+                  value: /var/lib/packsphere
+                - name: PACKSPHERE_STORAGE_BACKEND
+                  value: local
+              volumeMounts:
+                - name: artifact-data
+                  mountPath: /var/lib/packsphere
+          volumes:
+            - name: artifact-data
+              persistentVolumeClaim:
+                claimName: packsphere-artifacts

@@ -1,0 +1,20 @@
+696	E701	[ ] multiple-statements-on-one-line-colon
+664	E702	[ ] multiple-statements-on-one-line-semicolon
+201	F401	[-] unused-import
+125	F811	[-] redefined-while-unused
+ 15	S108	[ ] hardcoded-temp-file
+ 12	E731	[ ] lambda-assignment
+ 11	S603	[ ] subprocess-without-shell-equals-true
+ 10	S101	[ ] assert
+  9	E402	[ ] module-import-not-at-top-of-file
+  6	S310	[ ] suspicious-url-open-usage
+  6	F841	[ ] unused-variable
+  4	E401	[*] multiple-imports-on-one-line
+  2	S321	[ ] suspicious-ftp-lib-usage
+  2	S314	[ ] suspicious-xml-element-tree-usage
+  1	E741	[ ] ambiguous-variable-name
+  1	S105	[ ] hardcoded-password-string
+  1	S110	[ ] try-except-pass
+  1	E703	[*] useless-semicolon
+Found 1767 errors.
+[*] 205 fixable with the `--fix` option (18 hidden fixes can be enabled with the `--unsafe-fixes` option).

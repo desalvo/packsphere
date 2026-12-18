@@ -1,0 +1,3 @@
+55 passed in 7.13s
+Scope: tests/test_oci*.py tests/test_reservations.py tests/test_r319_oci_ranges.py tests/test_r318_file_ranges.py
+Full suite, Ruff and live PostgreSQL/S3/HA/DR not run

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+.env
+storage/
+*.db
+build/
+dist/
+*.egg-info/
+
+# Wizard-generated deployment credentials
+**/bootstrap-secret.yaml
+**/packsphere.env

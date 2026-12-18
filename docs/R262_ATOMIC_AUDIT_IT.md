@@ -1,0 +1,3 @@
+# r262 — Audit transazionale delle mutazioni
+
+Sono state integrate nella stessa sessione SQLAlchemy e nello stesso commit le registrazioni audit relative a prenotazioni, loro transizioni e pulizia, creazione di utenti e tenant, aggiunta di membership, emissione/revoca delle credenziali e retry di job amministrativi. Un errore nell’inserimento audit impedisce il commit della mutazione associata. La copertura non include ancora tutte le API; la registrazione di intent preliminare resta separata. Il disaster recovery distribuito rimane da certificare con fault injection e isolamento fisico dei writer.

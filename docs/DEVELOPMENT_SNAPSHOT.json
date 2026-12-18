@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "project": "PackSphere",
+  "software_version": "0.1.0",
+  "revision": "r326",
+  "date": "2026-12-18",
+  "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
+  "completion_estimate_percent": 44.2,
+  "earned_points": 85.82,
+  "total_points": 194,
+  "last_known_declared_commit": null,
+  "complete_local_capabilities": 24,
+  "backlog_ids": "B01-B41",
+  "historical_full_suite": {
+    "revision": 301,
+    "passed": 1471,
+    "coverage_percent": 77.66,
+    "ruff_issues": 1700
+  },
+  "r308_targeted_tests": {
+    "passed": 21,
+    "failed": 0,
+    "log": "docs/validation/r308/targeted-tests.log"
+  },
+  "r308_changes": [
+    "B13 read-only ledger/outbox reconciliation audit and CLI",
+    "B11 reject future hour storage samples",
+    "self-contained development handoff"
+  ],
+  "known_open": [
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B35",
+    "live HA/DR acceptance"
+  ],
+  "entrypoint": "docs/HANDOFF_STANDALONE.md",
+  "rules": {
+    "no_commit_push_tag_release_without_authorization": true,
+    "no_live_server_changes": true,
+    "commit_message": "single-line English cumulative since last explicitly declared commit",
+    "progress": "always distinguish product and cycle",
+    "preserve_history": true
+  },
+  "r309_targeted_tests": {
+    "passed": 13,
+    "failed": 0,
+    "log": "docs/validation/r309/targeted-tests.log"
+  },
+  "r309_changes": [
+    "B13 audit invalid ledger units/negative quantities and dead-letter outbox",
+    "Metering identity input validation including 143-char key bound for 150-char outbox database column",
+    "Standalone status and baseline updated"
+  ],
+  "r310_targeted_tests": {
+    "passed": 18,
+    "failed": 0,
+    "log": "docs/validation/r310/targeted-tests.log"
+  },
+  "r310_changes": [
+    "B13 audit identifies cross-tenant outbox misattribution and inconsistent delivery state",
+    "Usage idempotent replay validates the ledger/outbox pair and rejects missing/tampered outbox",
+    "18 targeted regression tests passed; full suite and live database not tested"
+  ],
+  "r311_targeted_tests": {
+    "passed": 41,
+    "failed": 0,
+    "log": "docs/validation/r311/targeted-tests.log"
+  },
+  "r311_changes": [
+    "Reject manual dead-letter requeue with invalid IDs or ledger mismatches",
+    "Validate known usage kind/unit and nonnegative quantity before outbox dispatch",
+    "Preserve standalone 30-step cycle trace; B13 physical reconciliation remains open"
+  ],
+  "r312_targeted_tests": {
+    "passed": 16,
+    "failed": 0,
+    "log": "docs/validation/r312/targeted-tests.log"
+  },
+  "r312_changes": [
+    "B08 global active user reservations across tenants counted for admission",
+    "PostgreSQL advisory per-user lock before tenant lock in reserve",
+    "Cross-tenant quota regression added; PostgreSQL live concurrency still pending"
+  ],
+  "r313_changes": [
+    "B08: global reservation expiry cleanup acquires PostgreSQL tenant advisory locks in deterministic order before mutation",
+    "New cross-tenant expired reservation regression; 6/6 reservation tests pass",
+    "No live PostgreSQL concurrency test; B08 remains open"
+  ],
+  "r313_targeted_tests": {
+    "passed": 6,
+    "failed": 0,
+    "log": "docs/validation/r313/targeted-tests.log"
+  },
+  "r314_changes": [
+    "B09 OCI monolithic and resumable blob uploads metered by tenant/project/digest",
+    "Duplicate OCI blob uploads idempotent; digest mismatches do not record usage",
+    "Post-publication accounting commit gap still requires recovery; no live DB tests"
+  ],
+  "r314_targeted_tests": {
+    "passed": 15,
+    "failed": 0,
+    "log": "docs/validation/r314/targeted-tests.log"
+  },
+  "r315_changes": [
+    "B09 journal-based POSIX OCI accounting recovery (dry-run by default, --apply opt-in); digest/size/path verification; ledger/outbox idempotence",
+    "10 local targeted tests passed; RC gates still blocked"
+  ],
+  "release_candidate_status": "NOT READY: complete source import, Ruff, full suite on committed SHA, infrastructure acceptance and B08-B13",
+  "r316_changes": [
+    "Bounded OCI upload accounting key derived deterministically for long repository names, preserving original keys for shorter names",
+    "Shared identity function used in OCI upload and reconciliation",
+    "Integration regression for long OCI repository upload and billing"
+  ],
+  "r316_validation": {
+    "targeted_tests_passed": 23,
+    "targeted_tests_failed": 0,
+    "full_suite": "attempted, timed out at ~10% without summary",
+    "ruff": "unavailable locally; pip install failed due to network DNS",
+    "postgresql_s3_ha_dr": "not run"
+  },
+  "rc_status": "BLOCKED: full suite, Ruff, live PG/S3/infrastructure and functional B08-B13 gaps",
+  "r317_targeted_tests": {
+    "passed": 9,
+    "failed": 0,
+    "log": "docs/validation/r317/targeted-tests.log"
+  },
+  "r317_changes": [
+    "B10 OCI GET blob transfer metering with distinct per-request ledger/outbox events; HEAD unmetered",
+    "Streaming response uses yielded bytes (not verified remote socket delivery)",
+    "Revision/build metadata and standalone status refreshed"
+  ],
+  "r318_targeted_tests": "8 passed, 1 pre-existing weak-JWT-key warning; see docs/validation/r318/targeted-tests.log",
+  "r318_changes": [
+    "File GET single-byte-range support with HTTP 206 and 416",
+    "HEAD requests return metadata without download metering",
+    "Metered partial file payloads with existing ledger/outbox per-transfer",
+    "Regression coverage for suffix and open ranges, authorization and OCI retained"
+  ],
+  "r319_changes": [
+    "OCI GET/HEAD support RFC-style single byte ranges and 416 behavior; meter only streamed slice on GET",
+    "Align stale deploy Kubernetes image tags to r319"
+  ],
+  "r319_validation": {
+    "targeted_passed": 55,
+    "targeted_failed": 0,
+    "full_suite": "not run",
+    "live_postgresql_s3": "not run"
+  },
+  "r320_changes": [
+    "B10 metered public repository and immutable snapshot GET with Range/HEAD, rejected ranges and tenant-specific ledger/outbox",
+    "Manual ledger input enforces 143-character key limit and metric-compatible unit",
+    "Idempotent manual ledger replay checks outbox consistency",
+    "No commit, push, tag, release or real server changes",
+    "Kubernetes and CronJob deployment image references updated to r320, release metadata gate passed"
+  ],
+  "r320_validation": {
+    "passed": 35,
+    "failed": 0,
+    "scope": "selected regression suite, not complete",
+    "log": "docs/validation/r320/targeted-tests.log"
+  },
+  "r321_changes": [
+    "B10 WebDAV GET: ledger/outbox metering, bounded single Range and HEAD exclusion",
+    "Cross-protocol regressions: WebDAV, files, repositories and OCI",
+    "Self-contained handoff updated"
+  ],
+  "r321_validation": {
+    "selected_tests_passed": 9,
+    "selected_tests_failed": 0,
+    "full_suite": "not run",
+    "ruff": "not run",
+    "live_infrastructure": "not tested"
+  },
+  "r322_changes": [
+    "B10 mirror tenant and native APT/RPM client download metering through common Range/HEAD streaming handler",
+    "Preserved SHA-256 and no-store mirror headers",
+    "Added request-level billing regression"
+  ],
+  "r322_validation": {
+    "selected_tests_passed": 7,
+    "selected_tests_failed": 0,
+    "full_suite": "not run",
+    "postgresql_s3_live": "not run",
+    "ruff": "not run"
+  },
+  "r323_changes": [
+    "Shared nested POSIX OCI repository inventory for tenant quota admission, blob quota and storage byte-hours",
+    "Symlink and temporary-upload exclusions with regressions",
+    "B08/B11 remain open for live database and accuracy validation"
+  ],
+  "r323_targeted_tests": {
+    "passed": 11,
+    "failed": 0,
+    "log": "docs/validation/r323/targeted-tests.log"
+  },
+  "source_recovery": {
+    "archive": "PackSphere-0.1.0-r323-cumulative.zip",
+    "library_file_id": "libfile_ac9359d922c88191be441da2c650a5b1",
+    "note": "r324 was mentioned in later chat but could not be retrieved; r325 starts from verified r323 and skips the unrecoverable revision. No unverified r324 merge claimed."
+  },
+  "r325_changes": [
+    "Managed current-hour sampling with DB clock and stable tenant watermark",
+    "Per-tenant lock, ledger/outbox replay validation and restart-safe pagination",
+    "Worker lifecycle, dry run and opt-in Compose/CronJob/systemd integration",
+    "Default CLI no longer labels current usage as a missed previous hour; explicit historical approximations require opt-in"
+  ],
+  "r325_validation": {
+    "targeted_passed": 42,
+    "targeted_failed": 0,
+    "log": "docs/validation/r325/targeted-tests.log",
+    "ruff_changed": "passed",
+    "ruff_global_findings": 1767,
+    "full_suite": "not repeated",
+    "live_postgresql_s3_ha_dr": "not run",
+    "manual_tests_passed": 4,
+    "manuals_regenerated": 12,
+    "release_metadata": "passed",
+    "cli_installed_entrypoint": "verified --help"
+  },
+  "commit_policy_note": "No explicit later user commit found; suggested message covers cumulative development from r302 onward. Do not execute Git operations.",
+  "r326_changes": [
+    "Fail-closed release metadata validator under python -O",
+    "Catch nested .yaml/.yml and unqualified Docker image tags",
+    "Correct stale r301 mirror CronJob image to r326",
+    "Recover exact r325 source and validate full local 1539-test baseline; source import to GitHub remains pending"
+  ],
+  "r326_validation": {
+    "release_gate_tests": 9,
+    "full_suite_prechange_r325_passed": 1539,
+    "full_suite_prechange_r325_warning": 1,
+    "ruff": "unavailable",
+    "github_source_import": "pending"
+  }
+}

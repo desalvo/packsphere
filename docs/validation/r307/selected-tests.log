@@ -1,0 +1,2 @@
+PYTHONPATH=. pytest -q tests/test_r307_storage_metering.py tests/test_r304_upload_metering.py tests/test_r306_mirror_publish_metering.py
+11 passed in 3.17s

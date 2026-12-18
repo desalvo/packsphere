@@ -1,0 +1,3 @@
+# r148 — Ammissione rigorosa delle evidenze e validazione delle chiavi
+
+Usare `python -m packsphere.production_gates --strict --report-dir /report/protetti evidence.json` per la verifica rigorosa. Senza `--strict`, la verifica dei byte dei report resta facoltativa per compatibilità e **non è adatta alla certificazione di produzione**. I digest proteggono l’integrità dei byte, non certificano l’identità di chi ha prodotto i report. Verificare separatamente il verificatore e l’infrastruttura. La policy rifiuta fingerprint attivi o revocati duplicati anche con maiuscole differenti. Restano aperti pagamenti, HA, recovery e certificazione end-to-end.

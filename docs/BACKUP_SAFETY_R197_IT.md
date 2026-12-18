@@ -1,0 +1,5 @@
+# Validazione cataloghi backup offline — r197
+
+PackSphere verifica ogni voce del catalogo autenticato prima di confrontarla con l'inventario della directory mantenuta aperta tramite descrittore. Ogni voce deve contenere esattamente `name`, `bytes`, `sha256`; il nome deve seguire il formato previsto, la dimensione deve essere un intero positivo (non Boolean), il digest SHA-256 deve essere esadecimale minuscolo. Campi inattesi e duplicati causano il rifiuto. La scansione rifiuta collegamenti simbolici, hardlink, modifiche dell'identità dei file e sostituzioni della directory. La chiave HMAC va custodita separatamente e con permessi restrittivi. Verificare con `python -m packsphere.backup_inventory --root BACKUPS --verify-catalog CATALOG --catalog-key-file KEY`.
+
+Queste verifiche attestano soltanto i backup locali offline: non garantiscono coerenza contemporanea PostgreSQL/POSIX/S3, stato completo dei permessi, fencing fisico, failover o attivazione del ripristino. Eseguire prove di ripristino in ambienti isolati.

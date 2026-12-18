@@ -1,0 +1,5 @@
+# RPM verification with an isolated trust database (r141)
+
+When a repository signing policy is configured, PackSphere verifies each RPM using `rpmkeys` with an ephemeral RPM database. Only operator-provisioned public keys in `PACKSPHERE_RPM_TRUSTED_KEY_DIR` are imported, after comparing complete GPG fingerprints to every active signing-policy identity. Unknown, retired, duplicated, missing, symlinked and ambiguous keys are rejected. The directory must be an absolute path under administrator control, with exactly one public key per `.asc` file. The active policy and the key set must match exactly. The RPM database is discarded on completion. No private keys are imported. The deployment must include `gpg`, `rpm`, and `rpmkeys` binaries.
+
+This protects against the host RPM trust store containing unapproved keys. It does not by itself provide lifecycle management of signing private keys, an atomic distributed audit, or certification on actual DNF deployments. Preserve the signed-only mode setting on all workers.

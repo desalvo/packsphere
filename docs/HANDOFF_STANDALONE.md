@@ -1,0 +1,106 @@
+# Resume checkpoint r326 — 2026-12-18
+
+**IMPORTANT:** r326 is a verified local candidate; as of this checkpoint `desalvo/packsphere` main still contains UAHP handoff only, not the application source. Never treat the GitHub checkpoint as a source baseline until the complete application is imported and validated. Preserve GitHub `AGENTS.md`, `HANDOFF.md` and `.handoff/` protocol files.
+
+r325 full suite: 1539 passed, 1 warning; r326 release-gate regressions: 9 passed. Ruff unavailable, RC not ready, B08–B13 open. Estimated total completion 44.2% (85.82/194). Follow UAHP on GitHub; update the remote state at the actual import commit, not earlier. No force pushes/tags/releases/live deployments.
+
+---
+
+## CURRENT r325 — leggere prima dello storico
+
+Prodotto stimato 44.2% (85.82/194), stesso modello ponderato v1.
+Base r323 recuperata; r324 menzionata ma non disponibile, nessun merge dichiarato.
+B11 servizio di osservazione oraria gestita verificato localmente; 42 test mirati
+passati, più 4 test manuali; 12 PDF rigenerati, lint dei nuovi moduli verde. B08-B13 e RC restano aperti. Ruff globale
+1767 segnalazioni, suite integrale e infrastrutture reali non ripetute.
+Leggere snapshot/status/backlog/baseline e istruzioni STORAGE_METERING_SERVICE.
+Conservare le regole e lo storico, nessuna operazione Git o su server reali.
+
+## LATEST HANDOFF: r323 (2026-10-23)
+Read `docs/DEVELOPMENT_SNAPSHOT.json` and `docs/DEVELOPMENT_STATUS.md` first. POSIX OCI nested-repository inventory now shared by quota enforcement and storage metering. 11 tests passed; no production/HA/DR or live database validation. Product estimate unchanged at 43.7% (84.82/194). B08–B13 and Ruff/CI remain open. Do not issue commit/tag/release without authorization.
+
+## LATEST r322 — authoritative checkpoint
+
+Read `docs/DEVELOPMENT_SNAPSHOT.json` and `docs/PRODUCT_COMPLETION_BASELINE_V1.json` first. B10 mirror GET/HEAD/Range metering implemented, but B08–B13 OPEN. Product estimate 43.7%; seven selected tests passed. No full suite, Ruff or live infrastructure tests. Software revision r322. No commit or deployment performed.
+
+## LATEST r321 — read first
+
+Software r321, product completion model v1 estimate 43.6% (84.67/194). B08–B13 OPEN; RC NOT READY. Current self-contained state: DEVELOPMENT_SNAPSHOT.json, DEVELOPMENT_STATUS.md, DEVELOPMENT_BACKLOG.json, DEVELOPMENT_INVENTORY.json, PRODUCT_COMPLETION_BASELINE_V1.json, validation/r321/targeted-tests.log. Follow release safety restrictions. Historical notes below are archival and may contain stale revision numbers.
+
+## LATEST: r320 (read first)
+
+Product 43.5% estimate (84.42/194), B08-B13 remain OPEN, RC NOT READY. Read DEVELOPMENT_SNAPSHOT.json, DEVELOPMENT_STATUS.md, DEVELOPMENT_BACKLOG.json, PRODUCT_COMPLETION_BASELINE_V1.json and validation/r320/targeted-tests.log. Follow all safety and commit rules. This package is self-contained; no chat history is required.
+
+## r319 latest update
+
+See DEVELOPMENT_STATUS.md and DEVELOPMENT_SNAPSHOT.json for verified 55-test result, B10 OCI ranges and B37 image tag fixes. B08–B10 remain open; no RC declared.
+
+**Latest software: r318 (PRE-RC); product estimate 43.1% (83.62/194); B08–B13 OPEN. Read DEVELOPMENT_SNAPSHOT.json, DEVELOPMENT_BACKLOG.json and validation/r318 first. Never infer closure or RC qualification.**
+
+**Latest software: r317 (PRE-RC); completion estimate 42.9%; read DEVELOPMENT_SNAPSHOT.json, DEVELOPMENT_STATUS.md and validation/r317. B08-B13 still OPEN.**
+
+## HEAD CURRENT: r315 — leggere prima dello storico
+
+Revision software r315. Prodotto 42.8% stimato (83.02/194, baseline v1). RC **NOT READY**. r315: B09 read-only-by-default OCI POSIX usage recovery (`packsphere-oci-metering-reconcile`, `--apply` esplicito), 10 test mirati passati. Non equivale a riconciliazione fisica generale. Ruff, full suite, PostgreSQL/S3 e collaudi DR/HA restano bloccanti. Vedere docs/DEVELOPMENT_STATUS.md e docs/validation/r315/targeted-tests.log.
+
+## Stato corrente r314 (leggere prima delle indicazioni storiche)
+
+Revisione r314. Avanzamento prodotto stimato 42.6% (82.72/194). 15 test r314 selettivi passati. B09 OCI metering ora copre monolitico e resumable, ma resta incompleto per il crash gap tra pubblicazione POSIX e registrazione contabile. Priorità: recupero e riconciliazione B09, B08/B10–B13, lint B35, collaudi infrastrutturali. Leggere snapshot JSON e log r314; non inferire full-suite.
+
+# PackSphere: handoff indipendente dalla chat
+
+Questo archivio cumulativo contiene il codice e l'intera memoria operativa necessaria a riprendere lo sviluppo senza accesso a conversazioni precedenti. **Il contenuto del package prevale su messaggi non verificati della chat.**
+
+## Istruzioni automatiche alla prossima chat
+
+1. Estrarre tutto l'archivio e leggere nell'ordine `docs/DEVELOPMENT_SNAPSHOT.json`, questo file, `docs/DEVELOPMENT_STATUS.md`, `docs/DEVELOPMENT_BACKLOG.json`, `docs/DEVELOPMENT_INVENTORY.json` e `docs/PRODUCT_COMPLETION_BASELINE_V1.json`.
+2. Controllare `REVISION`, `packsphere/_build_revision.py`, test e log. Il software è r310. Conservare gli ID C01-C24, B01-B41 e lo storico cumulativo.
+3. Riportare sempre **due barre**: avanzamento del prodotto stimato (42.2% al r310, modello v1) e avanzamento del ciclo. Ricalcolare con la formula e i pesi fissi presenti nel JSON, aggiornando evidenze e punteggi; mai usare numero dei task come denominatore.
+4. Implementare più attività coerenti per ciclo, scrivere test di regressione, eseguire almeno suite mirate e distinguere suite integrale, CI, infrastruttura reale e simulazione. Non dichiarare chiuse DR/HA, PostgreSQL o S3 senza collaudi reali.
+5. Aggiornare status, backlog, inventario, baseline, snapshot e log a ogni nuovo package. Incrementare la revisione **solo se cambia software**. Confezionare il cumulativo con SHA-256.
+6. Il commit suggerito deve essere **una sola riga in inglese** e riepilogare tutte le modifiche dall'ultimo commit **esplicitamente dichiarato dall'utente**; se ignoto segnalare l'assunzione. Vietato eseguire commit, push, tag, release o agire su server veri senza autorizzazione.
+
+## Stato e limiti
+
+- r301: audit integrale storico, 1471 test passati, coverage 77,66%, Ruff 1700 segnalazioni. NON attribuire alla r310.
+- r310: 21 test mirati superati, nessuna nuova full-suite. Nuovo audit `packsphere-usage-reconcile` read-only; non implica riconciliazione con dati fisici o fatturazione certificata.
+- Livello globale stimato 42.2% = 81.81 / 194 punti (modello di pianificazione v1, non percentuale certificata).
+- Priorità immediate B08–B13 e debito lint B35, poi audit/fencing e collaudi reali.
+
+## File di recupero
+
+- `docs/DEVELOPMENT_SNAPSHOT.json`: registro machine-readable corrente.
+- `docs/DEVELOPMENT_STATUS.md`: aggiornamenti e storico r301-r310.
+- `docs/PRODUCT_COMPLETION_BASELINE_V1.json`: pesi ed evidenze per la stima.
+- `docs/DEVELOPMENT_BACKLOG.json`, `docs/DEVELOPMENT_INVENTORY.json`: Bxx/Cxx.
+- `docs/DEVELOPMENT_AUDIT_R301_IT.md`: audit originale.
+- `docs/validation/r310/targeted-tests.log`: test r310.
+
+## Update r310
+
+- Metering keys are limited to 143 characters to accommodate the `ledger:` prefix in a 150-character PostgreSQL outbox key field. Tenant IDs must be positive integers.
+- Read-only reconciliation reports invalid ledger units/quantities and dead-letter usage outbox events; it does **not** reconcile physical storage against billing.
+- Targeted regressions: see `docs/validation/r310/targeted-tests.log`. Full suite and PostgreSQL runtime remain unverified.
+
+## Update r310
+
+- Usage replay now refuses missing or mismatched ledger/outbox pairs, rather than silently accepting the duplicate key.
+- Read-only reconciliation flags cross-tenant outbox ownership and impossible delivery state.
+- Selected test log: `docs/validation/r310/targeted-tests.log`; **18 passed**, full-suite not run.
+
+## Update r311
+
+- Current executable revision **r311**. Product completion **42.2%** (81.87/194 weighted points).
+- Hardening: manual dead-letter replay validates linked ledger/outbox; delivery checks known billing units and nonnegative quantities.
+- 41 selected tests passed. Read `docs/validation/r311/INTERNAL_30_CHECKPOINTS.md` for the 30 recorded internal checkpoints. This is one engineering cycle, not 30 completed capabilities.
+- Whole suite, Ruff, PostgreSQL/S3 and live DR/HA have **not** been validated for r311.
+
+### Latest r312 handoff
+Read `docs/DEVELOPMENT_SNAPSHOT.json`, `docs/DEVELOPMENT_STATUS.md`, `docs/DEVELOPMENT_BACKLOG.json`, `docs/PRODUCT_COMPLETION_BASELINE_V1.json`, and `docs/validation/r312/targeted-tests.log`. B08 is still partial. Estimated global progress 42.3% (82.07/194). Do not assume PostgreSQL cross-tenant concurrency is verified.
+
+### Aggiornamento r313
+
+Usare la revisione software **r313**, snapshot e backlog aggiornati. La baseline globale resta **42,3%** (82,07/194). Correzione del cleanup globale delle prenotazioni con advisory lock PostgreSQL ordinati, regressioni prenotazioni 6/6 verdi; concorrenza reale PostgreSQL non verificata. Le attività B08–B13 restano aperte. Non assumere nuovi commit dichiarati dall'utente. Vedere `docs/validation/r313/targeted-tests.log`.
+
+### r316 update (2026-10-22)
+Start from r316; `docs/DEVELOPMENT_SNAPSHOT.json` and `docs/validation/r316/RC_GATES_IT.md` take precedence over older historical statuses. 42.8% product estimate unchanged. OCI long-repository billing key fixed and tested; RC is blocked. See new tests and logs. Do not infer that the 23 selected tests represent a full suite. Keep one-line cumulative English commit message since last *declared* commit, and do not actually commit/push/tag/release without explicit permission.
