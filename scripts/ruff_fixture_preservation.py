@@ -14,7 +14,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "# PACKSPHERE_RUFF_FIXTURE_IMPORT:"
 IMPORT = re.compile(r"^from (?:(?:tests\.)?test_[A-Za-z0-9_]+|conftest) import ")
-MARKER = re.compile(r"^# PACKSPHERE_RUFF_FIXTURE_IMPORT:([A-Za-z0-9_-]+)$")
+MARKER = re.compile(r"^# PACKSPHERE_RUFF_FIXTURE_IMPORT:([A-Za-z0-9_-]+={0,2})$")
 
 
 def transform(source: str, *, restore: bool) -> str:

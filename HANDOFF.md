@@ -77,3 +77,5 @@ Fixture refactor CI [50353126989](https://github.com/desalvo/packsphere/actions/
 ## Fixture-safe lint cleanup preview — 2026-12-18
 
 After the shared client fixture refactor, [quality CI 50353469627](https://github.com/desalvo/packsphere/actions/runs/50353469627) passed **1560 tests**, reducing outstanding Ruff findings to **252** (no baseline expansion). A separate [fixture-safe F401 preview](.github/workflows/ruff-test-import-preview.yml) masks imported fixtures, applies only Ruff's safe unused-import fixes in a disposable checkout, restores fixture imports byte-for-byte, and runs the entire suite before offering a patch. **No automatic push**. Strict zero-debt Ruff remains a release requirement; B08–B13 and live PostgreSQL/S3/HA/DR gates remain open.
+
+Fixture-safe Ruff preview masking now correctly handles padded URL-safe Base64 markers, ensuring imports can be restored byte-for-byte before tests. The workflow never alters main automatically.
