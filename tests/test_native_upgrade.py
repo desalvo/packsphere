@@ -55,3 +55,30 @@ def test_incomplete_or_unexpected_package_evidence_is_rejected(tmp_path, change)
     with pytest.raises(ValueError):
         produce(tmp_path, "deb")
     assert not (tmp_path / "report.json").exists()
+
+
+@pytest.mark.parametrize("revision", ["327", "328", "329"])
+def test_schema_matches_installed_revision_even_on_rollback(revision):
+    tables = {"users", "tenants", "artifacts"}
+    sandbox = {"sandbox_events"}
+    if revision != "327":
+        tables.update(sandbox)
+    MODULE["verify_schema"](tables, revision)
+    for wrong in (tables ^ sandbox, tables - {"artifacts"}):
+        with pytest.raises(ValueError):
+            MODULE["verify_schema"](wrong, revision)
+
+
+def test_second_upgrade_baseline_and_payload_hash(tmp_path, monkeypatch):
+    import hashlib
+
+    for client in ("rocky9", "rocky10"):
+        record(tmp_path, client, lambda rows: [row.update(revision=str(int(row["revision"]) + 1)) for row in rows])
+    package = tmp_path / "candidate.rpm"
+    package.write_bytes(b"fixture")
+    monkeypatch.setenv("PACKSPHERE_TEST_PACKAGE", str(package))
+    output = tmp_path / "evidence.json"
+    MODULE["report"]("rpm", tmp_path, "1" * 40, "2" * 40, "329", output, "328")
+    assert json.loads(output.read_text())["packages"] == {
+        "packsphere-rpm": hashlib.sha256(package.read_bytes()).hexdigest()
+    }

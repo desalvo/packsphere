@@ -64,7 +64,7 @@ change() {
     test -s /opt/packsphere/LICENSE
     if [[ "$format" == apt ]]; then cmp /usr/share/doc/packsphere/LICENSE /opt/packsphere/LICENSE; fi
     test -x /usr/bin/packsphere
-    if [[ "$rev" == "$old" ]]; then
+    if [[ "$rev" == 327 ]]; then
         test ! -e /opt/packsphere/venv/bin/packsphere-sftp
     else
         /opt/packsphere/venv/bin/packsphere-sftp --help >/dev/null

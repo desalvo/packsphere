@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r329 · Check the native rollback schema and SFTP against the installed revision
+
+[525a133](https://github.com/desalvo/packsphere/actions/runs/51610009497) — Both virtual HA scenarios, HA evidence, PostgreSQL, Chromium and both OCI jobs passed. The two cold restores recovered 2/2 and 4/4 objects in 3.2178 and 2.7505 seconds. The 73 applicable Distribution cases and six conditional skips matched the reviewed matrix. The old package probe expected every baseline to predate both SFTP and the sandbox. Inspection of 173bb6b shows both in r328. Retain the r327 absence checks and require both for r328 and r329, including rollback. Check the RC channel in the installed application. Sixteen local verification tests passed. The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision.
+
+Check [RC qualification](docs/RC.md) on any later commit. Earlier records below are historical.
+
 ### Qualify PackSphere 0.1.0 r329 on the RC channel
 
 Baseline 173bb6b https://github.com/desalvo/packsphere/actions/runs/51602139079 passed all eight jobs, 1747 tests, 12 environment skips and 79.35% coverage.

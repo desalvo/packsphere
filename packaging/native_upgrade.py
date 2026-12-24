@@ -47,6 +47,8 @@ def exercise(port, settings, revision, version, seed):
 
     health = json.loads(request("/healthz", 200))
     require(health["revision"] == revision and health["version"] == version, "Incorrect running release")
+    if int(revision) >= 329:
+        require(json.loads(request("/api/info", 200)).get("release_channel") == "rc", "Wrong release channel")
     credentials = {
         "username": settings["PACKSPHERE_BOOTSTRAP_USER"],
         "password": settings["PACKSPHERE_BOOTSTRAP_PASSWORD"],
@@ -95,6 +97,13 @@ def run_server(command, cwd, settings, revision, version, seed, *, identity=None
                 raise
 
 
+def verify_schema(tables, revision):
+    # The sandbox and SFTP were both introduced in r328 and survive an r329 rollback to r328.
+    require(int(revision) >= 327, "Unsupported baseline")
+    require({"users", "tenants", "artifacts"} <= tables, "Missing application tables")
+    require(("sandbox_events" in tables) == (int(revision) >= 328), "Schema revision mismatch")
+
+
 def check(phase, revision, client, release, version):
     require(
         Path("/.dockerenv").is_file() and Path("/repo").is_dir() and os.geteuid() == 0, "Disposable client required"
@@ -135,7 +144,7 @@ def check(phase, revision, client, release, version):
     with sqlite3.connect("file:/var/lib/packsphere/site.db?mode=ro", uri=True) as db:
         require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "Database integrity failure")
         tables = {name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        require(("sandbox_events" in tables) == (phase in ("upgrade", "reupgrade")), "Schema revision mismatch")
+        verify_schema(tables, revision)
     print(MARKER + json.dumps(dict(client=client, release=release, revision=revision, phase=phase)))
 
 

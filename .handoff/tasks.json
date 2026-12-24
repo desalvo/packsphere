@@ -156,7 +156,11 @@
     "evidence": [
       "Baseline 173bb6b https://github.com/desalvo/packsphere/actions/runs/51602139079 passed all eight jobs, 1747 tests, 12 environment skips and 79.35% coverage.",
       "Locally verified all 12 manuals, 39 focused tests, the real HTTP restart probe and both PostgreSQL/Garage digest tests. Capturing PostgreSQL excluded all 69 HTTP mutations and six read namespaces. Local GPG agent sockets unavailable. Signatures require the isolated CI jobs.",
-      "Check RC qualification on this checkpoint. The job requires virtual HA, two DR restores, OCI, browser, server runtimes, signed repository replay and 32 native steps. Production, publication and live commerce are separate."
+      "Check RC qualification on this checkpoint. The job requires virtual HA, two DR restores, OCI, browser, server runtimes, signed repository replay and 32 native steps. Production, publication and live commerce are separate.",
+      "525a133 https://github.com/desalvo/packsphere/actions/runs/51610009497",
+      "Both virtual HA scenarios, HA evidence, PostgreSQL, Chromium and both OCI jobs passed. The two cold restores recovered 2/2 and 4/4 objects in 3.2178 and 2.7505 seconds. The 73 applicable Distribution cases and six conditional skips matched the reviewed matrix.",
+      "The old package probe expected every baseline to predate both SFTP and the sandbox. Inspection of 173bb6b shows both in r328. Retain the r327 absence checks and require both for r328 and r329, including rollback. Check the RC channel in the installed application. Sixteen local verification tests passed.",
+      "The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision."
     ]
   }
 ]
