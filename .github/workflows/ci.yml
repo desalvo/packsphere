@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 jobs:
+  virtual-ha:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ha-virtual.yml
   quality:
     timeout-minutes: 60
     runs-on: ubuntu-latest
@@ -227,11 +230,15 @@ jobs:
           bash packaging/smoke.sh
           bash packaging/check-repository.sh dist/*.${{ matrix.format }}
       - name: Verify native signed upgrade, rollback and re-upgrade
-        run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/check-upgrade.sh '${{ matrix.format }}'
+        run: |
+          set -euo pipefail
+          for revision in 327 328; do
+            PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/check-upgrade.sh '${{ matrix.format }}' "$revision"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: packsphere-upgrade-${{ matrix.format }}
-          path: ${{ runner.temp }}/packsphere-upgrade-${{ matrix.format }}.json
+          path: ${{ runner.temp }}/packsphere-upgrade-${{ matrix.format }}-r*.json
           overwrite: true
           if-no-files-found: error
           retention-days: 30
@@ -289,3 +296,50 @@ jobs:
             test -s /opt/packsphere/LICENSE
             python -c "import boto3, packsphere, paramiko"
           '
+      - name: Verify the same image on Docker, Podman and disposable Kubernetes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          if ! command -v podman >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y podman
+          fi
+          if ! command -v kind >/dev/null; then
+            GOBIN="$RUNNER_TEMP" go install sigs.k8s.io/kind@v0.30.0
+            export PATH="$RUNNER_TEMP:$PATH"
+          fi
+          bash tests/lab/runtime.sh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: runtime
+          path: ${{ runner.temp }}/runtime.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+  qualification:
+    name: RC qualification
+    needs: [quality, postgres, oci, oci-clients, browser, packages, docker, virtual-ha]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/evidence
+      - name: Verify this commit, reports and package digests
+        run: |
+          set -euo pipefail
+          python -O scripts/qualify_rc.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/qualification" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-qualification
+          path: ${{ runner.temp }}/qualification
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

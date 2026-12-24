@@ -55,8 +55,35 @@ packages = [pkg]
 if sys.argv[4]:
     packages.append(Path(sys.argv[4]))
 root=Path.cwd()
-result=publish(root,1,"lab",kind,"stable","lab",[(item.name,item) for item in packages],gpg_fingerprint=key)
-generation=result["generation"]
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from packsphere.app import account_repository_publish
+from packsphere.db import Base, LedgerEvent, OutboxEvent, PendingRepositoryPublish, Tenant, User
+from packsphere.publish_metering import PublishMeter
+from packsphere.outbox import validate_usage_event
+
+engine = create_engine("sqlite:///metering.db")
+Base.metadata.create_all(engine)
+with Session(engine) as db:
+    db.add(User(id=1, username="lab", password_hash="disabled"))
+    db.flush()
+    db.add(Tenant(id=1, slug="lab", owner_id=1))
+    db.commit()
+    meter = PublishMeter(db, 1, lambda result: account_repository_publish(db, 1, result))
+    result=publish(root,1,"lab",kind,"stable","lab",[(item.name,item) for item in packages],
+                   gpg_fingerprint=key, meter=meter)
+    generation=result["generation"]
+    if result.get("metering_pending") or db.get(PendingRepositoryPublish, generation):
+        raise RuntimeError("Publication accounting pending")
+    event = db.scalars(select(LedgerEvent)).one()
+    if (event.event_key, event.kind, event.quantity) != ("repository-publish:1:" + generation, "publish_jobs", 1):
+        raise RuntimeError("Incorrect publication accounting")
+    account_repository_publish(db, 1, result)
+    db.commit()
+with Session(engine) as db:
+    db.scalars(select(LedgerEvent)).one()
+    validate_usage_event(db, db.scalars(select(OutboxEvent)).one())
+print(f"{kind} one ledger and outbox pair after publication and replay")
 base=root/"repositories"/"1"/"lab"/kind/"stable"/"lab"
 report=verify_repository_signatures(base,generation,kind,"lab",fingerprint=key,policy=configured_signing_policy())
 if not report["verified"] or report["signer"]!=key:
@@ -87,7 +114,7 @@ if [[ -n "$previous" ]]; then
         --mount "type=bind,src=$scripts/upgrade-client.sh,dst=/lab/client.sh,readonly" \
         --mount "type=bind,src=$scripts/native_upgrade.py,dst=/lab/probe.py,readonly" \
         -w /lab "${PACKSPHERE_UPGRADE_IMAGE:?disposable client image}" \
-        bash client.sh "$format" "$(cat "$scripts/../VERSION")" 327 "$(cat "$scripts/../REVISION")"
+        bash client.sh "$format" "$(cat "$scripts/../VERSION")" "${PACKSPHERE_OLD_REVISION:?}" "$(cat "$scripts/../REVISION")"
 elif [[ "$format" == apt ]]; then
     mkdir -p lists/partial cache/archives/partial sources.d
     printf 'deb [signed-by=%s/lab.gpg] file:%s lab main\n' "$work" "$(cat snapshot)" >sources.list

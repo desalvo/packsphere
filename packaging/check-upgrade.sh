@@ -3,11 +3,16 @@
 set -euo pipefail
 format="${1:?deb or rpm}"
 [[ "$format" == deb || "$format" == rpm ]] || exit 2
-baseline=4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245
+export PACKSPHERE_OLD_REVISION="${2:-327}"
+case "$PACKSPHERE_OLD_REVISION" in
+  327) baseline=4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245 ;;
+  328) baseline=173bb6bfefc14676329a72a602eb115b48bb3dd3 ;;
+  *) exit 2 ;;
+esac
 checkout=$(git rev-parse --show-toplevel)
 cd "$checkout"
 git merge-base --is-ancestor "$baseline" HEAD
-[[ "$(git show "$baseline:REVISION")" == 327 && "$(cat REVISION)" -gt 327 ]]
+[[ "$(git show "$baseline:REVISION")" == "$PACKSPHERE_OLD_REVISION" && "$(cat REVISION)" -gt "$PACKSPHERE_OLD_REVISION" ]]
 [[ "$(git show "$baseline:VERSION")" == "$(cat VERSION)" ]]
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -54,12 +59,17 @@ DOCKER
         revision=$(cat "$source/REVISION")
         dest="$work/r$revision"
         mkdir -p "$dest/dist"
+        if [[ "$source" == "$checkout" && "$PACKSPHERE_OLD_REVISION" == 328 && -s "${RUNNER_TEMP:?}/packsphere-debian13.deb" ]]; then
+            cp "$RUNNER_TEMP/packsphere-debian13.deb" "$dest/dist/${candidate[0]##*/}"
+            continue
+        fi
         cp "$source"/dist/*.whl "$dest/dist/"
         cp -R "$source"/{VERSION,REVISION,LICENSE,pyproject.toml,packaging,scripts,migrations} "$dest/"
         (cd "$dest" && PACKSPHERE_DEBIAN_BUILD_IMAGE="$debian" bash "$checkout/packaging/build.sh" deb)
     done
-    run_client "$debian" debian "$work/r$(cat REVISION)"/dist/*.deb "$work/r327"/dist/*.deb
+    run_client "$debian" debian "$work/r$(cat REVISION)"/dist/*.deb "$work/r$PACKSPHERE_OLD_REVISION"/dist/*.deb
     cp "$work/r$(cat REVISION)"/dist/*.deb "${RUNNER_TEMP:?}/packsphere-debian13.deb"
 fi
+export PACKSPHERE_TEST_PACKAGE="${candidate[0]}"
 python packaging/native_upgrade.py report "$format" "$work" "$baseline" "$(git rev-parse HEAD)" "$(cat REVISION)" \
-    "${RUNNER_TEMP:?}/packsphere-upgrade-$format.json"
+    "${RUNNER_TEMP:?}/packsphere-upgrade-$format-r$PACKSPHERE_OLD_REVISION.json" "$PACKSPHERE_OLD_REVISION"

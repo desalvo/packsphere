@@ -1,3 +1,9 @@
+## r329 · RC
+
+The same candidate is tested from both [r327](https://github.com/desalvo/packsphere/commit/4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245) and [r328](https://github.com/desalvo/packsphere/commit/173bb6bfefc14676329a72a602eb115b48bb3dd3). Verify both reports per format. Each signed publication must yield one ledger event and one outbox record even after replay.
+
+La [qualificazione](RC.md) richiede due prove per formato e verifica che gli stessi pacchetti siano usati per entrambi i percorsi di aggiornamento. Le sezioni seguenti descrivono la prova originale da r327.
+
 # PackSphere native package upgrade checks
 
 [CI `049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319) · APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. [Reports and scope · Rapporti e limiti](validation/r328/RESULTS.md)

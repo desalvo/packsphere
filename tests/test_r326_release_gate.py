@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def _fixture(tmp_path):
     for rel in [
         "VERSION",
+        "RELEASE_CHANNEL",
+        "BUILD_INFO",
+        "packsphere/_build_revision.py",
+        "packsphere/REVISION",
+        "packsphere/BUILD_INFO",
         "REVISION",
         ".github/workflows/ci.yml",
         "scripts/install_packsphere.py",
@@ -63,3 +68,13 @@ def test_release_validator_checks_unqualified_images_and_yml(tmp_path):
         assert "Stale image" in str(exc)
     else:
         raise AssertionError("Unqualified Docker image bypassed the release gate")
+
+
+def test_channel_consistency(tmp_path):
+    import pytest
+
+    root = _fixture(tmp_path)
+    for channel in ("", "prod", "rc-ignored", "stable"):
+        (root / "RELEASE_CHANNEL").write_text(channel)
+        with pytest.raises(ValueError):
+            check(root)

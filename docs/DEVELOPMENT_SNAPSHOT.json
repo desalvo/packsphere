@@ -2,11 +2,11 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r328",
+  "revision": "r329",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 85.0,
-  "earned_points": 164.9,
+  "completion_estimate_percent": 85.7,
+  "earned_points": 166.3,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -377,5 +377,6 @@
         "B36": "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately."
       }
     }
-  }
+  },
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
 }

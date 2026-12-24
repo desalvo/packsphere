@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from . import VERSION, REVISION, CREATOR
+from . import VERSION, REVISION, CREATOR, RELEASE_CHANNEL
 from .config import Settings
 from .db import (
     Base,
@@ -134,6 +134,12 @@ class CredentialNew(BaseModel):
 class MembershipNew(BaseModel):
     username: str
     role: str = "reader"
+
+
+def account_repository_publish(db: Session, tenant_id: int, result: dict):
+    """PublishMeter commits this pair and removes the durable intent atomically."""
+    generation = result["generation"]
+    meter_usage(db, tenant_id, f"repository-publish:{tenant_id}:{generation}", "publish_jobs", 1)
 
 
 def create_app(settings=None):
@@ -1058,6 +1064,7 @@ def create_app(settings=None):
             "name": "PackSphere",
             "version": VERSION,
             "revision": REVISION,
+            "release_channel": RELEASE_CHANNEL,
             "creator": CREATOR,
             "storage_backend": settings.storage_backend,
             "repository_storage": "posix",
@@ -1725,11 +1732,6 @@ def create_app(settings=None):
             finally:
                 if os.path.exists(tmp):
                     os.unlink(tmp)
-
-    def account_repository_publish(db: Session, tenant_id: int, result: dict):
-        """PublishMeter commits this pair and removes the durable intent atomically."""
-        generation = result["generation"]
-        meter_usage(db, tenant_id, f"repository-publish:{tenant_id}:{generation}", "publish_jobs", 1)
 
     @app.post("/api/ci/{slug}/publish", status_code=201)
     def ci_publish(

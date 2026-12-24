@@ -1,4 +1,8 @@
-# PackSphere 0.1.0-r328 · 24 dicembre 2026
+# PackSphere 0.1.0-r329 · 24 dicembre 2026
+
+Il canale rc richiede il superamento della [qualificazione](docs/RC.md) sul commit scelto. Controllare il risultato della CI e i digest dei pacchetti prima dell’installazione. Restano validi il laboratorio HA virtuale e le integrazioni commerciali in sandbox. Consultare le [istruzioni di aggiornamento](docs/OPERATIONS_R329_IT.md).
+
+## PackSphere 0.1.0-r328 · 24 dicembre 2026
 
 Il canale early comprende gestione di utenti e credenziali, sostituzione e cestino, registro OCI, replica autenticata in streaming, SFTP e WebDAV in lettura, coda condivisa, audit, monitoraggio e console bilingue. Il simulatore commerciale usa importi fittizi e documenti NON_FISCAL. Non prevede incassi né invii fiscali.
 

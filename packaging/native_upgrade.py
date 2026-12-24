@@ -139,9 +139,12 @@ def check(phase, revision, client, release, version):
     print(MARKER + json.dumps(dict(client=client, release=release, revision=revision, phase=phase)))
 
 
-def report(fmt, work, baseline, head, revision, destination):
+def report(fmt, work, baseline, head, revision, destination, old="327"):
     require(
-        int(revision) > 327 and baseline != head and all(re.fullmatch("[0-9a-f]{40}", s) for s in (baseline, head)),
+        old in ("327", "328")
+        and int(revision) > int(old)
+        and baseline != head
+        and all(re.fullmatch("[0-9a-f]{40}", s) for s in (baseline, head)),
         "Invalid upgrade commits",
     )
     clients = {}
@@ -153,7 +156,7 @@ def report(fmt, work, baseline, head, revision, destination):
             "Unexpected report fields",
         )
         require([r["phase"] for r in records] == list(PHASES), "Missing or out-of-order upgrade phases")
-        require([r["revision"] for r in records] == ["327", revision, "327", revision], "Wrong package revision")
+        require([r["revision"] for r in records] == [old, revision, old, revision], "Wrong package revision")
         require(
             all(r["client"] == client and r["release"] == records[0]["release"] for r in records), "Unexpected client"
         )
@@ -161,6 +164,7 @@ def report(fmt, work, baseline, head, revision, destination):
         clients[client] = records
     result = dict(
         source_sha=head,
+        run_id=os.getenv("GITHUB_RUN_ID"),
         baseline_sha=baseline,
         format=fmt,
         clients=clients,
@@ -177,6 +181,14 @@ def report(fmt, work, baseline, head, revision, destination):
             "re-upgrade",
         ],
     )
+    if artifact := os.getenv("PACKSPHERE_TEST_PACKAGE"):
+        paths = {"packsphere-" + fmt: Path(artifact)}
+        if fmt == "deb":
+            paths["packsphere-debian13"] = Path(os.environ["RUNNER_TEMP"]) / "packsphere-debian13.deb"
+        result["packages"] = {}
+        for folder, path in paths.items():
+            with path.open("rb") as f:
+                result["packages"][folder] = hashlib.file_digest(f, "sha256").hexdigest()
     with Path(destination).open("x") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")

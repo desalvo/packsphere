@@ -1,5 +1,15 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### Qualify PackSphere 0.1.0 r329 on the RC channel
+
+Baseline 173bb6b https://github.com/desalvo/packsphere/actions/runs/51602139079 passed all eight jobs, 1747 tests, 12 environment skips and 79.35% coverage.
+
+Locally verified all 12 manuals, 39 focused tests, the real HTTP restart probe and both PostgreSQL/Garage digest tests. Capturing PostgreSQL excluded all 69 HTTP mutations and six read namespaces. Local GPG agent sockets unavailable. Signatures require the isolated CI jobs.
+
+Check RC qualification on this checkpoint. The job requires virtual HA, two DR restores, OCI, browser, server runtimes, signed repository replay and 32 native steps. Production, publication and live commerce are separate.
+
+Product estimate 85.7%. 166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run. [Current RC criteria](docs/RC.md). Earlier channel instructions below are historical.
+
 ### r328 · Remove predictable example credentials and scan files, manuals and new commits
 
 [e9d4642](https://github.com/desalvo/packsphere/actions/runs/51598438943) — All eight jobs passed, including 1,735 general tests at 79.31% coverage, all four registry categories, private clients, five DR checks and 16 native package steps. No change to v1 points. Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible. Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See [secret handling and scan scope](docs/SECRET_SCANNING.md).

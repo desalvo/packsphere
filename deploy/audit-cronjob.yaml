@@ -17,7 +17,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: audit-purge
-              image: ghcr.io/desalvo/packsphere:0.1.0-r328
+              image: ghcr.io/desalvo/packsphere:0.1.0-r329
               imagePullPolicy: IfNotPresent
               command: ["packsphere-audit", "--once"]
               envFrom: [{secretRef: {name: packsphere-env}}]

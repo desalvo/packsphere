@@ -285,3 +285,47 @@ def test_recycled_legacy_sqlite_ids_preserve_historical_uploads(tmp_path, monkey
         assert len(refs) == 2 and "upload:7" in refs
         event = db.scalar(select(LedgerEvent))
         assert event.event_key.startswith("artifact-upload:7:") and event.quantity == 6
+
+
+def test_shared_digest_accounting_after_storage_and_audit_fault(lab):
+    """Replay two failed transactions after the backend has accepted the same object."""
+    from packsphere.db import OutboxEvent
+    from packsphere.outbox import validate_usage_event
+
+    client, headers, factory, _, tid = lab
+    token = client.post(
+        API + "/credentials", headers=headers, json={"label": "verify", "scope": "publish", "lifetime_minutes": 15}
+    ).json()["token"]
+    publisher = {"Authorization": "Bearer " + token}
+    payload = b"demo"
+    for index, (route, principal) in enumerate(((API, headers), ("/api/ci/lifecycle", publisher))):
+        url = route + "/artifacts/part" + str(index)
+        with patch.object(audit, "append_in_business_transaction", side_effect=RuntimeError("audit unavailable")):
+            with pytest.raises(RuntimeError, match="audit unavailable"):
+                client.post(url, headers=principal, files={"file": ("sample", payload)})
+        with factory() as db:
+            for model in (Artifact, LedgerEvent, OutboxEvent):
+                assert len(db.scalars(select(model).filter_by(tenant_id=tid)).all()) == index
+        for expected in [201, 409]:
+            assert client.post(url, headers=principal, files={"file": ("sample", payload)}).status_code == expected
+    digest = hashlib.sha256(payload).hexdigest()
+    target = "/v2/lifecycle/demo/blobs/uploads/?digest=sha256:" + digest
+    assert client.post(target, headers=publisher, content=payload).status_code == 201
+    assert client.post(API + "/artifacts/over", headers=headers, files={"file": ("x", b"x")}).status_code == 413
+    with factory() as db:
+        events = db.scalars(select(LedgerEvent).filter_by(tenant_id=tid)).all()
+        outbox = db.scalars(select(OutboxEvent).filter_by(tenant_id=tid)).all()
+        assert len(outbox) == len(events) == 3
+        assert {o.event_key for o in outbox} == {"ledger:" + e.event_key for e in events}
+        for event in outbox:
+            validate_usage_event(db, event)
+        audit_rows = db.scalars(select(AuditRecord)).all()
+        ids = {row.request_id for row in audit_rows}
+        intents = {k.removesuffix(":intent") + ":outcome" for k in ids if k.endswith(":intent")}
+        assert intents and intents <= ids
+        assert {409, 413, 500} <= {row.status_code for row in audit_rows if row.request_id in intents}
+    usage = client.get(API + "/usage", headers=headers).json()
+    assert usage["quota_bytes"] == usage["storage_bytes"] == sum(usage["storage_breakdown"].values()) == 12
+    assert usage["upload_bytes"] == usage["ledger_totals"]["upload_bytes"] == 12
+    estimate = client.get(API + "/billing/estimate?plan=developer", headers=headers).json()
+    assert next(i for i in estimate["lines"] if i["metric"] == "upload_bytes")["quantity"] == 12

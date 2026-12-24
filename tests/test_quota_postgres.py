@@ -137,3 +137,50 @@ def test_cross_tenant_reservations_and_usage_replay(postgres):
     with Session(postgres) as db:
         assert db.scalar(select(func.count()).select_from(LedgerEvent)) == 1
         assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 1
+
+
+def test_registered_mutations_and_metered_reads_block_during_capture(postgres, tmp_path, monkeypatch):
+    from sqlalchemy import text
+    from packsphere.audit import requires_durable_preflight
+    from packsphere.writer_fencing import writer_lock_key
+    import re
+
+    resource = "capture-" + uuid.uuid4().hex
+    monkeypatch.setenv("PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE", resource)
+    settings = Settings(
+        database_url=postgres.url.render_as_string(hide_password=False),
+        storage_root=str(tmp_path),
+        bootstrap_user="admin",
+        bootstrap_password=TEST_PASSWORD,
+        jwt_secret=SECRET,
+    )
+    app = create_app(settings)
+
+    def mutations(routes, prefix=""):
+        for route in routes:
+            if hasattr(route, "original_router"):
+                yield from mutations(route.original_router.routes, prefix + route.include_context.prefix)
+            for method in set(getattr(route, "methods", None) or ()) & {"POST", "PUT", "PATCH", "DELETE"}:
+                path = prefix + route.path
+                if path != "/dav" and not path.startswith("/dav/"):  # Explicitly read-only, writes always refused.
+                    yield method, path
+
+    matrix = set(mutations(app.routes))
+    assert len(matrix) >= 50 and any(path.startswith("/v2/") for _, path in matrix)
+    with TestClient(app) as client:
+        with postgres.begin() as conn:
+            conn.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": writer_lock_key(resource)})
+            for method, path in sorted(matrix):
+                if path not in {"/api/login", "/api/logout"}:
+                    assert requires_durable_preflight(method, path), (method, path)
+                result = client.request(method, re.sub(r"\{[^}]+\}", "probe", path))
+                assert result.status_code == 503 and result.json()["detail"] == "Recovery capture active", (
+                    method,
+                    path,
+                )
+            for prefix in ("files", "repositories", "snapshots", "dav", "v2", "api"):
+                assert client.get("/" + prefix + "/probe").status_code == 503
+            assert client.get("/healthz").status_code == 200
+        assert client.get("/api/info").status_code == 200
+        assert client.get("/snapshots/probe").status_code == 404
+        print(f"Capture excluded {len(matrix)} HTTP mutations and six read namespaces")

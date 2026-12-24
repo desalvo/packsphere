@@ -15,7 +15,7 @@ def needs_barrier(scope):
     if scope["method"] != "GET":
         return False
     path = scope["path"]
-    return path.startswith(("/files/", "/repositories/", "/v2/", "/dav/", "/api/"))
+    return path.startswith(("/files/", "/repositories/", "/snapshots/", "/v2/", "/dav/", "/api/"))
 
 
 class CaptureBarrier:

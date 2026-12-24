@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import re
+import ast
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_PATTERN = re.compile(r"(?<![A-Za-z0-9_./-])(?:ghcr\.io/)?desalvo/packsphere:(\d+\.\d+\.\d+-r\d+)")
@@ -19,6 +20,17 @@ def check(root: Path = ROOT) -> str:
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is not None, "Invalid version")
     require(re.fullmatch(r"[1-9][0-9]*", revision) is not None, "Invalid revision")
     release = f"{version}-r{revision}"
+    channel = (root / "RELEASE_CHANNEL").read_text().strip()
+    require(channel in {"early", "rc", "stable"}, "Invalid release channel")
+    metadata = ast.parse((root / "packsphere/_build_revision.py").read_text())
+    values = {n.targets[0].id: ast.literal_eval(n.value) for n in metadata.body if isinstance(n, ast.Assign)}
+    require(values == dict(VERSION=version, REVISION=revision, RELEASE_CHANNEL=channel), "Runtime metadata mismatch")
+    build = (root / "BUILD_INFO").read_text()
+    require(re.fullmatch(r"[0-9]{8} PackSphere " + re.escape(release), build.strip()) is not None, "Incorrect build")
+    for filename in ("BUILD_INFO", "REVISION"):
+        require(
+            (root / filename).read_bytes() == (root / "packsphere" / filename).read_bytes(), "Package metadata mismatch"
+        )
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     require("steps.version.outputs.release" in workflow, "CI tag not derived from release files")
     wizard = (root / "scripts/install_packsphere.py").read_text(encoding="utf-8")

@@ -1,3 +1,7 @@
+## PackSphere 0.1.0-r329 · RC
+
+Protect metered snapshot downloads during recovery capture. Verify failed uploads and signed publication replay. Add Docker, Podman and Kubernetes restart checks and both native upgrade paths. Bind virtual HA and package checksums to one qualification run.
+
 ## PackSphere 0.1.0-r328 · 24 December 2026
 
 **Early channel.** r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.

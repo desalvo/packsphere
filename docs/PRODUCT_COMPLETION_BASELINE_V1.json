@@ -1,14 +1,14 @@
 {
   "model_id": "global_scope_weighted_v1",
-  "as_of_revision": "0.1.0-r328",
+  "as_of_revision": "0.1.0-r329",
   "assessment_date": "2026-12-24",
-  "estimate_percent": 85.0,
+  "estimate_percent": 85.7,
   "estimate_interval_percent": [
-    78.6,
+    80.3,
     90.7
   ],
   "raw_points": {
-    "earned": 164.9,
+    "earned": 166.3,
     "total": 194
   },
   "method": {
@@ -327,7 +327,7 @@
       "scope": "core",
       "weight": 4,
       "completion": 1,
-      "basis": "PostgreSQL 16.2 serializes cross-tenant user admission. Concurrent file and OCI requests plus CI boundary tested. Legacy uploads without evidence remain tenant-only.",
+      "basis": "Cross-tenant PostgreSQL race, owner lock, file, CI and OCI admission. tests/test_quota_postgres.py.",
       "acceptance": "Proprietario dei consumi definito e verificato per file/CI/OCI; test PostgreSQL concorrenti cross-tenant e ricalcolo sotto lock."
     },
     {
@@ -335,8 +335,8 @@
       "title": "Metering automatico degli upload",
       "scope": "core",
       "weight": 5,
-      "completion": 0.95,
-      "basis": "Upload events committed with metadata and outbox. Replacement, restoration and digest reuse covered by lifecycle regressions. Crash testing across providers remains limited.",
+      "completion": 1.0,
+      "basis": "A storage write followed by an audit fault rolls back metadata, ledger and outbox. Replaying file and CI requests and sharing a digest with OCI yields three charges. PostgreSQL and Garage passed.",
       "acceptance": "Upload file/CI/OCI producono eventi ledger e outbox idempotenti nella transazione corretta, senza doppio conteggio."
     },
     {
@@ -344,8 +344,8 @@
       "title": "Metering automatico dei download",
       "scope": "core",
       "weight": 5,
-      "completion": 0.9,
-      "basis": "ASGI send, Range, HEAD and aborted responses plus SFTP reads. Measured bytes are application transfers. No socket acknowledgement claim.",
+      "completion": 1.0,
+      "basis": "Live HTTP initial read and restarted service, 206 and private access verified. Range, HEAD, failed sends and isolation covered at the application boundary.",
       "acceptance": "Conteggio del trasferimento reale, richieste Range/HEAD e trasferimenti interrotti, idempotenza e isolamento tenant testati.",
       "r322_evidence": "Mirror tenant/API and APT/RPM service download paths use metered repository streamer with Range/HEAD; local targeted regression. Socket delivery and remaining protocols not verified."
     },
@@ -354,8 +354,8 @@
       "title": "Campionamento storage byte-hours",
       "scope": "core",
       "weight": 4,
-      "completion": 0.95,
-      "basis": "Opt-in integrated UTC hours persist cursor and carry. Replays tested on PostgreSQL. Append-only tracked growth, no historical backfill or external mutations.",
+      "completion": 1.0,
+      "basis": "Interrupted byte-hour transaction, replay, enrollment, backlog and carry passed the dedicated PostgreSQL suite in run 51602139079.",
       "acceptance": "Campionamento persistente temporale per tenant, ripresa dopo crash e assenza di doppio conteggio."
     },
     {
@@ -363,8 +363,8 @@
       "title": "Metering automatico publish_jobs",
       "scope": "core",
       "weight": 3,
-      "completion": 0.9,
-      "basis": "Durable intent under repository lock. Interrupted activation, retry, rollback and PostgreSQL settlement tested. Native signed package publication remains to validate.",
+      "completion": 1.0,
+      "basis": "Activation, replay, failure before pointer swap and rollback tested under PostgreSQL. Signed APT and RPM jobs additionally verify the installed accounting callback and outbox.",
       "acceptance": "Un job effettivo produce un solo evento di pubblicazione con politica esplicita per fallimenti e retry."
     },
     {
@@ -372,8 +372,8 @@
       "title": "Statistiche e contabilizzazione storage unificate",
       "scope": "core",
       "weight": 3,
-      "completion": 0.95,
-      "basis": "File, OCI and trash transitions adjust logical usage and integrated deltas. Trash, retained versions and backup media consume separate physical space.",
+      "completion": 1.0,
+      "basis": "A shared four-byte payload across two named artifacts and a repository blob consumes twelve logical bytes. Quota, history, dashboard source, ledger and estimate agreed on PostgreSQL with Garage.",
       "acceptance": "Statistiche, quote, ledger e dashboard concordano sulle famiglie di oggetti incluse e sulla deduplicazione."
     },
     {
@@ -382,7 +382,7 @@
       "scope": "core",
       "weight": 5,
       "completion": 0.8,
-      "basis": "HTTP intents and outcomes, OCI actor attribution, queue transitions, transactional mutations and explicit unmatched-intent review. Full crash matrix across all CLI and worker paths pending.",
+      "basis": "Audit fault and retry verified with intent and outcome correlation, including 409, 413 and 500 errors. Registered write paths are enumerated during capture.",
       "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
     },
     {
@@ -391,7 +391,7 @@
       "scope": "core",
       "weight": 5,
       "completion": 0.85,
-      "basis": "ASGI capture guard through final sends. Worker, SFTP and CLI guards cooperate via PostgreSQL. HTTP file, queue, OCI and admin contention verified. Verify external clients separately.",
+      "basis": "Added the missing /snapshots/ read barrier. Live PostgreSQL capture excluded 69 mutation routes and six read namespaces. Worker lock and replay checks remain mandatory.",
       "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
     },
     {
@@ -648,5 +648,6 @@
   "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features.",
   "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit.",
   "r328_ha_decision": "The original model includes hardware validation for comparison. From 2026-12-24, virtual HA satisfies the RC and production requirements in B16 and B18. Physical tests are optional. See tests/lab/virtual/README.md. No change to v1 points or weights.",
-  "r328_qualification": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives."
+  "r328_qualification": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives.",
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
 }

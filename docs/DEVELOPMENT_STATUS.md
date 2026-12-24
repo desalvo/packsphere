@@ -1,3 +1,9 @@
+## PackSphere 0.1.0-r329 · RC
+
+The rc channel now requires [RC qualification](RC.md) on the exact commit. Check the CI job and package digests before installation. Virtual HA and simulated commerce remain the agreed scope. See the [upgrade notes](OPERATIONS_R329_EN.md).
+
+Product estimate 85.7%. 166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.
+
 ## r328 · 24 December 2026
 
 ### r328 · Isolated acceptance on [`049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319)

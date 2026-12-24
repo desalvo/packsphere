@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "revision": "r328",
+  "revision": "r329",
   "updated": "2026-12-24",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
@@ -198,10 +198,10 @@
     }
   ],
   "total": 24,
-  "product_completion_percent": 85.0,
-  "percentage_reason": "Version 1 weighted model, 24 capabilities and 41 backlog objectives. See PRODUCT_COMPLETION_BASELINE_V1.json.",
+  "product_completion_percent": 85.7,
+  "percentage_reason": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "version": "0.1.0-r328",
+  "version": "0.1.0-r329",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -212,5 +212,6 @@
     "B11": "Managed hourly storage observation; 42 selected tests passed, exact byte-hours/live infrastructure not certified."
   },
   "r327_note": "Superseding validation for individual B items is recorded under r327_update in DEVELOPMENT_BACKLOG.json. Historical capability notes reflect their original check dates.",
-  "r328_note": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives."
+  "r328_note": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives.",
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
 }

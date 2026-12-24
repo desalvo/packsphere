@@ -1,10 +1,10 @@
-# PackSphere 0.1.0-r328
+# PackSphere 0.1.0-r329
 
 **Documentation:** [12 complete PDF manuals (Italian / English)](docs/MANUALS.md) · [User guide IT](docs/PackSphere-USER-IT.pdf) · [Administrator guide IT](docs/PackSphere-ADMIN-IT.pdf) · [Deployment guide IT](docs/PackSphere-DEPLOYMENT-IT.pdf) · [Developer guide EN](docs/PackSphere-DEVELOPER-EN.pdf)
 
 The `docs/.pdf-parts/` directory holds internal reconstruction fragments only. All full PDF manuals are directly available in `docs/`.
 
-**Status:** development release, not yet RC-certified. GitHub `main` is the authoritative source; see [AI-independent handoff](HANDOFF.md).
+The rc channel now requires [RC qualification](docs/RC.md) on the exact commit. Check the CI job and package digests before installation. Virtual HA and simulated commerce remain the agreed scope. See the [upgrade notes](docs/OPERATIONS_R329_EN.md). GitHub `main` is the authoritative source; see [AI-independent handoff](HANDOFF.md).
 
 ## PackSphere 0.1.0-r328 · 24 December 2026
 

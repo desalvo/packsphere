@@ -27,13 +27,22 @@
   {
     "id": "PS-03",
     "title": "Finish B08–B13 accounting/quota and live PostgreSQL/S3/HA/DR/release gates; maintain independent AI handoff.",
-    "status": "in_progress",
+    "status": "done",
     "evidence": [
       "PostgreSQL 16.2 migration and queue boundary checks, quota races, publication recovery and time integration. Combined dedicated run passed 14 tests.",
       "Single-host synchronous promotion preserved 2/2 jobs. Garage restore recovered an artifact and an OCI blob. Chromium 158 verified authenticated report download.",
       "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries.",
       "Five skipped general cases passed in the dedicated integration job. PostgreSQL 16.16 synchronous promotion and restore succeeded on a single runner.",
-      "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write."
+      "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
+      "Cross-tenant PostgreSQL race, owner lock, file, CI and OCI admission. tests/test_quota_postgres.py.",
+      "A storage write followed by an audit fault rolls back metadata, ledger and outbox. Replaying file and CI requests and sharing a digest with OCI yields three charges. PostgreSQL and Garage passed.",
+      "Live HTTP initial read and restarted service, 206 and private access verified. Range, HEAD, failed sends and isolation covered at the application boundary.",
+      "Interrupted byte-hour transaction, replay, enrollment, backlog and carry passed the dedicated PostgreSQL suite in run 51602139079.",
+      "Activation, replay, failure before pointer swap and rollback tested under PostgreSQL. Signed APT and RPM jobs additionally verify the installed accounting callback and outbox.",
+      "A shared four-byte payload across two named artifacts and a repository blob consumes twelve logical bytes. Quota, history, dashboard source, ledger and estimate agreed on PostgreSQL with Garage.",
+      "Audit fault and retry verified with intent and outcome correlation, including 409, 413 and 500 errors. Registered write paths are enumerated during capture.",
+      "Added the missing /snapshots/ read barrier. Live PostgreSQL capture excluded 69 mutation routes and six read namespaces. Worker lock and replay checks remain mandatory.",
+      "See PS-11 for the final candidate decision on each commit."
     ]
   },
   {
@@ -138,6 +147,16 @@
     "evidence": [
       "Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible.",
       "Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See docs/SECRET_SCANNING.md."
+    ]
+  },
+  {
+    "id": "PS-11",
+    "title": "Qualify the current rc commit on main. Require RC qualification and preserve its reports before distribution.",
+    "status": "in_progress",
+    "evidence": [
+      "Baseline 173bb6b https://github.com/desalvo/packsphere/actions/runs/51602139079 passed all eight jobs, 1747 tests, 12 environment skips and 79.35% coverage.",
+      "Locally verified all 12 manuals, 39 focused tests, the real HTTP restart probe and both PostgreSQL/Garage digest tests. Capturing PostgreSQL excluded all 69 HTTP mutations and six read namespaces. Local GPG agent sockets unavailable. Signatures require the isolated CI jobs.",
+      "Check RC qualification on this checkpoint. The job requires virtual HA, two DR restores, OCI, browser, server runtimes, signed repository replay and 32 native steps. Production, publication and live commerce are separate."
     ]
   }
 ]
