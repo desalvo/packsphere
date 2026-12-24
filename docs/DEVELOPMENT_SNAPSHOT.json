@@ -358,6 +358,11 @@
         "split_brain_fencing"
       ],
       "policy": "tests/lab/virtual/README.md"
-    }
+    },
+    "qualification_labs": [
+      "docs/SITE_RECOVERY.md",
+      "docs/OCI_LIFECYCLE.md",
+      "docs/NATIVE_UPGRADES.md"
+    ]
   }
 }

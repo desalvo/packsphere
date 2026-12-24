@@ -189,7 +189,7 @@ class Inventory:
             if not isinstance(media, str) or media not in _MEDIA:
                 raise HTTPException(503, "Invalid OCI media type")
             desc = {"digest": digest, "mediaType": media, "size": info.st_size}
-            if "artifactType" in doc:
+            if doc.get("artifactType"):
                 desc["artifactType"] = doc["artifactType"]
             elif isinstance(doc.get("config"), dict):
                 desc["artifactType"] = doc["config"].get("mediaType")
@@ -199,7 +199,7 @@ class Inventory:
             if "subject" in doc:
                 subject = _descriptor(doc["subject"])
                 self.subjects.setdefault(subject, []).append(desc)
-                self.dependencies.add(subject)
+                # A subject is a weak link. Only tags and index children must resolve.
             if media.endswith(("index.v1+json", "manifest.list.v2+json")):
                 refs = doc.get("manifests")
                 if not isinstance(refs, list) or not refs:
@@ -377,7 +377,7 @@ def retire(factory, tenant_id, actor, inventory, kind, names, authorization=None
         if digest not in inventory.manifests:
             raise HTTPException(404, "Unknown OCI manifest")
         if digest in inventory.dependencies:
-            raise HTTPException(409, "Remove dependent tags, indexes or referrers first")
+            raise HTTPException(409, "Remove dependent tags or indexes first")
         renew_grace(folder, inventory.layers.get(digest))
     elif kind != "blob":
         raise ValueError("Unknown OCI object family")

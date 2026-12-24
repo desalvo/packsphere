@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "957a98c823f19add3bfb793ead255600949f4c58",
+  "baseline_source_commit": "356851aa2248164e771b3daf0749864caff0e10c",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Virtual HA evidence accepted for RC and production. Physical tests are optional. The CI exports only the two HA checks with their original report files.",
+  "summary": "Rehearse site recovery, run the OCI Distribution suite and test native package upgrades with rollback.",
   "progress_percent": 82.5,
   "progress_basis": "160 of 194 planning points, v1 weights across 24 capabilities and 41 objectives. The historical scope includes optional physical tests. Accepting virtual HA for release adds no implementation points.",
-  "ci_status": "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656 Quality and packages on 957a98c passed 6/6 jobs. 1706 general tests, 79.10% coverage, 12 environment-dependent cases exercised separately and 9 Chromium scenarios. https://github.com/desalvo/packsphere/actions/runs/51588788611 53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact.",
+  "ci_status": "Baseline 356851a passed all six general jobs and three virtual HA jobs. https://github.com/desalvo/packsphere/actions/runs/51592525031 and https://github.com/desalvo/packsphere/actions/runs/51592525074 Check Quality and packages on the new commit for DR, registry and native upgrade results.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -62,7 +62,11 @@
     "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656",
     "Quality and packages on 957a98c passed 6/6 jobs. 1706 general tests, 79.10% coverage, 12 environment-dependent cases exercised separately and 9 Chromium scenarios. https://github.com/desalvo/packsphere/actions/runs/51588788611",
     "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md.",
-    "53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact."
+    "53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact.",
+    "Baseline 356851a passed all six general jobs and three virtual HA jobs. https://github.com/desalvo/packsphere/actions/runs/51592525031 and https://github.com/desalvo/packsphere/actions/runs/51592525074",
+    "The live DR rehearsal exposed a capture that refused its own unfinished set. The producer now verifies the contents before publication while readers still reject the incomplete marker.",
+    "The upstream suite found four failing checks on missing tags and upload status. Corrected lookup semantics and the requested Bearer scope for resumable uploads. Validate all four categories again on the candidate.",
+    "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -94,7 +98,9 @@
     "tests/lab/virtual/README.md",
     "tests/lab/virtual/RESULTS.md",
     "docs/validation/r328/ha-virtual-ci/crash.json",
-    "docs/validation/r328/ha-virtual-ci/fence.json"
+    "docs/validation/r328/ha-virtual-ci/fence.json",
+    "docs/SITE_RECOVERY.md",
+    "docs/NATIVE_UPGRADES.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

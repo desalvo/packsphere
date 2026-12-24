@@ -1,5 +1,17 @@
 ## r328 · 24 December 2026
 
+### r328 · Site recovery, OCI and native upgrades
+
+The [previous workflow](https://github.com/desalvo/packsphere/actions/runs/51592525031) passed all six jobs on `356851a`. The current workflow adds the following evidence for the triggering commit. Check the corresponding job result before accepting a report.
+
+| CI artifact | What to verify |
+| --- | --- |
+| `site-recovery` | Two cold restores including return to a rebuilt origin, acknowledged writes, measured recovery time, configuration and writer exclusion. All processes share a disposable host. |
+| `oci-conformance`, `oci-clients` | Pinned upstream Distribution 1.1.1 results and an image transferred through Docker and Podman into an Apptainer SIF. |
+| `packsphere-upgrade-deb`, `packsphere-upgrade-rpm` | Signed repository checks and r327 → r328 → r327 → r328 with application reads on Ubuntu 24.04, Debian 13, Rocky 9 and Rocky 10.2. |
+
+See the [site recovery drill](SITE_RECOVERY.md), [OCI checks](OCI_LIFECYCLE.md) and [native upgrade matrix](NATIVE_UPGRADES.md) for the scope of the isolated CI labs. Per le prove isolate in CI consultare [ripristino di sito](SITE_RECOVERY.md), [verifiche OCI](OCI_LIFECYCLE.md) e [aggiornamenti nativi](NATIVE_UPGRADES.md).
+
 ### HA accepted for release candidates and production · 24 December 2026
 
 The owner accepts the [virtual HA workflow](../tests/lab/virtual/README.md) for RC and production. Both HA criteria passed on `957a98c` in [three HA jobs](https://github.com/desalvo/packsphere/actions/runs/51588788656). [All six general jobs](https://github.com/desalvo/packsphere/actions/runs/51588788611) passed, including 1,706 general tests, dedicated coverage for 12 skipped cases and nine Chromium scenarios. Hardware tests are optional. This decision supersedes earlier physical test requirements in the historical checkpoints. Keep operational fencing in place for writers outside PackSphere.
@@ -12,7 +24,7 @@ r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and 
 
 [The r327 baseline](https://github.com/desalvo/packsphere/actions/runs/51574081812) passed all five jobs on `4b9f8b1`, including the Rocky 10.2 DNF post-install check. The r328 working tree passed local migrations, recovery, three OCI clients, Paramiko, browser workflows, signed sandbox retries and manual checks. Verify the Quality and packages run on the commit containing this checkpoint for the full results. See [test evidence](validation/r328/RESULTS.md), [upgrade instructions](OPERATIONS_R328_EN.md), [commercial sandbox](COMMERCIAL_SANDBOX.md), [Italian manual](OPERATIONS_R328_IT.md) and [backlog](DEVELOPMENT_BACKLOG.json).
 
-Next validate site restore, broader OCI interoperability and native package upgrade scenarios. Keep external environments and real payments untouched without explicit authorization. GitHub main remains authoritative.
+Use the current workflow to verify the three lab reports above. Keep external environments and real payments untouched without explicit authorization. GitHub main remains authoritative.
 
 ### Prior checkpoints
 

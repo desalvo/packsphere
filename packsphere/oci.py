@@ -1,7 +1,6 @@
-"""Small OCI Distribution subset: tenant-scoped blobs and image manifests.
+"""Tenant-scoped OCI Distribution API on POSIX storage.
 
-This module intentionally does not claim full OCI conformance: it currently handles
-monolithic and resumable local-filesystem uploads; it is not fully OCI compliant.
+See docs/OCI_LIFECYCLE.md for the tested profile, upload fallback and retention policy.
 """
 
 import hashlib
@@ -917,13 +916,20 @@ def router(
                 target = manifest_file(folder, subject["digest"])
                 if (
                     not isinstance(subject.get("mediaType"), str)
+                    or not subject["mediaType"]
                     or type(subject.get("size")) is not int
+                    or subject["size"] < 0
                     or target.is_symlink()
-                    or not target.is_file()
+                ):
+                    raise HTTPException(400, "Invalid subject descriptor")
+                # Distribution 1.1 permits referrers to arrive before the subject.
+                # A known target must still match its declared size and digest.
+                if target.exists() and (
+                    not target.is_file()
                     or target.stat().st_size != subject["size"]
                     or sha256_file(target) != subject["digest"][7:]
                 ):
-                    raise HTTPException(400, "Invalid or missing subject manifest")
+                    raise HTTPException(400, "Subject manifest mismatch")
             if "artifactType" in payload and not isinstance(payload["artifactType"], str):
                 raise HTTPException(400, "Invalid artifact type")
             if "annotations" in payload and (
@@ -988,6 +994,8 @@ def router(
             raise HTTPException(404, "Manifest not found")
         with tenant_quota_lock(tenant, folder):
             private = require_read(slug, folder, authorization)
+            if ":" not in reference and not REF.fullmatch(reference):
+                raise HTTPException(404, "Manifest not found")
             p = manifest_file(folder, reference)
             if p.is_symlink():
                 raise HTTPException(503, "Unsafe manifest pointer")
@@ -1041,10 +1049,12 @@ def router(
     ):
         _, folder = coordinates(slug, project)
         require_read(slug, folder, authorization)
-        if n is not None and (n < 1 or n > MAX_TAG_PAGE_SIZE):
+        if n is not None and (n < 0 or n > MAX_TAG_PAGE_SIZE):
             raise HTTPException(400, "Invalid tag page size")
         if last is not None and not REF.fullmatch(last):
             raise HTTPException(400, "Invalid tag cursor")
+        if n == 0:
+            return {"name": f"{slug}/{project}", "tags": []}
         tags = folder / "tags"
         if tags.is_symlink():
             raise HTTPException(503, "Unsafe tag directory")
@@ -1159,9 +1169,10 @@ def router(
         manifest_file(folder, reference)
         kind, name = ("manifest", reference[7:]) if reference.startswith("sha256:") else ("tag", reference)
         with tenant_quota_lock(tenant, folder):
-            lifecycle.retire(
-                session_factory, tenant.id, actor, lifecycle.Inventory(folder), kind, [name], authorization
-            )
+            graph = lifecycle.Inventory(folder)
+            if request.url.path.startswith("/v2/") and kind == "manifest" and reference in graph.dependencies:
+                raise HTTPException(405, "Remove dependent tags or indexes first", headers={"Allow": "GET, HEAD, PUT"})
+            lifecycle.retire(session_factory, tenant.id, actor, graph, kind, [name], authorization)
         return Response(status_code=202)
 
     @r.delete("/v2/{slug}/{project}/blobs/{digest}")
@@ -1177,7 +1188,7 @@ def router(
             if digest not in graph.blobs:
                 raise HTTPException(404, "Unknown blob")
             if digest not in graph.candidates(86400):
-                raise HTTPException(409, "Referenced blob or grace period active")
+                raise HTTPException(405, "Referenced blob or grace period active", headers={"Allow": "GET, HEAD"})
             lifecycle.retire(session_factory, tenant.id, actor, graph, "blob", [digest[7:]], authorization)
         return Response(status_code=202)
 

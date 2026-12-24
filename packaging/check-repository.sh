@@ -5,6 +5,11 @@ umask 077
 scripts="$(dirname "$(realpath -e "$0")")"
 pkg="$(realpath -e "${1:?path to the local package required}")"
 interpreter="${2:-/opt/packsphere/venv/bin/python}"
+previous=
+if [[ -n "${3:-}" ]]; then
+    previous="$(realpath -e "$3")"
+    [[ "${pkg##*.}" == "${previous##*.}" && "${pkg##*/}" != "${previous##*/}" ]] || exit 2
+fi
 case "$pkg" in
   *.deb) format=apt ;;
   *.rpm) format=rpm ;;
@@ -27,20 +32,30 @@ export PACKSPHERE_APT_TRUSTED_KEY_DIR="$work/public"
 export PACKSPHERE_RPM_TRUSTED_KEY_DIR="$work/public"
 if [[ "$format" == rpm ]]; then
     # Never mark a downloadable Actions artifact as signed with a test identity.
-    cp -- "$pkg" "$work/"
-    pkg="$work/$(basename "$pkg")"
-    rpmsign --define "_gpg_name $fingerprint" --define "__gpg /usr/bin/gpg" \
-        --define "_gpg_digest_algo sha256" --addsign "$pkg"
+    sign_copy() {
+        cp -- "$1" "$work/"
+        rpmsign --define "_gpg_name $fingerprint" --define "__gpg /usr/bin/gpg" \
+            --define "_gpg_digest_algo sha256" --addsign "$work/${1##*/}"
+    }
+    sign_copy "$pkg"
+    pkg="$work/${pkg##*/}"
+    if [[ -n "$previous" ]]; then
+        sign_copy "$previous"
+        previous="$work/${previous##*/}"
+    fi
 fi
-"$interpreter" -I - "$pkg" "$format" "$fingerprint" <<'PY'
+"$interpreter" -I - "$pkg" "$format" "$fingerprint" "$previous" <<'PY'
 from pathlib import Path
 import sys
 from packsphere.repositories import publish, verify_repository_signatures
 from packsphere.signing_policy import configured_signing_policy
 pkg=Path(sys.argv[1])
-kind,key=sys.argv[2:]
+kind,key=sys.argv[2:4]
+packages = [pkg]
+if sys.argv[4]:
+    packages.append(Path(sys.argv[4]))
 root=Path.cwd()
-result=publish(root,1,"lab",kind,"stable","lab",[(pkg.name,pkg)],gpg_fingerprint=key)
+result=publish(root,1,"lab",kind,"stable","lab",[(item.name,item) for item in packages],gpg_fingerprint=key)
 generation=result["generation"]
 base=root/"repositories"/"1"/"lab"/kind/"stable"/"lab"
 report=verify_repository_signatures(base,generation,kind,"lab",fingerprint=key,policy=configured_signing_policy())
@@ -49,7 +64,7 @@ if not report["verified"] or report["signer"]!=key:
 folder=base/"generations"/generation
 if kind=="apt":
     indexes=list(folder.glob("dists/lab/main/binary-*/Packages"))
-    if not indexes or not any(pkg.name in item.read_text() for item in indexes):
+    if not all(any(entry.name in item.read_text() for item in indexes) for entry in packages):
         raise RuntimeError("DEB missing from generated index")
 else:
     from defusedxml import ElementTree
@@ -63,7 +78,17 @@ else:
 (root/"snapshot").write_text(str(folder))
 print(f"{kind} package indexed and repository metadata signature verified")
 PY
-if [[ "$format" == apt ]]; then
+if [[ -n "$previous" ]]; then
+    # The upgrade client gets just the signed generation and public test keys.
+    docker run --rm --network none \
+        --mount "type=bind,src=$(cat snapshot),dst=/repo,readonly" \
+        --mount "type=bind,src=$work/public/lab.asc,dst=/lab.asc,readonly" \
+        --mount "type=bind,src=$work/lab.gpg,dst=/lab.gpg,readonly" \
+        --mount "type=bind,src=$scripts/upgrade-client.sh,dst=/lab/client.sh,readonly" \
+        --mount "type=bind,src=$scripts/native_upgrade.py,dst=/lab/probe.py,readonly" \
+        -w /lab "${PACKSPHERE_UPGRADE_IMAGE:?disposable client image}" \
+        bash client.sh "$format" "$(cat "$scripts/../VERSION")" 327 "$(cat "$scripts/../REVISION")"
+elif [[ "$format" == apt ]]; then
     mkdir -p lists/partial cache/archives/partial sources.d
     printf 'deb [signed-by=%s/lab.gpg] file:%s lab main\n' "$work" "$(cat snapshot)" >sources.list
     opts=(-o Dir::Etc::sourcelist="$work/sources.list" -o Dir::Etc::sourceparts="$work/sources.d"

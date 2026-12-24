@@ -57,7 +57,7 @@ def test_capture_marker_replacement_fails_closed(tmp_path):
         patch.object(cap.offline_bundle, "create", side_effect=bundle),
         patch.object(cap.s3_recovery, "export_s3", side_effect=export),
         patch.object(cap.recovery_set, "create", side_effect=attest),
-        patch.object(cap.recovery_set, "verify", side_effect=verify),
+        patch.object(cap.recovery_set, "_verify_contents", side_effect=verify),
     ):
         with pytest.raises(cap.CaptureError, match="marker was replaced"):
             cap.capture(

@@ -1903,13 +1903,43 @@ def create_app(settings=None):
             if len(path) >= 4 and path[2] and path[3]:
                 repo = f"{path[2]}/{path[3]}"
                 method = request.method.upper()
-                action = "push,pull" if method in ("POST", "PATCH", "PUT", "DELETE") else "pull"
+                # Even a status query on a resumable upload requires publisher access.
+                upload = path[4:6] == ["blobs", "uploads"]
+                action = "push,pull" if upload or method in ("POST", "PATCH", "PUT", "DELETE") else "pull"
                 realm = settings.public_base_url.rstrip("/") + "/auth/token"
                 headers["WWW-Authenticate"] = (
                     f'Bearer realm="{realm}",service="packsphere",scope="repository:{repo}:{action}"'
                 )
                 headers["Docker-Distribution-API-Version"] = "registry/2.0"
-        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=headers)
+        body = {"detail": exc.detail}
+        if request.url.path.startswith("/v2/") and 400 <= exc.status_code < 500:
+            code = {
+                401: "UNAUTHORIZED", 403: "DENIED", 405: "UNSUPPORTED", 413: "SIZE_INVALID",
+                415: "UNSUPPORTED", 416: "BLOB_UPLOAD_INVALID", 429: "TOOMANYREQUESTS",
+            }.get(exc.status_code)
+            if code is None:
+                path = request.url.path
+                if exc.status_code == 404:
+                    if exc.detail == "Repository not found":
+                        code = "NAME_UNKNOWN"
+                    elif "/manifests/" in path:
+                        code = "MANIFEST_UNKNOWN"
+                    elif "/blobs/uploads/" in path:
+                        code = "BLOB_UPLOAD_UNKNOWN"
+                    else:
+                        code = "BLOB_UNKNOWN"
+                elif exc.detail == "Referenced content is missing":
+                    code = "MANIFEST_BLOB_UNKNOWN"
+                elif "digest" in str(exc.detail).lower() or exc.detail == "Invalid reference":
+                    code = "DIGEST_INVALID"
+                elif "/manifests/" in path:
+                    code = "MANIFEST_INVALID"
+                elif "/blobs/" in path:
+                    code = "BLOB_UPLOAD_INVALID"
+                else:
+                    code = "NAME_INVALID"
+            body["errors"] = [{"code": code, "message": str(exc.detail)}]
+        return JSONResponse(status_code=exc.status_code, content=body, headers=headers)
 
     @contextmanager
     def oci_publication(tenant, project, digest, size, key, target, uploader_id):

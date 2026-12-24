@@ -30,7 +30,7 @@ def test_rollback_does_not_follow_replaced_capture_directory(tmp_path):
         raise RuntimeError("injected verify failure")
 
     a, b, c = _sources()
-    with a, b, c, patch.object(cc.recovery_set, "verify", side_effect=replace_directory):
+    with a, b, c, patch.object(cc.recovery_set, "_verify_contents", side_effect=replace_directory):
         with pytest.raises(RuntimeError, match="injected verify failure"):
             cc.capture(
                 "db",
@@ -56,7 +56,7 @@ def test_rollback_preserves_replaced_attestation(tmp_path):
         raise RuntimeError("injected verify failure")
 
     a, b, c = _sources()
-    with a, b, c, patch.object(cc.recovery_set, "verify", side_effect=replace_attestation):
+    with a, b, c, patch.object(cc.recovery_set, "_verify_contents", side_effect=replace_attestation):
         with pytest.raises(RuntimeError, match="injected verify failure"):
             cc.capture(
                 "db",

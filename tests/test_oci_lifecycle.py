@@ -74,12 +74,18 @@ def test_tag_subject_index_and_gc(client, repo):
     assert client.get(refs + "?artifactType=example/missing", headers=writer).json()["manifests"] == []
     assert client.get(API + "/lifecycle", headers=admin).json()["blob_bytes"] == len(PAYLOAD)
     assert client.delete(V2 + "/manifests/latest").status_code == 401
-    assert client.delete(V2 + "/blobs/" + DIGEST, headers=writer).status_code == 409
+    protected = client.delete(V2 + "/blobs/" + DIGEST, headers=writer)
+    assert protected.status_code == 405
+    assert protected.headers["allow"] == "GET, HEAD"
+    assert protected.json()["errors"][0]["code"] == "UNSUPPORTED"
+    assert client.get(V2 + "/blobs/" + DIGEST, headers=writer).content == PAYLOAD
     assert client.delete(API + "/manifests/latest", headers=admin).status_code == 202
     path = V2 + "/manifests/" + main["digest"]
     assert client.get(path, headers=writer).status_code == 200
     for tag, desc in [("signed", signed), ("index", index)]:
-        assert client.delete(path, headers=writer).status_code == 409
+        assert client.delete(path, headers=writer).status_code == 405
+        assert client.delete(API + "/manifests/" + main["digest"], headers=admin).status_code == 409
+        assert client.get(path, headers=writer).status_code == 200
         assert client.delete(V2 + "/manifests/" + tag, headers=writer).status_code == 202
         assert client.delete(V2 + "/manifests/" + desc["digest"], headers=writer).status_code == 202
     assert client.post(API + "/gc", headers=admin).json()["eligible_blobs"] == 0
@@ -201,3 +207,48 @@ def test_gc_rechecks_authorization_after_planning(tmp_path):
         retire(db, 1, 1, graph, "blob", [DIGEST[7:]])
     assert error.value.status_code == 404
     assert path.read_bytes() == PAYLOAD
+
+
+def test_referrer_can_precede_and_outlive_its_subject(client, repo):
+    admin, writer, _, _ = repo
+    config = {"mediaType": "application/vnd.oci.image.config.v1+json", "digest": DIGEST, "size": len(PAYLOAD)}
+    raw = json.dumps({"schemaVersion": 2, "mediaType": MEDIA, "config": config, "layers": []}).encode()
+    digest = "sha256:" + hashlib.sha256(raw).hexdigest()
+    subject = {"mediaType": MEDIA, "size": len(raw), "digest": digest}
+    ref = manifest(client, writer, "signed", subject=subject, artifactType="")
+    target = V2 + "/manifests/" + digest
+    refs = V2 + "/referrers/" + digest
+    assert client.get(target, headers=writer).status_code == 404
+    assert client.get(refs, headers=writer).json()["manifests"] == [{**ref, "artifactType": config["mediaType"]}]
+    assert client.put(target, content=raw, headers={**writer, "Content-Type": MEDIA}).status_code == 201
+    assert client.delete(target, headers=writer).status_code == 202
+    assert client.get(refs, headers=writer).json()["manifests"][0]["digest"] == ref["digest"]
+    assert client.post(API + "/gc", headers=admin).json()["eligible_blobs"] == 0
+
+
+def test_registry_errors_keep_api_detail_and_subject_validation(client, repo):
+    _, writer, _, _ = repo
+    invalid = client.get(V2 + "/manifests/sha256:wrong", headers=writer)
+    assert invalid.status_code == 400
+    assert invalid.json()["errors"] == [{"code": "DIGEST_INVALID", "message": invalid.json()["detail"]}]
+    item = manifest(client, writer, "present")
+    for subject in [{**item, "size": -1}, {**item, "size": 0}, {**item, "digest": "broken"}]:
+        config = {"mediaType": "application/json", "digest": DIGEST, "size": len(PAYLOAD)}
+        result = client.put(
+            V2 + "/manifests/invalid",
+            json={"schemaVersion": 2, "mediaType": MEDIA, "config": config, "layers": [], "subject": subject},
+            headers={**writer, "Content-Type": MEDIA},
+        )
+        assert result.status_code == 400
+    assert client.get(V2 + "/manifests/invalid", headers=writer).json()["errors"][0]["code"] == "MANIFEST_UNKNOWN"
+
+
+def test_upload_status_challenges_for_publisher_scope(client, repo):
+    _, writer, _, _ = repo
+    url = client.post(V2 + "/blobs/uploads/", headers=writer).headers["Location"]
+    for method in (client.get, client.head):
+        assert method(V2 + "/manifests/.unknown", headers=writer).status_code == 404
+        challenge = method(url)
+        assert challenge.status_code == 401
+        assert 'scope="repository:pool/tools:push,pull"' in challenge.headers["WWW-Authenticate"]
+        assert method(url, headers=writer).status_code == 204

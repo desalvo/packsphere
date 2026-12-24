@@ -24,7 +24,7 @@ def test_failed_final_directory_sync_rearms_incomplete_marker(tmp_path):
         patch.object(cc.offline_bundle, "create", side_effect=lambda d, a, out, **kw: Path(out).write_bytes(b"db")),
         patch.object(cc.s3_recovery, "export_s3", side_effect=lambda c, b, out, **kw: Path(out).mkdir()),
         patch.object(cc.recovery_set, "create", side_effect=lambda b, e, out, **kw: Path(out).write_text("{}")),
-        patch.object(cc.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(cc.recovery_set, "_verify_contents", return_value={"verified": True}),
         patch.object(cc.os, "fsync", side_effect=injected_fsync),
     ):
         with pytest.raises(OSError, match="injected directory sync failure"):

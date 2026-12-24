@@ -221,12 +221,12 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Drill DR distribuito completo",
-      "status": "Parziale, vedere r328_update",
+      "status": "Verifiche integrate nella CI",
       "finding": "Esistono backup, import isolato e restore S3 separati, ma il drill/benchmark automatico resta locale e non certifica RPO/RTO di produzione.",
       "evidence": "packsphere/recovery_run.py; packsphere/recovery_drill.py; packsphere/recovery_benchmark.py; docs/DR_CLOSURE_GATES_R299_IT.md",
       "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO.",
       "r327_update": "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open.",
-      "r328_update": "Isolated PostgreSQL, POSIX OCI and Garage restore, simulated lost acknowledgement and blocked writes. Two objects recovered on one host. Site recovery unqualified."
+      "r328_update": "Site recovery drill with PostgreSQL, POSIX and Garage, authenticated captures, writer revocation and two cold restores. See docs/SITE_RECOVERY.md. Verify CI reports against the exact commit."
     },
     {
       "id": "B18",
@@ -259,11 +259,11 @@
       "priority": "P2",
       "scope": "infrastructure",
       "title": "Conformità e interoperabilità OCI",
-      "status": "Parziale, vedere r328_update",
+      "status": "Verifiche integrate nella CI",
       "finding": "Il router dichiara non completa conformità; mancano endpoint per catalogo/referrers e cancellazione di manifest/blob pubblicati. Da separare requisiti client reali e spec opzionali.",
       "evidence": "packsphere/oci.py:1-4,372-807",
       "acceptance": "Matrice versionata Docker/Podman/ORAS/Apptainer, suite di conformità scelta e test reali; supporto dichiarato limitato ai risultati ottenuti.",
-      "r328_update": "Local HTTPS interoperability with ORAS 1.2.3, crane 0.20.3 and Skopeo 1.18.0. Docker, Podman, Apptainer and upstream conformance remain open."
+      "r328_update": "Distribution 1.1.1, Docker, Podman and Apptainer added to the existing ORAS, crane and Skopeo probes. See docs/OCI_LIFECYCLE.md. Verify CI reports against the exact commit."
     },
     {
       "id": "B21",
@@ -441,13 +441,13 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Validazione release e piattaforme",
-      "status": "Parziale, vedere r328_update",
+      "status": "Verifiche integrate nella CI",
       "finding": "CI definisce build su Ubuntu, non una matrice reale EL9/EL10/Debian, client APT/DNF/OCI e cluster. Le unità/test mocked non costituiscono certificazione reale.",
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
       "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
       "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
-      "r328_update": "r327 CI 51574081812 verified APT retrieval, signed lab DNF installation on Rocky 10.2, Docker tools and package smoke. No native upgrade fleet or production signing."
+      "r328_update": "Signed install, upgrade, rollback and re-upgrade in four isolated user spaces. See docs/NATIVE_UPGRADES.md. Verify CI reports against the exact commit."
     },
     {
       "id": "B37",

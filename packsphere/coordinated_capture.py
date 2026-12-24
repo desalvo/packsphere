@@ -394,7 +394,8 @@ def _capture_locked(
         attestation_identity = (evidence_info.st_dev, evidence_info.st_ino)
         witness()
         check()
-        result = recovery_set.verify(
+        # Readers must still refuse this set until finalization below.
+        result = recovery_set._verify_contents(
             attestation,
             bundle,
             export,

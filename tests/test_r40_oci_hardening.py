@@ -41,7 +41,9 @@ def test_tags_paginate_with_oci_link_header(client):
     second = client.get(base + "/tags/list?n=2&last=v2")
     assert second.json()["tags"] == ["v3"]
     assert "link" not in second.headers
-    assert client.get(base + "/tags/list?n=0").status_code == 400
+    empty = client.get(base + "/tags/list?n=0")
+    assert empty.status_code == 200 and empty.json()["tags"] == [] and "link" not in empty.headers
+    assert client.get(base + "/tags/list?n=-1").status_code == 400
     assert client.get(base + "/tags/list?n=1001").status_code == 400
     assert client.get(base + "/tags/list?last=invalid%2Ftag").status_code == 400
 

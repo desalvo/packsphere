@@ -1,5 +1,17 @@
 # PackSphere r328 · 24 December 2026
 
+### r328 · Site recovery, OCI and native upgrades
+
+The [previous workflow](https://github.com/desalvo/packsphere/actions/runs/51592525031) passed all six jobs on `356851a`. The current workflow adds the following evidence for the triggering commit. Check the corresponding job result before accepting a report.
+
+| CI artifact | What to verify |
+| --- | --- |
+| `site-recovery` | Two cold restores including return to a rebuilt origin, acknowledged writes, measured recovery time, configuration and writer exclusion. All processes share a disposable host. |
+| `oci-conformance`, `oci-clients` | Pinned upstream Distribution 1.1.1 results and an image transferred through Docker and Podman into an Apptainer SIF. |
+| `packsphere-upgrade-deb`, `packsphere-upgrade-rpm` | Signed repository checks and r327 → r328 → r327 → r328 with application reads on Ubuntu 24.04, Debian 13, Rocky 9 and Rocky 10.2. |
+
+See the [site recovery drill](../../SITE_RECOVERY.md), [OCI checks](../../OCI_LIFECYCLE.md) and [native upgrade matrix](../../NATIVE_UPGRADES.md) for the scope of the isolated CI labs. Per le prove isolate in CI consultare [ripristino di sito](../../SITE_RECOVERY.md), [verifiche OCI](../../OCI_LIFECYCLE.md) e [aggiornamenti nativi](../../NATIVE_UPGRADES.md).
+
 ### r328 · VM evidence and mirror history
 
 [Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](../../../tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. The [HA decision](../../../tests/lab/virtual/README.md) accepts both scenarios for RC and production. Physical testing is optional.

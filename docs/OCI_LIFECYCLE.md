@@ -9,7 +9,7 @@ PackSphere supports a tested subset of Distribution v2 on shared POSIX storage. 
 | `GET /v2/_catalog?n=100&last=tenant%2Fproject` | Tenant service credential. Follow the next Link within the same tenant. |
 | `GET /v2/{tenant}/{project}/referrers/{digest}?artifactType=...` | Repository read access. Returns an OCI index of manifests with this subject. |
 | `GET /api/oci/{tenant}/{project}/lifecycle` | Authenticated repository inventory with tags, immutable manifests and blob totals. |
-| `DELETE /v2/{tenant}/{project}/manifests/{tag-or-digest}` | Publisher. Remove the tag first. Untagged manifests remain retrievable by digest until explicitly removed. Indexes and subject references also protect a digest. |
+| `DELETE /v2/{tenant}/{project}/manifests/{tag-or-digest}` | Publisher. Remove the tag first. Untagged manifests remain retrievable by digest until explicitly removed. Index references protect a digest. Subject links are weak and may precede or outlive the referenced manifest. A protected deletion returns 405 on the registry endpoint. |
 | `DELETE /v2/{tenant}/{project}/blobs/{digest}` | Publisher. Rejects referenced blobs and blobs within the 24-hour grace period. |
 | `POST /api/oci/{tenant}/{project}/gc?grace_seconds=86400&limit=1000` | Publisher. Preview by default. Append `&dry_run=false` to apply, then repeat when truncated. |
 
@@ -21,7 +21,7 @@ Removal stages files under `.deleting`. A database receipt, usage change and own
 
 Il registro supporta un sottoinsieme verificato di Distribution v2 su storage POSIX condiviso. La lettura è pubblica per impostazione iniziale. Impostare la visibilità privata prima di caricare contenuti riservati. Configurare in `public_base_url` l'origine HTTPS esterna per la negoziazione delle credenziali. Su HTTPS, `/v2/` risponde con HTTP 200 e indica il realm Bearer configurato anche ai client che lo cercano solo durante questa prima richiesta. I token anonimi per il download durano due minuti e valgono soltanto per contenuti pubblici. Rendere privato un repository ne blocca immediatamente l'utilizzo.
 
-Il catalogo richiede un token di servizio del tenant. I referrer seguono la visibilità del repository e accettano il filtro `artifactType`. Per eliminare un manifest occorre il permesso di pubblicazione. Rimuovere prima tag, indici e referrer che lo indicano. Anche i manifest privi di tag proteggono configurazioni e layer finché non vengono eliminati esplicitamente tramite digest.
+Il catalogo richiede un token di servizio del tenant. I referrer seguono la visibilità del repository e accettano il filtro `artifactType`. Per eliminare un manifest occorre il permesso di pubblicazione. Rimuovere prima i tag e gli indici che lo indicano. Un referrer può precedere o sopravvivere al manifest di destinazione. Il registro risponde con 405 quando una protezione impedisce la rimozione. Anche i manifest privi di tag proteggono configurazioni e layer finché non vengono eliminati esplicitamente tramite digest.
 
 La GC mostra un'anteprima. Per applicarla aggiungere `&dry_run=false` e ripetere se il risultato indica `truncated`. L'attesa predefinita è di 24 ore e riparte a ogni caricamento, ripubblicazione o rimozione del manifest. Scegliere da 60 secondi a 365 giorni, superando il tempo massimo previsto fra caricamento e pubblicazione. Un download già aperto mantiene il file leggibile. La scansione richiede un grafo valido e ammette fino a 100.000 elementi per categoria e 64 MiB di manifest per repository.
 
@@ -49,7 +49,12 @@ Scegliere un token sorgente preemesso oppure configurare esplicitamente il realm
 | crane 0.20.3 Linux amd64 | Private HTTPS push from an empty OCI base with a scoped registry token, digest lookup, pull to OCI layout, digest and file verification · Pubblicazione tramite HTTPS privato da base OCI vuota con token di repository, lettura digest, download del layout e verifica di digest e file |
 | Skopeo 1.18.0 Linux amd64 | Authenticated HTTPS copy to a private repository, private and public pulls preserving all digests, anonymous access denied after switching back to private · Pubblicazione HTTPS autenticata, download privato e pubblico con verifica dei digest, rifiuto del token anonimo dopo il ritorno alla visibilità privata |
 | PackSphere Python | Loopback HTTPS Bearer challenge and 129 MiB streamed round trip · Negoziazione Bearer su HTTPS locale e trasferimento in streaming di 129 MiB in entrambe le direzioni |
-| Docker, Podman, Apptainer, upstream conformance | Untested · Non verificati |
+| Docker, Podman, Apptainer | Private HTTPS round trip with SIF extraction. Versions in the CI artifact `oci-clients` · Trasferimento HTTPS privato e verifica del contenuto SIF. Versioni nel rapporto CI |
+| [Distribution v1.1.1](https://github.com/opencontainers/distribution-spec/tree/a139cc423184af6078077b9b7ee336eddbd03f8f/conformance) | Pull, push, discovery and management. See `oci-conformance` for each case · Lettura, scrittura, ricerca e gestione. Esiti per singola prova |
+
+The upstream runner skips certificate verification. Separate client tests use a temporary CA. The registry offers an upload session instead of automatically mounting blobs across repositories. Retention and protected references can prevent deletion. Check the reports for the commit being qualified. A passing run covers that profile and does not confer external certification.
+
+La suite ufficiale disattiva la verifica dei certificati. I test separati dei client usano una CA temporanea. In caso di mount tra repository il registro offre una sessione di upload. I vincoli di conservazione e i riferimenti protetti possono impedire la cancellazione. Verificare i rapporti relativi al commit in esame. Le prove riguardano il profilo indicato e non costituiscono una certificazione esterna.
 
 ```bash
 PACKSPHERE_TEST_ORAS=/absolute/path/to/oras PACKSPHERE_TEST_CRANE=/absolute/path/to/crane \

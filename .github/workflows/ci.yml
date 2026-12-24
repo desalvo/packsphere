@@ -33,7 +33,7 @@ jobs:
       - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70
   postgres:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -92,6 +92,66 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           bash tests/lab/garage.sh --check-rotation python -m pytest -q tests/test_file_lifecycle.py -k shared_digest
           bash tests/lab/garage.sh python -m pytest -q -s tests/test_live_recovery.py
+          PATH="/usr/lib/postgresql/16/bin:$PATH" python tests/lab/site_recovery.py --run --output "$RUNNER_TEMP/dr-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-recovery
+          path: ${{ runner.temp }}/dr-evidence/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+  oci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -e '.[dev]'
+      - uses: actions/checkout@v4
+        with:
+          repository: opencontainers/distribution-spec
+          ref: a139cc423184af6078077b9b7ee336eddbd03f8f # v1.1.1
+          path: oci-upstream
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache-dependency-path: oci-upstream/conformance/go.sum
+      - name: Run upstream OCI Distribution pull, push, discovery and management over TLS
+        run: |
+          (cd oci-upstream/conformance && go test -mod=readonly -c -o "$RUNNER_TEMP/oci.test")
+          PYTHONPATH="$PWD/tests:$PWD" python tests/lab/oci_conformance.py --binary "$RUNNER_TEMP/oci.test" --output "$RUNNER_TEMP/oci-proof"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oci-conformance
+          path: ${{ runner.temp }}/oci-proof/conformance.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+  oci-clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -e '.[dev]'
+      - name: Test Docker, Podman and Apptainer against a private HTTPS registry
+        run: |
+          sudo add-apt-repository --yes ppa:apptainer/ppa
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apptainer podman squashfs-tools
+          PACKSPHERE_OCI_CLIENT_LAB=1 python -m pytest -q -s tests/oci_clients.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oci-clients
+          path: ${{ runner.temp }}/oci-clients.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -118,13 +178,16 @@ jobs:
   packages:
     needs: [quality, postgres, browser]
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {os: ubuntu-24.04, format: deb}
           - {os: ubuntu-24.04, format: rpm}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: sudo apt-get update && sudo apt-get install -y ruby ruby-dev build-essential rpm python3-venv apt-utils createrepo-c zstd
@@ -147,12 +210,29 @@ jobs:
           cmp LICENSE /usr/share/doc/packsphere/LICENSE
           bash packaging/smoke.sh
           bash packaging/check-repository.sh dist/*.${{ matrix.format }}
+      - name: Verify native signed upgrade, rollback and re-upgrade
+        run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/check-upgrade.sh '${{ matrix.format }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packsphere-upgrade-${{ matrix.format }}
+          path: ${{ runner.temp }}/packsphere-upgrade-${{ matrix.format }}.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: matrix.format == 'deb'
+        with:
+          name: packsphere-debian13
+          path: ${{ runner.temp }}/packsphere-debian13.deb
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: packsphere-${{ matrix.format }}
           path: dist/*.${{ matrix.format }}
   docker:
-    needs: [quality, postgres, browser]
+    needs: [quality, postgres, browser, oci, oci-clients, packages]
     runs-on: ubuntu-latest
     permissions: {contents: read, packages: write}
     steps:

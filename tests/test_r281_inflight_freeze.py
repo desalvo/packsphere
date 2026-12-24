@@ -113,7 +113,7 @@ def test_coordinator_passes_generation_assertion_to_each_backend(tmp_path):
         patch.object(
             coordinated_capture.recovery_set, "create", side_effect=lambda b, e, a, **kw: Path(a).write_text("{}")
         ),
-        patch.object(coordinated_capture.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(coordinated_capture.recovery_set, "_verify_contents", return_value={"verified": True}),
     ):
         result = coordinated_capture.capture(
             "db",

@@ -1,0 +1,57 @@
+"""Negative controls for release evidence. No package manager or privileges required."""
+
+import json
+from pathlib import Path
+import runpy
+
+import pytest
+
+MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "packaging/native_upgrade.py"))
+OS_RELEASE = {"debian": "13", "ubuntu": "24.04", "rocky9": "9.7", "rocky10": "10.2"}
+
+
+def record(directory, client, change=None):
+    rows = [
+        dict(client=client, release=OS_RELEASE[client], phase=phase, revision=revision)
+        for phase, revision in zip(("install", "upgrade", "rollback", "reupgrade"), ("327", "328", "327", "328"))
+    ]
+    if change:
+        change(rows)
+    lines = ["unrelated command output", *(MODULE["MARKER"] + json.dumps(row) for row in rows)]
+    (directory / (client + ".log")).write_text("\n".join(lines))
+
+
+def produce(directory, fmt):
+    destination = directory / "report.json"
+    MODULE["report"](fmt, directory, "1" * 40, "2" * 40, "328", destination)
+    return json.loads(destination.read_text())
+
+
+@pytest.mark.parametrize("fmt,clients", [("deb", ("debian", "ubuntu")), ("rpm", ("rocky9", "rocky10"))])
+def test_native_upgrade_evidence(tmp_path, fmt, clients):
+    for client in clients:
+        record(tmp_path, client)
+    result = produce(tmp_path, fmt)
+    assert set(result["clients"]) == set(clients)
+    assert result["database"] == "SQLite"
+    assert result["format"] == fmt
+    assert "unrelated" not in json.dumps(result)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda rows: rows.pop(2),
+        lambda rows: rows.reverse(),
+        lambda rows: rows[2].update(revision="328"),
+        lambda rows: rows[1].update(client="ubuntu"),
+        lambda rows: rows[0].update(password="must never be in a report"),
+        lambda rows: [r.update(release="12") for r in rows],
+    ],
+)
+def test_incomplete_or_unexpected_package_evidence_is_rejected(tmp_path, change):
+    record(tmp_path, "ubuntu")
+    record(tmp_path, "debian", change)
+    with pytest.raises(ValueError):
+        produce(tmp_path, "deb")
+    assert not (tmp_path / "report.json").exists()

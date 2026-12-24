@@ -32,7 +32,7 @@ def test_success_removes_incomplete_marker_only_after_verification(tmp_path):
         patch.object(cap.offline_bundle, "create", side_effect=bundle),
         patch.object(cap.s3_recovery, "export_s3", side_effect=export),
         patch.object(cap.recovery_set, "create", side_effect=attest),
-        patch.object(cap.recovery_set, "verify", side_effect=verify),
+        patch.object(cap.recovery_set, "_verify_contents", side_effect=verify),
     ):
         result = cap.capture(
             "db",
@@ -54,7 +54,7 @@ def test_failure_retains_marker_and_removes_attestation(tmp_path):
         patch.object(cap.offline_bundle, "create", side_effect=bundle),
         patch.object(cap.s3_recovery, "export_s3", side_effect=export),
         patch.object(cap.recovery_set, "create", side_effect=attest),
-        patch.object(cap.recovery_set, "verify", return_value={"verified": False}),
+        patch.object(cap.recovery_set, "_verify_contents", return_value={"verified": False}),
     ):
         with pytest.raises(cap.CaptureError):
             cap.capture(

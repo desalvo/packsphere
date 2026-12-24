@@ -41,7 +41,7 @@ def test_replaced_capture_destination_fails_closed(tmp_path):
         patch.object(cc.offline_bundle, "create", side_effect=bundle),
         patch.object(cc.s3_recovery, "export_s3", side_effect=export),
         patch.object(cc.recovery_set, "create", side_effect=attest),
-        patch.object(cc.recovery_set, "verify", side_effect=verify),
+        patch.object(cc.recovery_set, "_verify_contents", side_effect=verify),
     ):
         with pytest.raises(cc.CaptureError, match="directory was replaced"):
             cc.capture(

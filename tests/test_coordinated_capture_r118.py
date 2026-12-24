@@ -40,7 +40,7 @@ def test_capture_end_to_end_contract(tmp_path):
         patch.object(capture.s3_recovery, "export_s3", side_effect=fake_s3),
         patch.object(capture.s3_bucket_configuration, "capture", side_effect=fake_conf),
         patch.object(capture.recovery_set, "create", side_effect=fake_attest),
-        patch.object(capture.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(capture.recovery_set, "_verify_contents", return_value={"verified": True}),
     ):
         result = capture.capture("db", "files", object(), "bucket", path, freeze_assertion=freeze)
     assert result["complete"] and len(checks) >= 6
@@ -78,7 +78,7 @@ def test_attestation_removed_after_lost_freeze(tmp_path):
         patch.object(capture.s3_recovery, "export_s3"),
         patch.object(capture.s3_bucket_configuration, "capture"),
         patch.object(capture.recovery_set, "create", side_effect=lambda b, e, a, **k: Path(a).write_text("{}")),
-        patch.object(capture.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(capture.recovery_set, "_verify_contents", return_value={"verified": True}),
     ):
         with pytest.raises(capture.CaptureError):
             capture.capture("db", "files", object(), "bucket", path, freeze_assertion=freeze)
@@ -106,7 +106,7 @@ def test_capture_rejects_unverified_attestation(tmp_path, bad_report):
         patch.object(capture.s3_recovery, "export_s3", side_effect=write_export),
         patch.object(capture.s3_bucket_configuration, "capture", side_effect=write_config),
         patch.object(capture.recovery_set, "create", side_effect=write_attestation),
-        patch.object(capture.recovery_set, "verify", return_value=bad_report),
+        patch.object(capture.recovery_set, "_verify_contents", return_value=bad_report),
     ):
         with pytest.raises(capture.CaptureError, match="did not explicitly succeed"):
             capture.capture("db", "assets", object(), "bucket", destination, freeze_assertion=lambda: True)
@@ -126,7 +126,7 @@ def test_capture_requires_freeze_after_final_durability(tmp_path):
         patch.object(capture.s3_recovery, "export_s3"),
         patch.object(capture.s3_bucket_configuration, "capture"),
         patch.object(capture.recovery_set, "create", side_effect=lambda b, e, a, **k: Path(a).write_text("{}")),
-        patch.object(capture.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(capture.recovery_set, "_verify_contents", return_value={"verified": True}),
     ):
         with pytest.raises(capture.CaptureError, match="freeze"):
             capture.capture("db", "assets", object(), "bucket", destination, freeze_assertion=freeze)

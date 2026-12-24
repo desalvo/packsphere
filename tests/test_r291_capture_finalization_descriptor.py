@@ -31,7 +31,7 @@ def test_directory_swap_during_final_unlink_revokes_original_only(tmp_path):
         patch.object(cc.offline_bundle, "create", side_effect=lambda d, a, out, **kw: Path(out).write_bytes(b"db")),
         patch.object(cc.s3_recovery, "export_s3", side_effect=lambda c, b, out, **kw: Path(out).mkdir()),
         patch.object(cc.recovery_set, "create", side_effect=lambda b, e, out, **kw: Path(out).write_text("{}")),
-        patch.object(cc.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(cc.recovery_set, "_verify_contents", return_value={"verified": True}),
         patch.object(cc.os, "unlink", side_effect=adversarial_unlink),
     ):
         with pytest.raises(cc.CaptureError, match="replaced"):

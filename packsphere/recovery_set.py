@@ -160,14 +160,38 @@ def create(bundle, s3_export, destination, *, writers_stopped=False, bucket_conf
 def verify(
     attestation, bundle, s3_export, *, bucket_configuration=None, hmac_key_file=None, require_authentication=False
 ):
+    # Admission and content verification are separate. The producer must check
+    # every byte while the durable incomplete marker still blocks all readers.
+    source = _regular(attestation)
+    marker = source.parent / ".capture-incomplete"
+
+    def require_finalized():
+        try:
+            marker.lstat()
+        except FileNotFoundError:
+            return
+        raise RecoverySetError("Coordinated capture is incomplete; refuse recovery")
+
+    require_finalized()
+    result = _verify_contents(
+        source,
+        bundle,
+        s3_export,
+        bucket_configuration=bucket_configuration,
+        hmac_key_file=hmac_key_file,
+        require_authentication=require_authentication,
+    )
+    require_finalized()
+    return result
+
+
+def _verify_contents(
+    attestation, bundle, s3_export, *, bucket_configuration=None, hmac_key_file=None, require_authentication=False
+):
+    """Check all staged content before publication. Recovery callers use verify()."""
     from .offline_bundle import verify as verify_bundle
 
     source = _regular(attestation)
-    # A coordinated capture writes this durable marker before exporting. An
-    # interrupted or unfinalized acquisition must never be accepted even if a
-    # crash left an otherwise well-formed attestation behind.
-    if (source.parent / ".capture-incomplete").exists() or (source.parent / ".capture-incomplete").is_symlink():
-        raise RecoverySetError("Coordinated capture is incomplete; refuse recovery")
     obj = json.loads(_read_pinned(source, maximum=65536).decode("utf-8"))
     if not isinstance(obj, dict) or obj.get("format") != FORMAT or obj.get("writers_stopped_acknowledged") is not True:
         raise RecoverySetError("Invalid attestation")

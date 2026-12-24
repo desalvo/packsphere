@@ -1,0 +1,33 @@
+# PackSphere native package upgrade checks
+
+The [package jobs](../.github/workflows/ci.yml) rebuild the r327 wheel from [the pinned source](https://github.com/desalvo/packsphere/commit/4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245) and test the current checkout. The baseline uses the original application code with dependencies resolved at build time. The lab tests fresh installs and a supported upgrade path on x86-64.
+
+| Isolated user space | Package manager | Python ABI | Client package |
+| --- | --- | --- | --- |
+| Ubuntu 24.04 | APT | 3.12 | packsphere-deb |
+| Debian 13 | APT | 3.13 | packsphere-debian13 |
+| Rocky Linux 9 | DNF | 3.12 installed alongside system Python | packsphere-rpm |
+| Rocky Linux 10.2 | DNF | 3.12 | packsphere-rpm |
+
+The Debian packages for both revisions use the Debian interpreter and compatible dependencies. Use the artifact matching the client OS. On EL9 install Python 3.12 alongside the default interpreter. Never change the Python used by the OS package manager.
+
+## What the checks prove
+
+1. On a disposable builder, generate a fresh signing key and publish both package versions in a private PackSphere repository. APT verifies signed release metadata. DNF verifies both repository metadata and the RPM signatures. Only copies of the RPMs are lab-signed. The downloadable packages carry no production signature.
+2. Start a fresh container with networking disabled. Install r327 through the signed file repository. Launch the installed CLI under an unprivileged user, create a tenant with a quota and upload a private file over loopback. Stop the application and save a consistent SQLite and file snapshot.
+3. Upgrade through the package manager. Check package metadata, launcher, systemd unit file, correct API revision, schema, integrity, private access, login, quota, configuration content and mode 0600. The private file must match byte for byte and deny anonymous access. The SFTP launcher appears on r328.
+4. Downgrade the package and restore the pre-upgrade snapshot before starting r327. Verify the original schema, then upgrade and verify again. Operators must plan for any changes made after the snapshot. Restoring it discards later writes unless they are recovered separately.
+
+The CI artifacts `packsphere-upgrade-deb` and `packsphere-upgrade-rpm` contain per-platform phase records and source commits. Require a successful package job and a complete four-phase report before counting a platform as tested. Image preparation and builds need network access. The install clients receive only public keys, the signed generation and probes. Each client uses disposable credentials.
+
+These checks run native userspace binaries inside containers sharing the runner kernel. Boot, systemd activation, site-specific SELinux policy, hardware and production signing are outside this test. PostgreSQL migrations have a dedicated integration job. For a live migration follow the [operator instructions](OPERATIONS_R328_EN.md), quiesce all writers, verify a matching recovery set and retain the prior package. A package downgrade alone cannot reverse database changes.
+
+## Italiano
+
+La [CI dei pacchetti](../.github/workflows/ci.yml) ricostruisce la r327 dal commit indicato sopra e verifica la versione corrente sulle quattro piattaforme x86-64 della tabella. Usare il DEB specifico per la distribuzione. Su EL9 installare Python 3.12 accanto all'interprete di sistema. La preparazione delle immagini e dei pacchetti richiede accesso alla rete.
+
+Ogni client esegue APT o DNF in un contenitore senza rete. APT verifica i metadati firmati. DNF verifica anche la firma dei pacchetti RPM. Le firme di prova riguardano il solo laboratorio. I pacchetti scaricabili non ricevono una firma di produzione.
+
+Il client installa la r327, avvia il programma con un utente senza privilegi, crea uno spazio con quota e carica un file privato. Ad applicazione ferma salva una copia di SQLite e dei dati. Dopo l'aggiornamento controlla la revisione del pacchetto e dell'API, il servizio installato, lo schema, l'integrità dei dati, il login, la quota e la configurazione con segreti e permessi 0600. Verifica sia il contenuto del file sia il rifiuto delle richieste anonime. Ripristina la r327 e la copia precedente, quindi aggiorna nuovamente.
+
+I rapporti `packsphere-upgrade-deb` e `packsphere-upgrade-rpm` contengono le quattro fasi e i commit. Verificare anche l'esito del job. I contenitori condividono il kernel del runner. L'avvio tramite systemd, le regole SELinux del sito e l'hardware richiedono verifiche specifiche. PostgreSQL ha una prova separata. In esercizio seguire le [istruzioni operative](OPERATIONS_R328_IT.md), sospendere tutti i writer e conservare dati, configurazione e pacchetto della stessa versione. Il solo downgrade non ripristina lo schema. Prima del ritorno a una copia precedente, mettere in sicurezza le scritture successive.

@@ -18,7 +18,7 @@ def _mock_capture(path, freeze, **kwargs):
         patch.object(cc.s3_recovery, "export_s3", side_effect=export),
         patch.object(cc.s3_bucket_configuration, "capture", side_effect=lambda c, b, p, **kw: Path(p).write_text("{}")),
         patch.object(cc.recovery_set, "create", side_effect=lambda b, e, p, **kw: Path(p).write_text("{}")),
-        patch.object(cc.recovery_set, "verify", return_value={"verified": True}),
+        patch.object(cc.recovery_set, "_verify_contents", return_value={"verified": True}),
     ):
         return cc.capture("db", "artifacts", object(), "bucket", path, freeze_assertion=freeze, **kwargs)
 
