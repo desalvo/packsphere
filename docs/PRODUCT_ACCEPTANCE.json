@@ -204,7 +204,8 @@
   "B19": [
     "restore/test_live_recovery",
     "storage/test_file_lifecycle",
-    "quality/test_storage_backends"
+    "quality/test_storage_backends",
+    "storage/test_registry_s3"
   ],
   "B20": [
     "registry/test_oci_oras",
@@ -280,11 +281,14 @@
   ],
   "B39": [
     "database/test_commercial_sandbox",
-    "browser/browser_dashboard"
+    "browser/browser_dashboard",
+    "database/test_stripe_test",
+    "quality/test_stripe_test"
   ],
   "B40": [
     "database/test_commercial_sandbox",
-    "database/test_quota_postgres"
+    "database/test_quota_postgres",
+    "quality/test_fatturapa"
   ],
   "B41": [
     "quality/test_access_r328",

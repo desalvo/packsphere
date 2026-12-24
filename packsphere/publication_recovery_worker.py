@@ -103,7 +103,15 @@ def sweep(
 
 
 def run_periodic(
-    factory, root: Path, *, stop_event=None, interval_seconds=86400, once=False, on_report=None, **options
+    factory,
+    root: Path,
+    *,
+    stop_event=None,
+    interval_seconds=86400,
+    once=False,
+    on_report=None,
+    registry_settings=None,
+    **options,
 ):
     """Run complete transactional sweeps, draining before the next sweep on shutdown.
 
@@ -115,7 +123,10 @@ def run_periodic(
     stop_event = stop_event if stop_event is not None else threading.Event()
     while not stop_event.is_set():
         try:
-            result = sweep(factory, root, **options)
+            from .registry_store import worker_checkout
+
+            with worker_checkout(registry_settings, write=not options.get("dry_run", True)):
+                result = sweep(factory, root, **options)
         except WriterFenceBusy:
             if once:
                 raise
@@ -176,6 +187,7 @@ def main(argv=None):
         return run_periodic(
             factory,
             Path(settings.storage_root),
+            registry_settings=settings,
             stop_event=stop_event,
             interval_seconds=args.interval_hours * 3600,
             once=args.once,

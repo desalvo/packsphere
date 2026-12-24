@@ -206,5 +206,16 @@
       "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
       "See [r330 results](docs/validation/r330/RESULTS.md). No tag, release, deploy or real commercial operation. Always check qualification for any subsequent source commit."
     ]
+  },
+  {
+    "id": "PS-14",
+    "title": "Qualify S3 registry, opt-in Stripe test checkout and offline FatturaPA on r331",
+    "status": "in_progress",
+    "evidence": [
+      "Local checks on r331. Require all CI jobs. Last verified main [3f8cb2b](https://github.com/desalvo/packsphere/actions/runs/51655969463) passed 13/13.",
+      "Paid mode starts off. No live key, settlement, automatic billing or transmission to SdI. HTTP test doubles cover the Stripe boundary. Both XML examples passed local XSD 1.2.3 validation.",
+      "Garage and PostgreSQL passed direct revocation, APT publication, OCI transfer, interrupted registry recovery and stale writer checks. RPM publication requires CI. The PostgreSQL suite passed 48 tests. Chromium verified the EN and IT switch. Verified 12 manuals.",
+      "Historical v1 stays at 177.75/194 pending the exact CI. Hardware remains optional. No physical operations, tag, release, deploy or real transactions."
+    ]
   }
 ]

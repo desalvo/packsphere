@@ -45,6 +45,11 @@ def guarded(method):
     @wraps(method)
     def apply(*args, **kwargs):
         try:
+            from .registry_store import worker_checkout
+
+            if isinstance(args[0], Files):
+                with worker_checkout(getattr(args[0].session, "registry_settings", None)):
+                    return method(*args, **kwargs)
             return method(*args, **kwargs)
         except HTTPException as error:
             return ssh.SFTP_NO_SUCH_FILE if error.status_code == 404 else ssh.SFTP_PERMISSION_DENIED
@@ -175,7 +180,7 @@ class Files(ssh.SFTPServerInterface):
             return reader
 
 
-def serve(listener, hostkey, factory, store, root, stop, *, max_sessions=16, max_seconds=3600):
+def serve(listener, hostkey, factory, store, root, stop, *, max_sessions=16, max_seconds=3600, registry_settings=None):
     namespace = mount_namespace(factory, Path(root).resolve(), protocol="sftp")
     limit = threading.BoundedSemaphore(max_sessions)
 
@@ -185,7 +190,9 @@ def serve(listener, hostkey, factory, store, root, stop, *, max_sessions=16, max
                 with ssh.Transport(conn) as transport:
                     transport.add_server_key(hostkey)
                     transport.set_subsystem_handler("sftp", ssh.SFTPServer, Files)
-                    transport.start_server(server=Session(namespace, factory, store))
+                    session = Session(namespace, factory, store)
+                    session.registry_settings = registry_settings
+                    transport.start_server(server=session)
                     started = time.monotonic()
                     while transport.is_active() and not stop.wait(0.25):
                         if time.monotonic() - started > (max_seconds if transport.is_authenticated() else 20):
@@ -228,6 +235,7 @@ def main():
                 make_store(settings),
                 settings.storage_root,
                 threading.Event(),
+                registry_settings=settings,
             )
     finally:
         engine.dispose()

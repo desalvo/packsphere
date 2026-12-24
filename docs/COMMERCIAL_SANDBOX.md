@@ -1,5 +1,9 @@
 # Commercial sandbox / Simulatore commerciale
 
+The local simulator is independent of [optional Stripe test mode and offline XML](OPERATIONS_R331_EN.md). Paid plans default to off.
+
+Il simulatore resta indipendente da [Stripe di prova ed esportazione XML](OPERATIONS_R331_IT.md). I piani a pagamento sono disattivati per impostazione predefinita.
+
 ## Provider contract
 
 `packsphere.sandbox_provider` runs in process without a network connection. It simulates subscription events, refunds and invoice acknowledgements. No money changes hands. Every event carries `mode="sandbox"`, `document_type="NON_FISCAL"`, `fiscal=false` and `verified_payment=false`. An accepted document has no fiscal effect. Use synthetic references only. The provider has no card or account fields.

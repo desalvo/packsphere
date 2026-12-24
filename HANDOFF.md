@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r331 · Qualify S3 registry, opt-in Stripe test checkout and offline FatturaPA on r331
+
+Local checks on r331. Require all CI jobs. Last verified main [3f8cb2b](https://github.com/desalvo/packsphere/actions/runs/51655969463) passed 13/13.
+
+Paid mode starts off. No live key, settlement, automatic billing or transmission to SdI. HTTP test doubles cover the Stripe boundary. Both XML examples passed local XSD 1.2.3 validation.
+
+Garage and PostgreSQL passed direct revocation, APT publication, OCI transfer, interrupted registry recovery and stale writer checks. RPM publication requires CI. The PostgreSQL suite passed 48 tests. Chromium verified the EN and IT switch. Verified 12 manuals.
+
+Historical v1 stays at 177.75/194 pending the exact CI. Hardware remains optional. No physical operations, tag, release, deploy or real transactions.
+
+Earlier entries are historical.
+
 ### r330 · Archive verified r330 qualification and reconcile the global planning model
 
 All 13 jobs passed on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372), including RC qualification. Local replay verified every archived report and matched all three package digests.

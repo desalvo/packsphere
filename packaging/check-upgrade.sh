@@ -8,6 +8,7 @@ case "$PACKSPHERE_OLD_REVISION" in
   327) baseline=4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245 ;;
   328) baseline=173bb6bfefc14676329a72a602eb115b48bb3dd3 ;;
   329) baseline=b261f98049c2ce256f17a6aff7ca16327849cc67 ;;
+  330) baseline=3f8cb2b630575dae75ad164b9263793e6b29141a ;;
   *) exit 2 ;;
 esac
 checkout=$(git rev-parse --show-toplevel)

@@ -11,6 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = {
+    "330": "3f8cb2b630575dae75ad164b9263793e6b29141a",
     "327": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
     "328": "173bb6bfefc14676329a72a602eb115b48bb3dd3",
     "329": "b261f98049c2ce256f17a6aff7ca16327849cc67",

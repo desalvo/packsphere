@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     storage_root: str = "./storage"
     jwt_secret: str = ""
     sandbox_webhook_secret: str = ""
+    stripe_test_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_starter_price: str = ""
+    stripe_team_price: str = ""
     bootstrap_user: str = "admin"
     bootstrap_password: str = ""
     max_upload_bytes: int = 500 * 1024 * 1024
@@ -28,6 +32,7 @@ class Settings(BaseSettings):
     github_oidc_rules: str = "[]"
 
     storage_backend: str = "local"  # local | nfs | cephfs | s3
+    registry_backend: str = "posix"
     s3_bucket: str = ""
     s3_endpoint_url: str = ""  # e.g. Ceph RGW HTTPS endpoint
     s3_region: str = ""

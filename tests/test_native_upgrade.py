@@ -57,7 +57,7 @@ def test_incomplete_or_unexpected_package_evidence_is_rejected(tmp_path, change)
     assert not (tmp_path / "report.json").exists()
 
 
-@pytest.mark.parametrize("revision", ["327", "328", "329", "330"])
+@pytest.mark.parametrize("revision", ["327", "328", "329", "330", "331"])
 def test_schema_matches_installed_revision_even_on_rollback(revision):
     tables = {"users", "tenants", "artifacts"}
     sandbox = {"sandbox_events"}
@@ -69,7 +69,7 @@ def test_schema_matches_installed_revision_even_on_rollback(revision):
             MODULE["verify_schema"](wrong, revision)
 
 
-@pytest.mark.parametrize("old", [328, 329])
+@pytest.mark.parametrize("old", [328, 329, 330])
 def test_additional_upgrade_baselines_and_payload_hash(tmp_path, monkeypatch, old):
     import hashlib
 

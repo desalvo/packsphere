@@ -1,4 +1,8 @@
-# PackSphere 0.1.0-r330 · RC
+# PackSphere 0.1.0-r331 · RC
+
+Il servizio resta gratuito per impostazione predefinita. Il pagamento Stripe di prova, l’esportazione XML FatturaPA e i repository APT, RPM e OCI su S3 richiedono un’azione esplicita. [Guida operativa](docs/OPERATIONS_R331_IT.md) · [Perimetro](docs/PRODUCT_STATUS_R331.md) · [Manuali](docs/MANUALS.md). Verificare la qualificazione del commit scelto. Le sezioni precedenti descrivono le rispettive revisioni.
+
+## PackSphere 0.1.0-r330 · RC
 
 La [qualificazione della r330](docs/validation/r330/RESULTS.md) è passata su [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372). I 65 obiettivi hanno verifiche nel profilo concordato, con HA virtuale, storage ibrido e simulatore commerciale. Il modello storico globale raggiunge il 91,6%. Prima di installare, verificare commit e SHA-256 di ciascun pacchetto. Consultare la [guida operativa](docs/OPERATIONS_R330_IT.md) e il [perimetro](docs/PRODUCT_STATUS_R330.md).
 

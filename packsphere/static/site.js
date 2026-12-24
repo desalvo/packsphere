@@ -687,6 +687,36 @@ function totals(doc) {
       t('Tax','Imposta')+' ('+num(doc.tax_rate_percent)+'%)',money(doc.tax_eur)):'')+
     row('<strong>'+t('Total','Totale')+' · '+money(doc.total_eur)+'</strong>');
 }
+function xmlInvoice(path,headers) {
+  function party(prefix,title) {
+    return '<h3>'+title+'</h3>'+fields(
+      input(prefix+'name',t('Company name','Denominazione'),'text','','required maxlength="80"'),
+      input(prefix+'vat',t('Italian VAT number','Partita IVA italiana'),'text','','required pattern="[0-9]{11}"'),
+      input(prefix+'address',t('Address','Indirizzo'),'text','','required maxlength="60"'),
+      input(prefix+'postcode',t('Postal code','CAP'),'text','','required pattern="[0-9]{5}"'),
+      input(prefix+'city',t('City','Comune'),'text','','required maxlength="60"'),
+      input(prefix+'province',t('Province','Provincia'),'text','','required pattern="[A-Z]{2}"'));
+  }
+  return details('FatturaPA XML',hint(t('Local TD01 export for Italian VAT holders, RF01. No signature or transmission.',
+    'Esportazione locale TD01 per titolari di partita IVA italiana, RF01. Nessuna firma o trasmissione.'))+
+    form('invoiceXML',party('s_',t('Supplier','Fornitore'))+party('b_',t('Customer','Cliente'))+fields(
+      input('number',t('Invoice number','Numero fattura'),'text','','required maxlength="20"'),
+      input('issued',t('Invoice date','Data fattura'),'date','','required'),
+      input('sequence',t('File sequence','Progressivo invio'),'text','','required maxlength="5"'),
+      select('format',t('Format','Formato'),[['FPR12','FPR12'],['FPA12','FPA12']]),
+      input('recipient',t('Recipient code','Codice destinatario'),'text','','required maxlength="7"'),
+      select('collection',t('VAT collection','Esigibilità IVA'),[['I',t('Immediate','Immediata')],['D',t('Deferred','Differita')],['S',t('Split payment','Scissione dei pagamenti')]]),
+      submit(t('Download unsigned XML','Scarica XML non firmato'))),async d=>{
+        const payload={seller:{},buyer:{}};
+        for(const [k,v] of Object.entries(d)) {
+          if(k.startsWith('s_'))payload.seller[k.slice(2)]=v;
+          else if(k.startsWith('b_'))payload.buyer[k.slice(2)]=v;
+          else payload[k]=v;
+        }
+        const response=await request(path+'/fatturapa.xml','POST',payload,headers);
+        saveBlob(await response.blob(),'IT'+payload.seller.vat+'_'+payload.sequence+'.xml');
+      }));
+}
 async function inspectDraft(id) {
   const path=tenant('/billing/drafts/'+enc(id));
   const [draft,review,receipts]=await Promise.all([api(path),api(path+'/review'),api(path+'/receipts')]);
@@ -719,6 +749,7 @@ async function inspectDraft(id) {
     row(getButton(path+'/document.json','draft-'+id+'.json','JSON'),reportLink(t('Settlement','Saldo'),path+'/settlement'))+
     table([t('Reference','Riferimento'),t('Minor units','Unità minori'),'ISO'],receipts.receipts.map(x=>[esc(x.reference),num(x.amount_minor),esc(x.currency)]))+
     (write()&&review.state==='reviewed'?single+details(t('Record a batch','Registrazione multipla'),batch):'')+
+    (me.is_admin&&review.state==='reviewed'?xmlInvoice(path,headers):'')+
     details(t('Review history','Cronologia revisioni'),raw(review)));
 }
 function draftList(data,path) {
@@ -792,10 +823,31 @@ async function commercialSandbox() {
     create+'<div id="subscriptions">'+subscriptions+'</div>'+
     details(t('Simulated events','Eventi simulati')+' · '+num(data.events.length),'<div id="sandboxEvents">'+events+'</div>'));
 }
+async function stripePanel() {
+  const cfg=await api('/api/admin/settings/payments');
+  if (!cfg.enabled) return '';
+  const root='/api/admin/stripe/'+enc(slug);
+  const checkout=form('stripeCheckout', fields(select('plan',t('Plan','Piano'),['starter','team']),
+    submit(t('Open test checkout','Apri pagamento di prova'))), async d=>{
+    const ref='ps_test_'+slug+'_'+d.plan;
+    const request_id=sessionStorage.getItem(ref)||crypto.randomUUID();
+    sessionStorage.setItem(ref,request_id);
+    const result=await api(root+'/checkout','POST',{plan:d.plan,request_id});
+    if (result.mode!=='test'||new URL(result.url).origin!=='https://checkout.stripe.com')throw httpError(409);
+    location.assign(result.url);
+  });
+  const sync=btn(t('Check subscription','Verifica abbonamento'),async()=>{
+    const r=await api(root+'/reconcile','POST');
+    if(['expired','canceled','incomplete_expired'].includes(r.state))sessionStorage.removeItem('ps_test_'+slug+'_'+r.plan);
+    msg(t('Stripe test status','Stato di prova Stripe')+' · '+r.state);
+  });
+  return panel(t('Stripe test mode','Modalità di prova Stripe'),hint(t('Use test data only. No real charge.',
+    'Usare solo dati di prova. Nessun addebito reale.'))+checkout+sync);
+}
 async function billing() {
   const path=tenant('/billing');
-  const [plans,estimate,drafts,ledger,sandbox]=await Promise.all([
-    api('/api/billing/plans'),api(path+'/estimate'),api(path+'/drafts'),api(tenant('/ledger')),me.is_admin?commercialSandbox():''
+  const [plans,estimate,drafts,ledger,sandbox,stripe]=await Promise.all([
+    api('/api/billing/plans'),api(path+'/estimate'),api(path+'/drafts'),api(tenant('/ledger')),me.is_admin?commercialSandbox():'',me.is_admin?stripePanel():''
   ]);
   const plan=select('plan',t('Plan','Piano'),Object.keys(plans.plans));
   const today=new Date(),start=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1));
@@ -822,7 +874,7 @@ async function billing() {
     'Simulazione dei costi in EUR. Non genera fatture o pagamenti.'))+
     grid(panel(t('Cumulative estimate','Stima cumulativa'),quote),panel(t('Period statement','Prospetto del periodo'),draft))+
     panel(t('Saved drafts','Bozze salvate'),'<div id="drafts">'+draftList(drafts,path+'/drafts')+'</div>')+
-    (sandbox?'<div id="sandbox">'+sandbox+'</div>':'')+
+    stripe+(sandbox?'<div id="sandbox">'+sandbox+'</div>':'')+
     panel(t('Reports and exports','Report ed esportazioni'),row(
       getButton(path+'/statement.csv','statement.csv',t('Statement CSV','Prospetto CSV')),
       getButton(path+'/audit.csv','audit.csv','Audit CSV'),
@@ -834,7 +886,14 @@ async function billing() {
 }
 async function users() {
   const limitsPath='/api/admin/settings/limits';
-  const [records,cfg]=await Promise.all([api('/api/users'),api(limitsPath)]);
+  const paymentsPath='/api/admin/settings/payments';
+  const [records,cfg,payments]=await Promise.all([api('/api/users'),api(limitsPath),api(paymentsPath)]);
+  const paymentSettings=panel(t('Paid plans','Piani a pagamento'),
+    hint(payments.enabled?t('Stripe test mode enabled. No real charges.','Stripe in prova. Nessun addebito reale.'):
+      t('Off. PackSphere runs free of charge.','Disattivati. PackSphere funziona gratuitamente.'))+
+    (payments.configured?btn(payments.enabled?t('Disable paid plans','Disattiva piani a pagamento'):t('Enable test plans','Attiva piani di prova'),
+      ()=>mutate(paymentsPath,'PATCH',{enabled:!payments.enabled},t('Change Stripe test mode?','Modificare la modalità di prova Stripe?'))):
+      hint(t('To enable, configure Stripe test keys and prices on the server.','Per attivarli, configura chiavi e prezzi Stripe di prova sul server.'))));
   const add=form('newUser',fields(input('username',t('Username','Nome utente'),'text','','required minlength="3" maxlength="128"'),
     input('password',t('Initial password · 12+ characters','Password iniziale · 12+ caratteri'),'password','','required minlength="12" autocomplete="new-password"'),
     submit(t('Create user','Crea utente'))),d=>mutate('/api/users','POST',d));
@@ -860,7 +919,7 @@ async function users() {
   });
   return panel(t('Create user','Crea utente'),add)+
     panel(t('Accounts','Account'),table(['ID',t('Username','Nome utente'),roleLabel(),'Quota',stateLabel(),''],items))+
-    panel(t('Server limits','Limiti del server'),limits);
+    panel(t('Server limits','Limiti del server'),limits)+paymentSettings;
 }
 async function readiness() {
   const [health,ready]=await Promise.all(['/healthz','/readyz'].map(path=>api(path).catch(()=>({status:'unavailable'}))));

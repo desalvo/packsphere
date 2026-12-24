@@ -543,17 +543,17 @@ def prose_sections(kind, lang):
             (
                 "Artifact lifecycle" if not it else "Ciclo di vita dell’artefatto",
                 [
-                    "The intended lifecycle is authenticate, authorize tenant, reserve quota, stream temporary payload, verify digest, publish immutable content, commit metadata, and emit audit/accounting events. Recovery must reconcile partially completed steps. OCI and APT/RPM still contain backend-specific pathways and are not uniformly S3-native."
+                    "The intended lifecycle is authenticate, authorize tenant, reserve quota, stream temporary payload, verify digest, publish immutable content, commit metadata, and emit audit/accounting events. Recovery must reconcile partially completed steps. The optional S3 registry stores OCI and APT/RPM payloads with a SQL catalog and a local checkout."
                     if not it
-                    else "Il ciclo previsto è autenticazione, autorizzazione tenant, prenotazione quota, streaming temporaneo, verifica digest, pubblicazione immutabile, commit metadati ed emissione eventi audit/accounting. Il recovery deve riconciliare i passaggi parziali. OCI e APT/RPM conservano percorsi specifici non uniformemente S3-native."
+                    else "Il ciclo previsto è autenticazione, autorizzazione tenant, prenotazione quota, streaming temporaneo, verifica digest, pubblicazione immutabile, commit metadati ed emissione eventi audit/accounting. Il recovery deve riconciliare i passaggi parziali. Il registro S3 opzionale conserva i contenuti con catalogo SQL e copia locale."
                 ],
             ),
             (
                 "Roadmap and production gates" if not it else "Roadmap e condizioni per la produzione",
                 [
-                    "Critical outstanding areas: unified quotas across formats, S3-native OCI and package repositories, fencing of external writes, validated HA failover, full artifact backups and guided restore, repository signing, client interoperability, real billing settlement and complete license audit. Verify these separately before exposing public tenants."
+                    "Validate site-specific HA and storage capacity. Only test payments and offline XML are supported."
                     if not it
-                    else "Aree critiche aperte: quote unificate tra formati, OCI e package repository completamente S3-native, fencing delle scritture esterne, failover HA collaudato, backup integrali e restore guidato, firma repository, interoperabilità client, fatturazione reale e audit completo delle licenze. Collaudare tutto prima dell’apertura a tenant pubblici."
+                    else "Validare HA e capacità di storage del sito. Sono previsti solo pagamenti di prova e XML offline."
                 ],
             ),
         ],
@@ -753,7 +753,7 @@ def chapter_sources(kind, lang):
     """Resolve language once and preserve the declared order of each domain."""
     if lang not in {"IT", "EN"}:
         raise ValueError("Unsupported manual language")
-    names = ["OPERATIONS_R327", "OPERATIONS_R328", "OPERATIONS_R329", "OPERATIONS_R330", *SOURCES[kind]]
+    names = ["OPERATIONS_R327", "OPERATIONS_R328", "OPERATIONS_R329", "OPERATIONS_R330", "OPERATIONS_R331", *SOURCES[kind]]
     for base in dict.fromkeys(re.sub(r"_(IT|EN)$", "", name) for name in names):
         shared = base in {"CONFIGURATION_RECOVERY", "ENCRYPTED_SECRETS_RECOVERY"}
         src = DOC / (f"{base}.md" if shared else f"{base}_{lang}.md")

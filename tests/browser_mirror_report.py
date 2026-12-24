@@ -24,7 +24,7 @@ from packsphere.mirror_job_reports import write_report
 
 
 @pytest.fixture
-def local_server(tmp_path):
+def local_server(tmp_path, request):
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'db.sqlite'}",
         storage_root=str(tmp_path / "store"),
@@ -33,6 +33,17 @@ def local_server(tmp_path):
         bootstrap_user="admin",
         bootstrap_password=secrets.token_urlsafe(24),
         jwt_secret=secrets.token_urlsafe(48),
+        **(
+            dict(
+                public_base_url="https://packsphere.invalid",
+                stripe_test_key="sk_test_" + secrets.token_hex(24),
+                stripe_webhook_secret="whsec_" + secrets.token_hex(24),
+                stripe_starter_price="price_" + secrets.token_hex(8),
+                stripe_team_price="price_" + secrets.token_hex(8),
+            )
+            if request.node.name == "test_free_default_and_payment_switch"
+            else {}
+        ),
     )
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

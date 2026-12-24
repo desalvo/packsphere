@@ -13,26 +13,40 @@ GROUPS = {
     "quality": 1766,
     "database": 44,
     "registry": 5,
-    "storage": 2,
+    "storage": 6,
     "restore": 1,
-    "browser": 14,
+    "browser": 15,
 }
 
 
 # Require these specific probes even if the group totals grow.
 REQUIRED_CASES = {
+    "storage": {
+        "test_registry_s3": [
+            "test_native_registry_recovery",
+            "test_native_registry_interrupted_commit",
+            "test_native_registry_packages[apt]",
+            "test_native_registry_packages[rpm]",
+        ]
+    },
+    "quality": {
+        "test_fatturapa": ["test_reviewed_export[FPA12]", "test_reviewed_export[FPR12]"],
+        "test_stripe_test": ["test_default_free", "test_test_checkout"],
+    },
     "database": {
+        "test_stripe_test": ["test_postgres_checkout"],
         "test_quota_postgres": [
             *[
                 f"test_writer_process_interruption[{phase}]"
                 for phase in ("file", "directory", "before_commit", "after_commit", "after_outcome")
             ],
             *[f"test_worker_process_interruption[{phase}]" for phase in ("delivered", "retry")],
-        ]
+        ],
     },
     "browser": {
         "browser_dashboard": [
             "test_operator_diagnostic_catalog",
+            "test_free_default_and_payment_switch",
             "test_navigation_and_error_catalog_in_both_languages",
         ],
         "browser_mirror_report": ["test_real_webdav_oci_client[True]"],

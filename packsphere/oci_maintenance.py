@@ -1,6 +1,6 @@
 """Safe, bounded POSIX OCI stale-session recovery, independent of the web API.
 
-Do not operate on an S3 object-store here: it needs distributed coordination.
+S3 registry sweeps require a coordinated registry checkout.
 """
 
 from __future__ import annotations
@@ -337,7 +337,7 @@ def main(argv=None) -> None:
     if args.max_reclaim_mib is not None and not 1 <= args.max_reclaim_mib <= 1024**2:
         parser.error("max-reclaim-mib must be 1..1048576")
     settings = Settings()
-    if settings.storage_backend == "s3":
+    if settings.storage_backend == "s3" and settings.registry_backend != "s3":
         parser.error("S3-native OCI cleanup is not supported by this POSIX worker")
     logging.basicConfig(level=logging.INFO)
     stop = threading.Event()
@@ -348,18 +348,10 @@ def main(argv=None) -> None:
             signal.signal(sig, lambda _sig, _frame: stop.set())
         while not stop.is_set():
             try:
-                report = sweep(
-                    Path(settings.storage_root),
-                    dry_run=args.dry_run,
-                    limit=args.limit,
-                    max_age_seconds=args.age_hours * 3600,
-                    tenant_id=args.tenant_id,
-                    repository=args.repository,
-                    max_reclaim_bytes=args.max_reclaim_mib * 1024**2 if args.max_reclaim_mib is not None else None,
-                )
-                LOG.info("OCI maintenance: %s", json.dumps(report, sort_keys=True))
-                if args.staging:
-                    staging = sweep_staging(
+                from .registry_store import worker_checkout
+
+                with worker_checkout(settings, write=not args.dry_run):
+                    report = sweep(
                         Path(settings.storage_root),
                         dry_run=args.dry_run,
                         limit=args.limit,
@@ -368,8 +360,21 @@ def main(argv=None) -> None:
                         repository=args.repository,
                         max_reclaim_bytes=args.max_reclaim_mib * 1024**2 if args.max_reclaim_mib is not None else None,
                     )
-                    LOG.info("OCI staging maintenance: %s", json.dumps(staging, sort_keys=True))
-                    report["errors"] += staging["errors"]
+                    LOG.info("OCI maintenance: %s", json.dumps(report, sort_keys=True))
+                    if args.staging:
+                        staging = sweep_staging(
+                            Path(settings.storage_root),
+                            dry_run=args.dry_run,
+                            limit=args.limit,
+                            max_age_seconds=args.age_hours * 3600,
+                            tenant_id=args.tenant_id,
+                            repository=args.repository,
+                            max_reclaim_bytes=args.max_reclaim_mib * 1024**2
+                            if args.max_reclaim_mib is not None
+                            else None,
+                        )
+                        LOG.info("OCI staging maintenance: %s", json.dumps(staging, sort_keys=True))
+                        report["errors"] += staging["errors"]
             except WriterFenceBusy:
                 if args.once:
                     raise

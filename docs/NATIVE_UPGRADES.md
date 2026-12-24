@@ -1,3 +1,9 @@
+## r331 · RC
+
+CI adds [r330](https://github.com/desalvo/packsphere/commit/3f8cb2b630575dae75ad164b9263793e6b29141a). Run 64 phases across four historical releases and four clients. Back up SQL and storage before switching registry modes. Disable test payments before rolling back.
+
+La matrice comprende 64 passaggi da quattro revisioni su quattro client. Verificare [i requisiti di ripristino](OPERATIONS_R331_IT.md) prima del downgrade.
+
 ## r330 · RC
 
 CI adds [r329](https://github.com/desalvo/packsphere/commit/b261f98049c2ce256f17a6aff7ca16327849cc67) to r327 and r328. Each starting release runs four phases on four clients. Compare the candidate package hashes across all three baselines. Both package jobs verify the installed public trust store during overlap and after retirement with disposable keys.

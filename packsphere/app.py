@@ -43,6 +43,7 @@ from .db import (
 )
 from . import audit as audit_service
 from . import accounts
+from . import stripe_test, fatturapa
 from .commercial_sandbox import install_sandbox
 from .operations import immediate, install_operations
 from .file_lifecycle import account_artifact_upload, install_file_lifecycle
@@ -220,6 +221,8 @@ def create_app(settings=None):
     async def lifespan(app):
         store.mkdir(parents=True, exist_ok=True)
         Base.metadata.create_all(engine)
+        if stripe_test.configured(settings):
+            stripe_test.metadata.create_all(engine)
         with SessionLocal.begin() as db:
             if settings.bootstrap_password and not db.scalar(select(User.id).limit(1)):
                 user = User(
@@ -247,6 +250,11 @@ def create_app(settings=None):
 
     app = FastAPI(title="PackSphere", version=f"{VERSION}-r{REVISION}", lifespan=lifespan)
 
+    if settings.registry_backend == "s3":
+        from .registry_store import Registry, RegistryMiddleware
+        app.add_middleware(RegistryMiddleware,registry=Registry(engine,store,artifact_store))
+    elif settings.registry_backend != "posix":
+        raise RuntimeError("Unknown registry backend")
     audit_actor = ContextVar("packsphere_actor", default=None)
 
     def authenticated(uid):
@@ -1067,8 +1075,8 @@ def create_app(settings=None):
             "release_channel": RELEASE_CHANNEL,
             "creator": CREATOR,
             "storage_backend": settings.storage_backend,
-            "repository_storage": "posix",
-            "oci_storage": "posix",
+            "repository_storage": settings.registry_backend,
+            "oci_storage": settings.registry_backend,
             "features": ["file-hosting", "multi-tenant", "accounting"],
         }
 
@@ -1439,6 +1447,7 @@ def create_app(settings=None):
 
     install_operations(app, db_dep, current_user, require_admin, settings, SessionLocal, store)
     install_sandbox(app, db_dep, current_user, require_admin, settings)
+    stripe_test.install(app, db_dep, current_user, require_admin, settings)
     accounts.install_accounts(app, db_dep, current_user, access, require_admin)
 
     @app.get("/api/users")
@@ -2686,6 +2695,34 @@ def create_app(settings=None):
             )
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/tenants/{slug}/billing/drafts/{draft_id}/fatturapa.xml")
+    def invoice_xml(
+        slug: str, draft_id: int, data: fatturapa.Invoice,
+        expected: str = Header(..., alias="If-Match-Digest"),
+        user: User = Depends(current_user), db: Session = Depends(db_dep),
+    ):
+        from decimal import DecimalException
+        from fastapi import Response
+        from .billing_document import build_document
+
+        require_admin(user)
+        tenant = access(db, slug, user, write=True)
+        try:
+            reviewed = build_document(db, tenant.id, draft_id)["data"]
+            if reviewed["review_head_sha256"] != expected:
+                raise HTTPException(412, "Review changed")
+            content = fatturapa.render(reviewed["document"], data)
+        except LookupError:
+            raise HTTPException(404, "Draft unavailable") from None
+        except (ValueError, DecimalException):
+            raise HTTPException(409, "Reviewed taxable draft required") from None
+        return Response(content, media_type="application/xml", headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'attachment; filename="IT{data.seller.vat}_{data.sequence}.xml"',
+            "X-Content-SHA256": hashlib.sha256(content).hexdigest(),
+            "X-Submission-Status": "not-submitted",
+        })
 
     @app.get("/api/tenants/{slug}/billing/drafts/{draft_id}/document.json")
     def billing_administrative_document(

@@ -213,7 +213,11 @@ def main():
                                 write_report(
                                     settings.storage_root,
                                     job.id,
-                                    {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
+                                    {
+                                        "status": "running",
+                                        **update,
+                                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                                    },
                                 )
 
                             on_progress({"event": "started", "files": 0, "bytes_downloaded": 0})
@@ -271,7 +275,11 @@ def main():
                                 write_report(
                                     settings.storage_root,
                                     job.id,
-                                    {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
+                                    {
+                                        "status": "running",
+                                        **update,
+                                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                                    },
                                 )
 
                             with distributed_mirror_lock(engine, "oci-" + name) as lock_guard:
@@ -283,19 +291,24 @@ def main():
                                     lock_guard()
                                     lease_publication_guard(factory, job.id, job.lease_token, heartbeat_lost)
 
-                                result = replicate(
-                                    settings.storage_root,
-                                    name,
-                                    dry_run=payload.get("dry_run", False),
-                                    report=report,
-                                    publication_guard=publication_guard,
-                                    expected_definition_digest=expected_digest,
-                                    **(
-                                        {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
-                                        if recovery_fence_resource is not None
-                                        else {}
-                                    ),
-                                )
+                                from .registry_store import worker_checkout
+
+                                with worker_checkout(
+                                    settings, write=not payload.get("dry_run", False), verify=publication_guard
+                                ):
+                                    result = replicate(
+                                        settings.storage_root,
+                                        name,
+                                        dry_run=payload.get("dry_run", False),
+                                        report=report,
+                                        publication_guard=publication_guard,
+                                        expected_definition_digest=expected_digest,
+                                        **(
+                                            {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
+                                            if recovery_fence_resource is not None
+                                            else {}
+                                        ),
+                                    )
                             if heartbeat_lost.is_set():
                                 raise RuntimeError("OCI job heartbeat was lost")
                             report(
@@ -310,7 +323,9 @@ def main():
                     except Exception:
                         logging.exception("Job %s failed", job.id)
                         healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
-                        complete_and_report(factory, settings.storage_root, job, success=False, heartbeat_lost=not healthy)
+                        complete_and_report(
+                            factory, settings.storage_root, job, success=False, heartbeat_lost=not healthy
+                        )
                     else:
                         healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
                         if not complete_and_report(
