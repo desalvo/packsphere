@@ -56,21 +56,18 @@ FROM debian:13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends python3-venv ca-certificates gpgv && rm -rf /var/lib/apt/lists/*
 DOCKER
     )
-    # Repackage both original wheels for Debian's 3.13 ABI. Keep the 3.12 DEB separate.
-    for source in "$old" "$checkout"; do
-        revision=$(cat "$source/REVISION")
-        dest="$work/r$revision"
+    # Rebuild each historical wheel, but test one immutable Debian 13 candidate in any order.
+    build_debian() {
+        local source="$1" dest="$2"
         mkdir -p "$dest/dist"
-        if [[ "$source" == "$checkout" && "$PACKSPHERE_OLD_REVISION" -gt 327 && -s "${RUNNER_TEMP:?}/packsphere-debian13.deb" ]]; then
-            cp "$RUNNER_TEMP/packsphere-debian13.deb" "$dest/dist/${candidate[0]##*/}"
-            continue
-        fi
         cp "$source"/dist/*.whl "$dest/dist/"
         cp -R "$source"/{VERSION,REVISION,LICENSE,pyproject.toml,packaging,scripts,migrations} "$dest/"
         (cd "$dest" && PACKSPHERE_DEBIAN_BUILD_IMAGE="$debian" bash "$checkout/packaging/build.sh" deb)
-    done
-    run_client "$debian" debian "$work/r$(cat REVISION)"/dist/*.deb "$work/r$PACKSPHERE_OLD_REVISION"/dist/*.deb
-    cp "$work/r$(cat REVISION)"/dist/*.deb "${RUNNER_TEMP:?}/packsphere-debian13.deb"
+    }
+    build_debian "$old" "$work/prior"
+    source packaging/debian-candidate.sh
+    stage_debian_candidate "$(git rev-parse HEAD)" "$work/candidate"
+    run_client "$debian" debian "$RUNNER_TEMP/packsphere-debian13.deb" "$work/prior"/dist/*.deb
 fi
 export PACKSPHERE_TEST_PACKAGE="${candidate[0]}"
 python packaging/native_upgrade.py report "$format" "$work" "$baseline" "$(git rev-parse HEAD)" "$(cat REVISION)" \

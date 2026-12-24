@@ -1,5 +1,13 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r331 · Build one immutable Debian 13 candidate for all four upgrade baselines
+
+[9df7ad5](https://github.com/desalvo/packsphere/actions/runs/51665157660) passed 12 jobs but failed qualification. The r327 test rebuilt the Debian candidate after r330, so one report referred to different package bytes.
+
+Local replay reproduced the rejected input. The new job-private candidate checks the commit and SHA-256 on every use. The original qualification gate is unchanged. All 27 targeted checks passed including changed bytes, a different commit and the r330 then r327 order.
+
+Earlier entries are historical.
+
 ### r331 · Keep the POSIX default on older workers and hide Stripe secrets in diagnostics
 
 [a74ca19](https://github.com/desalvo/packsphere/actions/runs/51664400464) required a correction for test_worker_lifecycle_r251, where legacy settings lacked registry_backend.

@@ -103,3 +103,43 @@ def test_offline_client_accepts_exactly_the_qualified_baselines():
     assert all(int(old) < candidate and re.fullmatch(allowed, old) for old in BASELINES)
     for value in ("326", str(candidate), str(candidate + 1), "0329", "329x", "-1", ""):
         assert not re.fullmatch(allowed, value)
+
+
+def test_debian_candidate_is_immutable_across_baselines(tmp_path):
+    import os
+    import subprocess
+    from scripts.qualify_rc import BASELINES
+
+    script = Path(__file__).resolve().parents[1] / "packaging/debian-candidate.sh"
+
+    def stage(old, head):
+        return subprocess.run(  # noqa: S603 - fixed fixture and repository-controlled revisions
+            [
+                "/bin/bash",
+                "-euc",
+                """
+                set -o pipefail
+                source "$1"
+                checkout="$PWD"
+                build_debian() {
+                    mkdir -p "$2/dist"
+                    printf '%s' "$PACKSPHERE_OLD_REVISION" > "$2/dist/package.deb"
+                }
+                stage_debian_candidate "$2" "$RUNNER_TEMP/$PACKSPHERE_OLD_REVISION"
+                """,
+                "stage",
+                str(script),
+                head,
+            ],
+            env=dict(os.environ, RUNNER_TEMP=str(tmp_path), PACKSPHERE_OLD_REVISION=old),
+            capture_output=True,
+        ).returncode
+
+    package = tmp_path / "packsphere-debian13.deb"
+    for old in BASELINES:
+        assert stage(old, "1" * 40) == 0
+        assert package.read_text() == next(iter(BASELINES))
+    assert len(list(tmp_path.glob("*/dist/package.deb"))) == 1
+    assert stage("327", "2" * 40) != 0
+    package.write_bytes(b"changed")
+    assert stage("327", "1" * 40) != 0
