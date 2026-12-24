@@ -235,13 +235,13 @@
     "branch": "main",
     "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
     "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
-    "current_pdf_refresh_commit": null,
+    "current_pdf_refresh_commit": "6598e763f54f3ed0bdf65317d54a1c623600bdf8",
     "source_objects_verified": 782,
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "Passed r327, verify the current r328 workflow separately.",
-    "CI_run_id": 51574081812,
+    "CI_latest_quality": "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
+    "CI_run_id": 51580099298,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -339,6 +339,8 @@
       "Skopeo",
       "Paramiko",
       "Chromium"
-    ]
+    ],
+    "direct_clients": "SQL INSERT and LOGIN revoked, Garage PUT denied twice. Existing POSIX handles and physical fencing unverified.",
+    "local_replication_evidence": "docs/validation/r328/postgres-failover.json"
   }
 }

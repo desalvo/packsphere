@@ -400,7 +400,7 @@
       "scope": "infrastructure",
       "weight": 5,
       "completion": 0,
-      "basis": "External writer exclusion requires storage or infrastructure controls. No independent physical barrier exercised.",
+      "basis": "Direct SQL and Garage privileges revoked and replacement validated in disposable instances. No credit for physical fencing until independent hosts and storage clients are isolated.",
       "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche."
     },
     {

@@ -39,3 +39,19 @@ The test uses synthetic files, no other writers, no bucket encryption and a priv
 ## Ripristino con PostgreSQL e S3
 
 Il comando sopra richiede un cluster PostgreSQL temporaneo con due database vuoti e distinti, client PostgreSQL compatibili e Garage 2.1.0 sul PATH. Impostare PACKSPHERE_TEST_POSTGRES_URL e PACKSPHERE_TEST_RESTORE_URL con URL postgresql+psycopg su 127.0.0.1 senza password. Installare gli extra dev e s3. Le chiavi e i bucket sono temporanei. Al termine restano dati in entrambi i database di laboratorio. La prova impiega file sintetici, un solo nodo Garage, nessuna cifratura del bucket e nessun altro servizio di scrittura. Verifica sia la ripresa dopo una conferma S3 persa sia le letture sul sistema ripristinato.
+
+## Revoking direct writer permissions
+
+The PostgreSQL drill first creates two unprivileged roles on its private primary. It revokes insert from the first role, disallows new logins, and tests both the open connection and a fresh connection. Only the replacement can append the second row. The original session tries again after replacement.
+
+Use the optional Garage argument on an isolated local instance with boto3 installed.
+
+```bash
+bash tests/lab/garage.sh --check-rotation python -m pytest -q tests/test_file_lifecycle.py -k shared_digest
+```
+
+This creates a third private bucket. Its first key writes generation one, retains read access and loses write access. A direct PUT must fail with HTTP 403 both before and after the second key writes generation two. The lab verifies the resulting object. Neither drill attempts to fence a privileged account, cancel an in-flight transaction, revoke an open POSIX handle or isolate independent hosts. A real capture needs separate verification of all direct writers, outstanding transactions, mounted clients and storage permissions.
+
+## Revoca dei permessi di scrittura diretta
+
+La prova PostgreSQL usa due ruoli privi di privilegi amministrativi. Verifica una sessione già aperta, rifiuta il nuovo accesso del vecchio ruolo e controlla la scrittura del secondo ruolo. L'opzione Garage sopra indicata crea un terzo bucket temporaneo. Alla prima chiave resta solo la lettura. I tentativi di modifica devono fallire con HTTP 403 sia prima sia dopo il subentro della seconda chiave. Il contenuto finale deve corrispondere alla seconda scrittura. La prova non copre transazioni già avviate, account privilegiati, descrittori POSIX aperti o host indipendenti.

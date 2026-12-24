@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r328 · Follow-up after the first workflow
+
+r328 follow-up preserves navigation during a workspace or language refresh, restores the initial loading status, isolates anonymous Skopeo authentication and checks revocation for direct SQL and S3 clients.
+
+[The first workflow](https://github.com/desalvo/packsphere/actions/runs/51580099298) on `6598e76` failed a loading-state assertion, two navigation scenarios and anonymous access to the runner's default Skopeo credential path. After correction, the affected local checks passed. The [lab protocol](tests/lab/README.md) now checks an existing database session, reconnection, old S3 key rejection and replacement writes. These checks cover unprivileged clients on one host. For the complete regression and package outcome inspect the workflow on this checkpoint.
+
 ## r328 · 24 December 2026
 
 r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.

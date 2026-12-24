@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
+  "baseline_source_commit": "6598e763f54f3ed0bdf65317d54a1c623600bdf8",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.",
+  "summary": "r328 follow-up preserves navigation during a workspace or language refresh, restores the initial loading status, isolates anonymous Skopeo authentication and checks revocation for direct SQL and S3 clients.",
   "progress_percent": 82.5,
   "progress_basis": "160 of 194 planning points, unchanged v1 weights across 24 capabilities and 41 backlog objectives. Sandbox is partial against production acceptance. No credit for native registry S3 or physical fencing.",
-  "ci_status": "Baseline 4b9f8b1 passed https://github.com/desalvo/packsphere/actions/runs/51574081812. Check the current r328 workflow separately.",
+  "ci_status": "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped. Inspect the following run for the corrections.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -50,7 +50,9 @@
     "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response.",
     "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
     "Commercial sandbox only. 44 focused cases passed including concurrent duplicate callbacks on SQLite and PostgreSQL. Chromium verified the seven-event flow, reader restrictions and NON_FISCAL JSON download. No provider traffic or fiscal issuance.",
-    "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts."
+    "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts.",
+    "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
+    "After correction the two Chromium scenarios, eight UI/API regressions and four HTTPS registry tests passed locally. The PostgreSQL direct client could neither write nor reconnect after revocation. Garage returned 403 before and after writer replacement. Tested on one host. No physical fencing claim."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -77,7 +79,8 @@
     "docs/FILE_LIFECYCLE.md",
     "docs/OCI_LIFECYCLE.md",
     "docs/WORKER_FENCING.md",
-    "docs/COMMERCIAL_SANDBOX.md"
+    "docs/COMMERCIAL_SANDBOX.md",
+    "docs/validation/r328/postgres-failover.json"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

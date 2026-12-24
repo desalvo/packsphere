@@ -240,11 +240,22 @@ def test_real_skopeo_private_and_public(private_registry, tmp_path):
         json.dumps({"auths": {registry: {"auth": base64.b64encode(b"admin:StrongPassword123!").decode()}}})
     )
 
+    runtime = tmp_path / "run"
+    runtime.mkdir(mode=0o700)
+    anonymous = tmp_path / "anonymous.json"
+    anonymous.touch(mode=0o600)
+    anonymous.write_text(json.dumps({"auths": {}}))
+
     def copy(origin, destination, *access):
         result = subprocess.run(  # noqa: S603 - opt-in local client, fixed arguments
             [skopeo, "--policy", str(policy), "copy", "--preserve-digests", *access, origin, destination],
             cwd=tmp_path,
-            env={"HOME": str(tmp_path), "SSL_CERT_FILE": str(ca), "NO_PROXY": "127.0.0.1"},
+            env={
+                "HOME": str(tmp_path),
+                "XDG_RUNTIME_DIR": str(runtime),
+                "SSL_CERT_FILE": str(ca),
+                "NO_PROXY": "127.0.0.1",
+            },
             text=True,
             capture_output=True,
             timeout=60,
@@ -271,7 +282,7 @@ def test_real_skopeo_private_and_public(private_registry, tmp_path):
     visibility("public")
     params = {"service": "packsphere", "scope": "repository:demo/tools:pull"}
     anon = client.get("/auth/token", params=params).json()["token"]
-    copy(target, "oci:" + str(tmp_path / "public"))
+    copy(target, "oci:" + str(tmp_path / "public"), "--src-authfile", str(anonymous))
     visibility("private")
     assert client.get("/auth/token", params=params).status_code == 401
     assert client.get("/v2/demo/tools/manifests/stable", headers={"Authorization": "Bearer " + anon}).status_code == 401

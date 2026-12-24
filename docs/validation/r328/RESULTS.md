@@ -1,5 +1,13 @@
 # PackSphere r328 · 24 December 2026
 
+### r328 · Follow-up after the first workflow
+
+r328 follow-up preserves navigation during a workspace or language refresh, restores the initial loading status, isolates anonymous Skopeo authentication and checks revocation for direct SQL and S3 clients.
+
+[The first workflow](https://github.com/desalvo/packsphere/actions/runs/51580099298) on `6598e76` failed a loading-state assertion, two navigation scenarios and anonymous access to the runner's default Skopeo credential path. After correction, the affected local checks passed. The [lab protocol](../../../tests/lab/README.md) now checks an existing database session, reconnection, old S3 key rejection and replacement writes. These checks cover unprivileged clients on one host. For the complete regression and package outcome inspect the workflow on this checkpoint.
+
+Local reruns passed two affected browser scenarios, eight API and UI regressions and four registry tests. The [PostgreSQL record](postgres-failover.json) shows two jobs preserved and the replacement role working after the prior session lost INSERT and LOGIN permissions. An independent S3 client received HTTP 403 twice for the old key, including after the replacement wrote the next version. Active transactions, privileged writers, stale POSIX handles and split-brain prevention are still outside this demonstration.
+
 The [last r327 run](https://github.com/desalvo/packsphere/actions/runs/51574081812) passed all five jobs on `4b9f8b1`. Its 1,614 tests, 78.69% coverage and signed lab installation checks describe r327. For the full r328 regression, package and container results, use the Quality and packages run attached to the commit containing this record.
 
 ## Functional evidence

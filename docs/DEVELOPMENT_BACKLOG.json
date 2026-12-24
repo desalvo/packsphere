@@ -212,7 +212,7 @@
       "finding": "I lock advisory sono cooperativi e non impediscono scritture dirette PostgreSQL/POSIX/S3; la freeze assertion è fornita dall’esterno.",
       "evidence": "packsphere/writer_fencing.py; packsphere/coordinated_capture.py:139-158",
       "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche.",
-      "r328_update": "External writer exclusion requires storage or infrastructure controls. No independent physical barrier exercised."
+      "r328_update": "Direct SQL and Garage privileges revoked and replacement validated in disposable instances. No credit for physical fencing until independent hosts and storage clients are isolated."
     },
     {
       "id": "B17",

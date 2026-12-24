@@ -206,7 +206,7 @@ function logout() {
   history.replaceState(null,'',location.pathname);
   render();
 }
-let busy=false;
+let busy=false, pendingNavigation=null;
 async function execute(node) {
   const handler=actions.get(node.dataset.action);
   if (!handler || busy) return;
@@ -224,13 +224,21 @@ async function execute(node) {
     if(button)button.disabled=false;
     busy=false;
     if($('activity'))$('activity').hidden=true;
+    // Keep the latest click while a write or language switch redraws the workspace.
+    const next=pendingNavigation;
+    pendingNavigation=null;
+    if(next && me && !$('dialog').open) location.hash=next;
   }
 }
 document.addEventListener('submit',e=>{e.preventDefault(); execute(e.target);});
 document.addEventListener('click',e=>{
   const button=e.target.closest('button[data-action]');
   if(button)execute(button);
-  if(busy && e.target.closest('nav a'))e.preventDefault();
+  const link=e.target.closest('nav a');
+  if(busy && link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    pendingNavigation=link.hash;
+  }
   const nav=$('nav');
   if(nav && !nav.contains(e.target) && !e.target.closest('#menu')) nav.classList.remove('open');
 });

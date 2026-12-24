@@ -84,7 +84,9 @@
     "status": "in_progress",
     "evidence": [
       "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
-      "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts."
+      "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts.",
+      "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
+      "After correction the two Chromium scenarios, eight UI/API regressions and four HTTPS registry tests passed locally. The PostgreSQL direct client could neither write nor reconnect after revocation. Garage returned 403 before and after writer replacement. Tested on one host. No physical fencing claim."
     ]
   }
 ]

@@ -226,6 +226,62 @@ def interrupt_stream(primary, standby):
         }
 
 
+def check_direct_clients(primary):
+    """Test two non-owner roles before starting replication on this disposable cluster."""
+    import psycopg
+    from psycopg import sql
+
+    password = secrets.token_urlsafe(32)
+
+    def connection(user):
+        return psycopg.connect(
+            host="127.0.0.1",
+            port=primary.port,
+            user=user,
+            dbname="postgres",
+            password=password,
+            autocommit=True,
+            connect_timeout=5,
+        )
+
+    with primary.engine.begin() as db:
+        raw = db.connection.driver_connection
+        for role in ("lab_v1", "lab_v2"):
+            raw.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
+        db.execute(text("CREATE TABLE direct_writes(generation INTEGER PRIMARY KEY)"))
+        db.execute(text("GRANT INSERT ON direct_writes TO lab_v1"))
+
+    with connection("lab_v1") as old:
+        old.execute("INSERT INTO direct_writes VALUES (1)")
+
+        def reject_stale():
+            try:
+                old.execute("INSERT INTO direct_writes VALUES (3)")
+            except psycopg.errors.InsufficientPrivilege:
+                return
+            raise RuntimeError("Retired role retained direct database writes")
+
+        with primary.engine.begin() as db:
+            db.execute(text("REVOKE INSERT ON direct_writes FROM lab_v1"))
+            db.execute(text("ALTER ROLE lab_v1 NOLOGIN"))
+        reject_stale()
+        with primary.engine.begin() as db:
+            db.execute(text("GRANT INSERT ON direct_writes TO lab_v2"))
+        with connection("lab_v2") as current:
+            current.execute("INSERT INTO direct_writes VALUES (2)")
+        reject_stale()
+        try:
+            with connection("lab_v1"):
+                raise RuntimeError("Retired role reconnected")
+        except psycopg.OperationalError as exc:
+            require("not permitted to log in" in str(exc), "Unexpected login error")
+    require(
+        primary.scalar("SELECT array_agg(generation ORDER BY generation) FROM direct_writes") == [1, 2],
+        "Unexpected direct database writes",
+    )
+    return {"stale_session_denied": True, "reconnect_denied": True, "replacement_inserted": True}
+
+
 def drill(root):
     password = secrets.token_hex(24)
     secret_file = root / "bootstrap"
@@ -258,6 +314,7 @@ def drill(root):
         primary.start()
         Base.metadata.create_all(primary.engine)
         version = primary.scalar("SHOW server_version")
+        direct_roles = check_direct_clients(primary)
         stack.callback(standby.close)
         seed(primary, standby, passfile)
         jid, interruption = interrupt_stream(primary, standby)
@@ -366,6 +423,7 @@ def drill(root):
             "jobs_completed": 2,
             "old_writer_session_fenced": lost,
             "stale_actions_denied": ["renew", "finish", "publish"],
+            "direct_database_roles": direct_roles,
             "physical_fencing_tested": False,
         }
 
@@ -373,7 +431,10 @@ def drill(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--run", action="store_true", required=True, help="Run local replication, failover and fresh standby checks in temporary directories"
+        "--run",
+        action="store_true",
+        required=True,
+        help="Run local replication, failover and fresh standby checks in temporary directories",
     )
     parser.parse_args()
     require(os.geteuid() != 0, "Run the disposable PostgreSQL lab as an unprivileged user")
