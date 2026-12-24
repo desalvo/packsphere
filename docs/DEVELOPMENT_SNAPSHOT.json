@@ -238,13 +238,13 @@
     "branch": "main",
     "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
     "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
-    "current_pdf_refresh_commit": "0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3",
+    "current_pdf_refresh_commit": "3678e09e124f959a31a5e732d6fcc177d5bd0a1f",
     "source_objects_verified": 782,
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "passed on r326 parent only",
-    "CI_run_id": 50356747081,
+    "CI_latest_quality": "passed for 3678e09",
+    "CI_run_id": 51570635590,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -278,6 +278,15 @@
     "postgresql": "16.2",
     "s3": "Garage 2.1.0",
     "ruff": 0,
-    "manuals": 12
+    "manuals": 12,
+    "verified_commit": "3678e09e124f959a31a5e732d6fcc177d5bd0a1f",
+    "passed": 1614,
+    "coverage_percent": 78.69,
+    "separate_integration_cases": 5,
+    "ubuntu_install_smoke": [
+      "deb",
+      "rpm --nodeps"
+    ],
+    "docker_built": true
   }
 }

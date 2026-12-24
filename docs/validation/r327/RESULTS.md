@@ -1,5 +1,11 @@
 # PackSphere 0.1.0-r327 · 24 December 2026
 
+### Package verification · r327
+
+[All five CI jobs passed on 3678e09](https://github.com/desalvo/packsphere/actions/runs/51570635590). The general suite passed 1,614 tests with 78.69% coverage. Five cases were skipped there and passed in the separate PostgreSQL and S3 job. The two packages passed isolated launch and readiness checks on Ubuntu 24.04. RPM used --nodeps on Ubuntu. This does not cover native dependency resolution on Rocky Linux.
+
+The first Docker probe checked dpkg-scanpackages. The APT publisher actually calls apt-ftparchive. This checkpoint installs apt-utils, checks the actual executables and adds signed repository metadata tests for both packages. Check the current run on GitHub Actions for the result. Physical writer exclusion and independent host loss are still outstanding. No release, tag or deployment.
+
 The locally exercised scope is a single Linux host. Source parent [2b1b776](https://github.com/desalvo/packsphere/commit/2b1b7761fef4f71709d4ad214a43dc0e89d7b862) passed [CI 50356747081](https://github.com/desalvo/packsphere/actions/runs/50356747081). Consult the [quality workflow](https://github.com/desalvo/packsphere/actions/workflows/ci.yml) for the exact r327 commit, coverage and package results. Earlier workflow results apply only to their own commits.
 
 | Area | Observed locally | Remaining scope |

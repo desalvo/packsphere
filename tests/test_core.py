@@ -85,7 +85,7 @@ def test_token():
     token = encode_token(SECRET, 123, 60)
     assert decode_token(SECRET, token)["sub"] == "123"
     with pytest.raises(Exception):
-        decode_token("wrong", token)
+        decode_token(SECRET[::-1], token)
 
 
 def test_password_rotation(client):

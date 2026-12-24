@@ -10,7 +10,7 @@
   {
     "id": "PS-02",
     "title": "Reconcile B01–B41 and full suite/coverage/Ruff on imported GitHub source; repair CI before packages.",
-    "status": "in_progress",
+    "status": "done",
     "evidence": [
       "CI run 50343976483 failed at ruff check .; check_release passed, pytest skipped, docker/packages skipped.",
       "New staged quality gate preserves all 1763 recorded Ruff findings as debt; full lint remains blocking for release tags. CI on next commit unverified.",
@@ -19,7 +19,8 @@
       "43 test modules refactored to share pytest client fixture in conftest.py; expected to eliminate numerous F811/F401 warnings without disabling Ruff. New CI pending.",
       "Ruff fixture-safe F401 cleanup: 131 diagnostics eliminated in passing disposable preview; 92 files exact SHA verified; 121 residual Ruff findings, no full clean release lint yet.",
       "Ruff 0.17.8 clean. Global check on every CI build. Optimized metadata verification of 12 regenerated PDFs passed.",
-      "Reviewed B01–B41 with weighted updates for 21 objectives. Check the r327 quality and package jobs on GitHub."
+      "Reviewed B01–B41 with weighted updates for 21 objectives. Check the r327 quality and package jobs on GitHub.",
+      "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
     ]
   },
   {
@@ -29,7 +30,8 @@
     "evidence": [
       "PostgreSQL 16.2 migration and queue boundary checks, quota races, publication recovery and time integration. Combined dedicated run passed 14 tests.",
       "Single-host synchronous promotion preserved 2/2 jobs. Garage restore recovered an artifact and an OCI blob. Chromium 158 verified authenticated report download.",
-      "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries."
+      "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries.",
+      "Five skipped general cases passed in the dedicated integration job. PostgreSQL 16.16 synchronous promotion and restore succeeded on a single runner."
     ]
   },
   {
@@ -45,7 +47,9 @@
     "title": "Validate independent host loss, network partition, physical fencing, site restore objectives and native deployment matrix.",
     "status": "pending",
     "evidence": [
-      "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster."
+      "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster.",
+      "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open.",
+      "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit."
     ]
   }
 ]

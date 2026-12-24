@@ -39,7 +39,8 @@
       "evidence": "Dockerfile; packsphere/repositories.py:106,420-453; packsphere/mirror.py:333-337",
       "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job.",
       "r302_update": "Aggiunte dipendenze apt-ftparchive, gnupg, RPM, createrepo-c, rsync e OpenSSH nel Dockerfile; build e presenza binari non eseguite.",
-      "r327_update": "Image includes the client tools and license. A container executable probe has been added to CI."
+      "r327_update": "Image includes the client tools and license. A container executable probe has been added to CI.",
+      "r327_package_evidence": "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit."
     },
     {
       "id": "B04",
@@ -51,7 +52,8 @@
       "evidence": "packaging/build.sh:5-17",
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso.",
       "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata.",
-      "r327_update": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending."
+      "r327_update": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
+      "r327_package_evidence": "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
     },
     {
       "id": "B05",
@@ -413,7 +415,8 @@
       "finding": "CI definisce build su Ubuntu, non una matrice reale EL9/EL10/Debian, client APT/DNF/OCI e cluster. Le unità/test mocked non costituiscono certificazione reale.",
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
-      "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete."
+      "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
+      "r327_package_evidence": "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
     },
     {
       "id": "B37",
