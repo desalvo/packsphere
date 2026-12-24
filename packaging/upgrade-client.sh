@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Called only by the isolated, offline container from check-repository.sh.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Upgrade probe failed on line $LINENO (${target:-setup}, ${action:-probe}, ${rev:-unknown})" >&2' ERR
 test -e /.dockerenv
 test -e /repo
 test ! -e /etc/packsphere
@@ -24,6 +25,10 @@ if [[ "$format" == apt ]]; then
     cp /lab.gpg /tmp/key.gpg
     chmod 644 /tmp/key.gpg
     echo 'deb [signed-by=/tmp/key.gpg] file:/tmp/repo lab main' >/tmp/sources.list
+    # Minimal images can filter /usr/share/doc. Keep this package's license
+    # so the integrity check covers *all* shipped files on both revisions.
+    printf '%s\n' 'path-include /usr/share/doc/packsphere' 'path-include /usr/share/doc/packsphere/*' \
+        >/etc/dpkg/dpkg.cfg.d/zz-packsphere
     opts=(-o Dir::Etc::sourcelist=/tmp/sources.list -o Dir::Etc::sourceparts=- -o Acquire::Languages=none)
     apt-get "${opts[@]}" update
 else
@@ -46,15 +51,18 @@ change() {
         if [[ "$action" == downgrade ]]; then flags+=(--allow-downgrades); fi
         apt-get "${opts[@]}" -y "${flags[@]}" install "packsphere=$expected"
         installed=$(dpkg-query -W -f='${Version}' packsphere)
-        dpkg --verify packsphere >/tmp/verify
+        dpkg --verify packsphere | tee /tmp/verify
     else
         dnf -y --setopt=reposdir=/tmp/lab-repos "$action" "packsphere-$expected"
         installed=$(rpm -q --qf '%{VERSION}-%{RELEASE}' packsphere)
-        rpm -V packsphere >/tmp/verify
+        rpm -V packsphere | tee /tmp/verify
     fi
+    echo "Expected $expected and found $installed"
     [[ "$installed" == "$expected" ]]
     test ! -s /tmp/verify
     test -s /usr/lib/systemd/system/packsphere-storage-metering.service
+    test -s /opt/packsphere/LICENSE
+    if [[ "$format" == apt ]]; then cmp /usr/share/doc/packsphere/LICENSE /opt/packsphere/LICENSE; fi
     test -x /usr/bin/packsphere
     if [[ "$rev" == "$old" ]]; then
         test ! -e /opt/packsphere/venv/bin/packsphere-sftp

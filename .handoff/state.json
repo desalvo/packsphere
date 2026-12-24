@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "ab353553aa0d3cc4ad6bf96015185fd3f1017dd6",
+  "baseline_source_commit": "6e8756e40b1954671dcdfec819d642ccac7b9901",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Challenge HTTPS registry clients at login and require separate repository grants",
+  "summary": "Verify the complete DEB payload in minimal APT clients",
   "progress_percent": 82.5,
   "progress_basis": "160 of 194 planning points, v1 weights across 24 capabilities and 41 objectives. The historical scope includes optional physical tests. Accepting virtual HA for release adds no implementation points.",
-  "ci_status": "ab35355 https://github.com/desalvo/packsphere/actions/runs/51595801855 CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced. Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs. Check the workflow on this checkpoint for fresh evidence.",
+  "ci_status": "6e8756e https://github.com/desalvo/packsphere/actions/runs/51596489933 The private image transfer passed with Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1. OCI Distribution passed all 73 applicable cases. Browser and PostgreSQL including site recovery passed. The previous run https://github.com/desalvo/packsphere/actions/runs/51595801855 passed install, upgrade, rollback and re-upgrade on Rocky 9.9 and 10.2. Ubuntu stopped after installing r327. An isolated dpkg reproduction showed the documentation filter suppressing the license. The disposable clients now explicitly retain it, compare both copies and print verification failures. Repeat both native jobs on this commit. Check the workflow on this checkpoint for fresh evidence.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -69,7 +69,10 @@
     "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI.",
     "ab35355 https://github.com/desalvo/packsphere/actions/runs/51595801855",
     "CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced.",
-    "Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs."
+    "Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs.",
+    "6e8756e https://github.com/desalvo/packsphere/actions/runs/51596489933",
+    "The private image transfer passed with Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1. OCI Distribution passed all 73 applicable cases. Browser and PostgreSQL including site recovery passed.",
+    "The previous run https://github.com/desalvo/packsphere/actions/runs/51595801855 passed install, upgrade, rollback and re-upgrade on Rocky 9.9 and 10.2. Ubuntu stopped after installing r327. An isolated dpkg reproduction showed the documentation filter suppressing the license. The disposable clients now explicitly retain it, compare both copies and print verification failures. Repeat both native jobs on this commit."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
