@@ -2,13 +2,13 @@
   "model_id": "global_scope_weighted_v1",
   "as_of_revision": "0.1.0-r330",
   "assessment_date": "2026-12-24",
-  "estimate_percent": 91.1,
+  "estimate_percent": 91.6,
   "estimate_interval_percent": [
-    89.4,
-    92.3
+    90.9,
+    92.4
   ],
   "raw_points": {
-    "earned": 176.65,
+    "earned": 177.75,
     "total": 194
   },
   "method": {
@@ -161,8 +161,8 @@
       "id": "C10",
       "title": "Ispezione dei keyring e pianificazione rotazione firmatari",
       "weight": 2,
-      "completion": 0.85,
-      "basis": "Rotation plan verified with two public fingerprints. The local GnuPG agent was unavailable. Await signed installation jobs for overlap and retirement.",
+      "completion": 1,
+      "basis": "Disposable APT and RPM stores accepted signer overlap, refused the retired key and accepted only the replacement after removal.",
       "evidence": "Suite globale r301 e moduli dedicati",
       "limits": "See docs/PRODUCT_STATUS_R330.md for boundaries and historical r329 evidence. CI for this change is separate.",
       "r330_checks": [
@@ -507,8 +507,8 @@
       "title": "Audit globale delle operazioni",
       "scope": "core",
       "weight": 5,
-      "completion": 0.95,
-      "basis": "All 70 HTTP mutations exercised under capture and again without authentication. Durable intents match individual outcomes where required. Worker exhaustion, failed audit commit and duplicate acknowledgements tested on PostgreSQL. No exhaustive crash injection across all workers.",
+      "completion": 1,
+      "basis": "Individual HTTP audit outcomes and transactional queue events verified. At five upload interruption points the new process distinguished committed data from aborted work. Missing outcomes were reviewed once and duplicates rejected.",
       "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
     },
     {
@@ -516,8 +516,8 @@
       "title": "Copertura completa del writer fencing cooperativo",
       "scope": "core",
       "weight": 5,
-      "completion": 0.95,
-      "basis": "PostgreSQL excluded all registered mutations and six read namespaces during capture. Queue, cleanup, mirror, outbox and delayed WAL replay covered. No exhaustive process termination at each fsync boundary.",
+      "completion": 1,
+      "basis": "70 mutation routes and six read namespaces excluded during capture. Capture remained blocked at both fsync checkpoints, business commit boundaries and worker flushes. After process loss the lock became available and state recovered.",
       "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
     },
     {
@@ -526,7 +526,7 @@
       "scope": "infrastructure",
       "weight": 5,
       "completion": 0,
-      "basis": "Direct SQL and Garage privileges revoked and replacement validated in disposable instances. No credit for physical fencing until independent hosts and storage clients are isolated.",
+      "basis": "Virtual fencing verified on an isolated guest pair. Direct SQL and Garage privileges were separately revoked and replacement validated. The optional physical fencing test retains its original weight.",
       "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche."
     },
     {
@@ -544,7 +544,7 @@
       "scope": "infrastructure",
       "weight": 5,
       "completion": 0.6,
-      "basis": "Optional HA wizard spreads API, queue and outbox with external PostgreSQL and shared POSIX storage. Single-host promotion passed. Host failure, partition and real Kubernetes scheduling remain open.",
+      "basis": "The virtual pair passed primary loss and network partition with manual promotion, recovery of both jobs and stale lease rejection. This meets the agreed HA criterion. The original model reserves the remaining points for optional physical testing.",
       "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti."
     },
     {
@@ -588,8 +588,8 @@
       "title": "Mount virtuali OCI",
       "scope": "extension",
       "weight": 3,
-      "completion": 0.95,
-      "basis": "Real rclone read and scoped listing via DAV with revocation and write refusal. Paramiko SFTP exercised separately. No kernel FUSE mount here.",
+      "completion": 1,
+      "basis": "A scoped OCI WebDAV namespace was mounted with rclone and FUSE on the CI runner. Verified listing, hidden projects, read, seek, refused unlink, unmount and credential revocation.",
       "acceptance": "Se confermato come requisito: namespace virtuale OCI in lettura, autorizzazioni e collaudi di mount."
     },
     {
@@ -669,8 +669,8 @@
       "title": "Traduzione completa IT/EN",
       "scope": "core",
       "weight": 3,
-      "completion": 0.95,
-      "basis": "All 13 screens and ten error responses exercised in both languages on Chromium. Worker diagnostics translated or replaced with a localized hint. Exhaustive external tool diagnostics remain outside this check.",
+      "completion": 1,
+      "basis": "13 views and every configured HTTP hint exercised in English and Italian. Unknown technical diagnostics were withheld behind a translated support message.",
       "acceptance": "Catalogo completo, messaggi dinamici inclusi, scelta persistente e verifica di tutti i flussi principali in entrambe le lingue."
     },
     {
@@ -783,5 +783,25 @@
     "channel": "rc",
     "production_authorized": false
   },
-  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
+  "r330_note": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
+  "r330_rc": {
+    "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51654179372",
+    "reports": "docs/validation/r330/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 24,
+      "passed_by_group": {
+        "quality": 1768,
+        "database": 44,
+        "registry": 5,
+        "storage": 2,
+        "restore": 1,
+        "browser": 14
+      },
+      "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  }
 }

@@ -1,0 +1,49 @@
+{
+  "release": "0.1.0-r330",
+  "channel": "rc",
+  "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+  "run_id": "51654179372",
+  "package_sha256": {
+    "packsphere-deb/packsphere_0.1.0-330_amd64.deb": "5ab3dd6e1387e1ebb36b2847cd4c018ed6f0cc2627eecbc9c4aca007bc0aecbc",
+    "packsphere-debian13/packsphere-debian13.deb": "e50042c93de30a54036992d9b6effee46733d72a58cdb8aae5a3a3c0a19f52d7",
+    "packsphere-rpm/packsphere-0.1.0-330.x86_64.rpm": "1dd93b2767e3cff31b3c72403d3e62b68d1c6ab50ed4e042a767d2527a86d65f"
+  },
+  "evidence_sha256": {
+    "ha-evidence.json": "25a42c8d88bc2c1d816c260e8092e7f4026a23ff14e45e92d2c2a2c2dfc0c303",
+    "dr-evidence.json": "373b55a39fbed22ffa1382599708d0efc582260061ac453531b7cead5f31980f",
+    "crash.json": "6e05f3dc9441ac78b2902bdb512bbe991ab1afedc36d4f18dccc43f6d60c2f6d",
+    "fence.json": "25fa11cceafafa1918f5494273ef0bda0491b49662d11421bdd55751d2d5567a",
+    "site-recovery.json": "fd72febee0da775eaad61da065c062ea36c40c8b7a922e546ed0f54e6f78adf4",
+    "conformance.json": "bad3016fc5eccdfda6e5a39de129e43ca45fcde8e0421e7fbff43892fc9e77b9",
+    "oci-clients.json": "cc7800e6bfef6392594948fcb90dd893ee3dbb2aa2f286893911468516c52ad6",
+    "runtime.json": "eebd23c19f878c61b652d508e4d7fe83f9045c375807dc71426f102e0ad7ec33",
+    "cases-quality.json": "49ed77d808a214f8c42d556725db8d8c0ba8bdd6eb345c7dedd7729a61f4c477",
+    "cases-database.json": "3ffeef583cdd3d8a2043954e018f3110e71dcf51237a705c9c8b24c8ffac8e18",
+    "cases-registry.json": "66bbfed953a04ae020b13a36caaf99ab810a975ad4b5d29d01d5828647a6239b",
+    "cases-storage.json": "e75e6ff331985fe159eea30b7152a270caf160f2bf10a0de1a143a59560ec5a1",
+    "cases-restore.json": "6396acf2604237573126854bac270ecda34c91b039bcf761df4a2262841b3d7b",
+    "cases-browser.json": "d2d67eb51e4d98dc3e26345d41ae1e8b2f9b6b66eb6dd7b6bd52b0449e7fe151",
+    "packsphere-upgrade-deb-r327.json": "28c51399e3b3f523e99dfca085e04aea807d2868fb95c528c4835c3427c9f2b7",
+    "packsphere-upgrade-deb-r328.json": "f447a1440d21a87a2b00a0197b51e46077c2a3fb93ac4080640608dffce23124",
+    "packsphere-upgrade-deb-r329.json": "f4fff2f589901959d7e48cb08d98f1971b3ff3ed4f29d1351749897a50efbecc",
+    "packsphere-upgrade-rpm-r327.json": "72d8248ea7a588d2392cf98d9d46169b5add69d2b283aa850b404c02da04fe37",
+    "packsphere-upgrade-rpm-r328.json": "3e4fdc14e3d853c753148efe92f5b93085245ac25dc05bfac70907ec12335790",
+    "packsphere-upgrade-rpm-r329.json": "b33f1ba955132d47692e3b1f44795db62deb34ec42de46af9425057fe630c546"
+  },
+  "product_checks": {
+    "objectives": 65,
+    "deferred_verified": 24,
+    "passed_by_group": {
+      "quality": 1768,
+      "database": 44,
+      "registry": 5,
+      "storage": 2,
+      "restore": 1,
+      "browser": 14
+    },
+    "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+  },
+  "commerce": "sandbox",
+  "ha": "virtual",
+  "production_authorized": false
+}

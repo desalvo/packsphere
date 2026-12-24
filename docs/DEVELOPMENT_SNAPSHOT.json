@@ -5,8 +5,8 @@
   "revision": "r330",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 91.1,
-  "earned_points": 176.65,
+  "completion_estimate_percent": 91.6,
+  "earned_points": 177.75,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -104,7 +104,7 @@
     "B09 journal-based POSIX OCI accounting recovery (dry-run by default, --apply opt-in); digest/size/path verification; ledger/outbox idempotence",
     "10 local targeted tests passed; RC gates still blocked"
   ],
-  "release_candidate_status": "Early. HA accepted for RC and production. Other release criteria remain separate. See docs/validation/r328/RESULTS.md.",
+  "release_candidate_status": "All 13 jobs passed on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372), including RC qualification. Local replay verified every archived report and matched all three package digests.",
   "r316_changes": [
     "Bounded OCI upload accounting key derived deterministically for long repository names, preserving original keys for shorter names",
     "Shared identity function used in OCI upload and reconciliation",
@@ -117,7 +117,7 @@
     "ruff": "unavailable locally; pip install failed due to network DNS",
     "postgresql_s3_ha_dr": "not run"
   },
-  "rc_status": "early, isolated DR, OCI and native upgrade acceptance complete. No production authorization.",
+  "rc_status": "rc, qualified for the agreed profile. No production authorization.",
   "r317_targeted_tests": {
     "passed": 9,
     "failed": 0,
@@ -397,8 +397,29 @@
     "B29",
     "B30",
     "B32",
-    "B33"
+    "B33",
+    "C10"
   ],
   "r330_status": "docs/PRODUCT_STATUS_R330.md",
-  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
+  "r330_note": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
+  "r330_rc": {
+    "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51654179372",
+    "reports": "docs/validation/r330/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 24,
+      "passed_by_group": {
+        "quality": 1768,
+        "database": 44,
+        "registry": 5,
+        "storage": 2,
+        "restore": 1,
+        "browser": 14
+      },
+      "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  }
 }

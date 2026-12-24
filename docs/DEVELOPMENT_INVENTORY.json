@@ -92,7 +92,7 @@
       "implementation": "trust_check.py; signer_rotation.py",
       "evidence": "Suite globale r301 e moduli dedicati",
       "remaining_limits": "Non distribuisce chiavi private né certifica il ciclo operativo di firma.",
-      "r330_evidence": "Rotation plan verified with two public fingerprints. The local GnuPG agent was unavailable. Await signed installation jobs for overlap and retirement."
+      "r330_evidence": "Disposable APT and RPM stores accepted signer overlap, refused the retired key and accepted only the replacement after removal."
     },
     {
       "id": "C11",
@@ -222,8 +222,8 @@
     }
   ],
   "total": 24,
-  "product_completion_percent": 91.1,
-  "percentage_reason": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification.",
+  "product_completion_percent": 91.6,
+  "percentage_reason": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
   "version": "0.1.0-r330",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
@@ -245,5 +245,25 @@
     "channel": "rc",
     "production_authorized": false
   },
-  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
+  "r330_note": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
+  "r330_rc": {
+    "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51654179372",
+    "reports": "docs/validation/r330/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 24,
+      "passed_by_group": {
+        "quality": 1768,
+        "database": 44,
+        "registry": 5,
+        "storage": 2,
+        "restore": 1,
+        "browser": 14
+      },
+      "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  }
 }

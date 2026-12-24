@@ -1,5 +1,19 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r330 · Archive verified r330 qualification and reconcile the global planning model
+
+All 13 jobs passed on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372), including RC qualification. Local replay verified every archived report and matched all three package digests.
+
+1768 general tests passed at 79.39% coverage. All 24 skipped tests matched successful dedicated cases. Seven interrupted writer and worker processes, FUSE, 13 bilingual screens and the diagnostic catalog passed.
+
+Both virtual HA trials preserved 2/2 jobs and refused stale writers. Cold recovery restored 2/2 and 4/4 acknowledged objects in 2.8175 and 2.9372 seconds. OCI passed 73 applicable cases. APT and DNF completed 48 steps from r327, r328 and r329 with disposable signer rotation.
+
+177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.
+
+See [r330 results](docs/validation/r330/RESULTS.md). No tag, release, deploy or real commercial operation. Always check qualification for any subsequent source commit.
+
+Earlier entries are historical.
+
 ### r330 · Accept the pinned r329 upgrade source in the isolated native client
 
 [c72adec](https://github.com/desalvo/packsphere/actions/runs/51652659562) failed the RPM upgrade probe on the r329 input at packaging/upgrade-client.sh line 11. [b70d795](https://github.com/desalvo/packsphere/actions/runs/51653281407) passed all 1767 general checks with 24 deferred tests verified in dedicated jobs.

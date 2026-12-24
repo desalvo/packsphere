@@ -190,28 +190,28 @@
       "priority": "P1",
       "scope": "core",
       "title": "Audit globale delle operazioni",
-      "status": "Parziale, vedere r330_update",
+      "status": "Verificato nel laboratorio r330",
       "finding": "Molte API usano audit nella transazione; /v2 non rientra nella selezione del middleware e non c’è audit nei mutatori OCI. Preflight e outcome separati non rendono atomiche le operazioni esterne.",
       "evidence": "packsphere/app.py:157-212; packsphere/audit.py:87-101; packsphere/oci.py",
       "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate.",
       "r327_update": "PostgreSQL intent/outcome correlation fits VARCHAR(36). HTTP and transactional OCI audit tests cover part of the mutation matrix.",
       "r328_update": "HTTP intents and outcomes, OCI actor attribution, queue transitions, transactional mutations and explicit unmatched-intent review. Full crash matrix across all CLI and worker paths pending.",
       "r329_update": "Audit fault and retry verified with intent and outcome correlation, including 409, 413 and 500 errors. Registered write paths are enumerated during capture.",
-      "r330_update": "All 70 HTTP mutations exercised under capture and again without authentication. Durable intents match individual outcomes where required. Worker exhaustion, failed audit commit and duplicate acknowledgements tested on PostgreSQL. No exhaustive crash injection across all workers."
+      "r330_update": "Individual HTTP audit outcomes and transactional queue events verified. At five upload interruption points the new process distinguished committed data from aborted work. Missing outcomes were reviewed once and duplicates rejected."
     },
     {
       "id": "B15",
       "priority": "P1",
       "scope": "core",
       "title": "Copertura completa del writer fencing cooperativo",
-      "status": "Parziale, vedere r330_update",
+      "status": "Verificato nel laboratorio r330",
       "finding": "Il lock degli store copre put ma non l’intero commit metadati; rollback repository non riceve il contesto di recovery fencing. I manifest non impostano la variabile opzionale.",
       "evidence": "packsphere/storage.py:47-60; packsphere/app.py:1246-1260,1317-1324; packsphere/repositories.py:80-89; docker-compose.yml",
       "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura.",
       "r327_update": "File and CI guards extend across staging, publication and DB commit. POSIX directory fsync and PostgreSQL blocked-write test. Other writer paths require review.",
       "r328_update": "ASGI capture guard through final sends. Worker, SFTP and CLI guards cooperate via PostgreSQL. HTTP file, queue, OCI and admin contention verified. Verify external clients separately.",
       "r329_update": "Added the missing /snapshots/ read barrier. Live PostgreSQL capture excluded 69 mutation routes and six read namespaces. Worker lock and replay checks remain mandatory.",
-      "r330_update": "PostgreSQL excluded all registered mutations and six read namespaces during capture. Queue, cleanup, mirror, outbox and delayed WAL replay covered. No exhaustive process termination at each fsync boundary."
+      "r330_update": "70 mutation routes and six read namespaces excluded during capture. Capture remained blocked at both fsync checkpoints, business commit boundaries and worker flushes. After process loss the lock became available and state recovered."
     },
     {
       "id": "B16",
@@ -306,12 +306,12 @@
       "priority": "P3",
       "scope": "extension",
       "title": "Mount virtuali OCI",
-      "status": "Parziale, vedere r330_update",
+      "status": "Verificato nel laboratorio r330",
       "finding": "Il namespace DAV espone files e repositories, non un filesystem virtuale OCI. Il vecchio stato li lasciava pendenti.",
       "evidence": "packsphere/webdav.py:58-122; STATUS.md sezione r22",
       "acceptance": "Se confermato come requisito: namespace virtuale OCI in lettura, autorizzazioni e collaudi di mount.",
       "r328_update": "Read-only virtual tags, manifests and blobs with tenant and project controls in DAV/SFTP. Real SSH client and DAV protocol checks, no OS DAV mount matrix.",
-      "r330_update": "Real rclone read and scoped listing via DAV with revocation and write refusal. Paramiko SFTP exercised separately. No kernel FUSE mount here."
+      "r330_update": "A scoped OCI WebDAV namespace was mounted with rclone and FUSE on the CI runner. Verified listing, hidden projects, read, seek, refused unlink, unmount and credential revocation."
     },
     {
       "id": "B24",
@@ -414,12 +414,12 @@
       "priority": "P2",
       "scope": "core",
       "title": "Traduzione completa IT/EN",
-      "status": "Parziale, vedere r330_update",
+      "status": "Verificato nel laboratorio r330",
       "finding": "Il toggle modifica solo elementi con data-en; numerose etichette e messaggi JavaScript rimangono in inglese o misti.",
       "evidence": "packsphere/static/index.html; packsphere/static/site.js:language",
       "acceptance": "Catalogo completo, messaggi dinamici inclusi, scelta persistente e verifica di tutti i flussi principali in entrambe le lingue.",
       "r328_update": "Persistent Italian and English UI, mobile and dark-mode exercises. No exhaustive verification of every tool diagnostic in both languages.",
-      "r330_update": "All 13 screens and ten error responses exercised in both languages on Chromium. Worker diagnostics translated or replaced with a localized hint. Exhaustive external tool diagnostics remain outside this check."
+      "r330_update": "13 views and every configured HTTP hint exercised in English and Italian. Unknown technical diagnostics were withheld behind a translated support message."
     },
     {
       "id": "B33",
@@ -1278,7 +1278,7 @@
   "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
   "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 91.1,
+  "completion_estimate_percent": 91.6,
   "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
@@ -1294,5 +1294,25 @@
     "channel": "rc",
     "production_authorized": false
   },
-  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
+  "r330_note": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
+  "r330_rc": {
+    "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51654179372",
+    "reports": "docs/validation/r330/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 24,
+      "passed_by_group": {
+        "quality": 1768,
+        "database": 44,
+        "registry": 5,
+        "storage": 2,
+        "restore": 1,
+        "browser": 14
+      },
+      "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  }
 }

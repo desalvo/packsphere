@@ -1,6 +1,6 @@
 # PackSphere 0.1.0-r330 · RC
 
-La [valutazione della r330](docs/PRODUCT_STATUS_R330.md) riporta 176,65 punti su 194 (91,1%). Le verifiche locali coprono 65 obiettivi, compresi i 17 casi rinviati alle suite dedicate. La [guida operativa](docs/OPERATIONS_R330_IT.md) descrive la gestione degli errori. Prima di accettare la candidata controllare la CI sul commit esatto. L’ultima qualificazione archiviata riguarda la r329.
+La [qualificazione della r330](docs/validation/r330/RESULTS.md) è passata su [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372). I 65 obiettivi hanno verifiche nel profilo concordato, con HA virtuale, storage ibrido e simulatore commerciale. Il modello storico globale raggiunge il 91,6%. Prima di installare, verificare commit e SHA-256 di ciascun pacchetto. Consultare la [guida operativa](docs/OPERATIONS_R330_IT.md) e il [perimetro](docs/PRODUCT_STATUS_R330.md).
 
 ## PackSphere 0.1.0-r329 · 24 dicembre 2026
 

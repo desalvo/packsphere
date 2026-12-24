@@ -2,20 +2,17 @@
 
 ## What the estimate means
 
-The [v1 planning model](PRODUCT_COMPLETION_BASELINE_V1.json) retains all 24 capabilities, 41 objectives and 194 points. The estimate rises from 166.30 to **176.65 points (91.1%)**. Integration evidence accounts for 6.90 points across 23 capabilities that had retained their initial local-only scores. The other 3.45 points reflect new or repeated acceptance checks on 11 objectives. The [inventory](DEVELOPMENT_INVENTORY.json) and [backlog](DEVELOPMENT_BACKLOG.json) distinguish the original findings from the r330 assessment. The estimate is independent of permission to deploy.
+The [qualified source](validation/r330/RESULTS.md) passed all 13 jobs on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372). The [v1 planning model](PRODUCT_COMPLETION_BASELINE_V1.json) retains all 24 capabilities, 41 objectives and 194 points. The estimate rose from 166.30 points on r329 to 176.65 in local r330 checks and **177.75 points (91.6%)** after CI. The additional 1.10 points cover C10, B14, B15, B23 and B32. The residual 16.25 points remain visible for historical comparisons. The agreed RC profile covers all 65 objectives within the boundaries below.
 
 | Remaining v1 work | Points | Decision or limit |
 | --- | ---: | --- |
 | B16, B18 | 7.00 | Physical host tests remain in the historical model. Virtual HA satisfies the agreed RC and production criterion. |
 | B19 | 5.00 | The current profile stores files and backups in S3 and repositories and OCI data on POSIX. Native S3 for those repositories is outside this implementation. |
 | B39, B40 | 4.25 | Sandbox subscriptions, callbacks, reconciliation and non-fiscal previews only. Live settlement and fiscal submission remain excluded. |
-| C10 | 0.30 | The local rotation plan verified. The agent could not start for an isolated key import. Require the new key rollover checks in the signed native jobs. |
-| B14, B15 | 0.50 | Live route and transaction coverage includes failures. Process termination at every storage and worker boundary remains unverified. |
-| B23, B32 | 0.30 | Real WebDAV and SFTP clients, both console languages and translated HTTP errors were exercised. Kernel mounts and every possible external diagnostic remain unverified. |
 
-## Local results
+## Initial local results before the added CI probes
 
-The [local test summary](validation/r330/local-tests.json) covers the working tree. GitHub qualification is required for the exact commit before installation. The [r329 reports](validation/r329/RESULTS.md) remain the last archived RC evidence.
+The [initial local summary](validation/r330/local-tests.json) predates the final CI checks. See [the final report](validation/r330/RESULTS.md) for all results on the tested commit.
 
 - The general suite passed 1,766 tests at 79.39% coverage. All 17 skipped cases passed in dedicated suites. Counts overlap across groups.
 - The database group passed 37 tests. All 70 registered HTTP mutations and six read namespaces were blocked during capture. Outside capture each unauthenticated mutation had a recorded outcome and, when required, its own preceding intent. Concurrent acknowledgement produced one success, one conflict and one business audit record.
@@ -33,9 +30,9 @@ The [check matrix](PRODUCT_ACCEPTANCE.json) lists required test modules. The wor
 
 ## Stato del prodotto
 
-Il modello storico conserva tutti i 194 punti. La r330 raggiunge una stima del **91,1%**, con 176,65 punti e 17,35 residui. Di questi, 7 riguardano il collaudo fisico facoltativo, 5 lo storage S3 nativo dei repository e 4,25 i servizi commerciali reali. Restano 1,10 punti per la rotazione dei firmatari, le interruzioni durante le scritture, i mount del kernel e la diagnostica esterna.
+La stima globale passa da 166,30 punti nella r329 a 176,65 nei test locali della r330 e a **177,75 su 194 (91,6%)** dopo la CI. Dei 16,25 punti residui nel modello storico, 7 riguardano il collaudo fisico facoltativo, 5 lo storage S3 nativo dei repository e 4,25 i servizi commerciali reali. Il profilo RC prevede HA virtuale, storage ibrido e commercio simulato. Le verifiche coprono 65 obiettivi.
 
-Nel laboratorio locale sono passati tutti i 17 casi rinviati dalla suite generale. I ripristini su un solo host non hanno perso scritture confermate. La prova della r330 sulle VM, i 48 passaggi di aggiornamento nativo e la qualificazione del commit richiedono la CI. Per installare e gestire le anomalie consultare la [guida operativa](OPERATIONS_R330_IT.md). Nessuna pubblicazione o attivazione commerciale è inclusa.
+Consultare il [rapporto di qualificazione](validation/r330/RESULTS.md) e la [guida operativa](OPERATIONS_R330_IT.md) prima di installare. La qualificazione non autorizza la pubblicazione o il passaggio in produzione.
 
 ## Additional acceptance tests
 

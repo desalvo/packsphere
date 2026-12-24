@@ -1,6 +1,6 @@
 ## PackSphere 0.1.0-r330 · RC
 
-The [r330 product assessment](PRODUCT_STATUS_R330.md) records 176.65 of 194 planning points (91.1%). Local checks covered all 65 objectives, including all 17 deferred cases. Read the [operations guide](OPERATIONS_R330_EN.md) for job review and alerts. Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.
+The [r330 qualification](validation/r330/RESULTS.md) passed on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372). The release candidate covers 65 objectives within the documented server profile. It uses virtual HA, hybrid storage and a commercial sandbox. The original global estimate is 91.6%. Check the source commit and SHA-256 of each package before installation. See the [operations guide](OPERATIONS_R330_EN.md) and [scope](PRODUCT_STATUS_R330.md).
 
 ## PackSphere 0.1.0-r329 · RC
 

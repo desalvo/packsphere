@@ -1,0 +1,75 @@
+{
+  "source_sha": "5fb30030b78dd611c32bd0d01e09726d09968101",
+  "run_id": "51654179372",
+  "baseline_sha": "173bb6bfefc14676329a72a602eb115b48bb3dd3",
+  "format": "rpm",
+  "clients": {
+    "rocky9": [
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "328",
+        "phase": "install"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "330",
+        "phase": "upgrade"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "328",
+        "phase": "rollback"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "330",
+        "phase": "reupgrade"
+      }
+    ],
+    "rocky10": [
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "328",
+        "phase": "install"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "330",
+        "phase": "upgrade"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "328",
+        "phase": "rollback"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "330",
+        "phase": "reupgrade"
+      }
+    ]
+  },
+  "database": "SQLite",
+  "tests": [
+    "signed repository",
+    "installed revision",
+    "private download",
+    "quota",
+    "login",
+    "configuration and secrets",
+    "offline rollback snapshot",
+    "schema and integrity",
+    "re-upgrade"
+  ],
+  "packages": {
+    "packsphere-rpm": "1dd93b2767e3cff31b3c72403d3e62b68d1c6ab50ed4e042a767d2527a86d65f"
+  }
+}

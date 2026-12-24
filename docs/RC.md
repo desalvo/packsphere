@@ -1,5 +1,7 @@
 # PackSphere 0.1.0 r330 · Release candidate
 
+Qualified r330 build · [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372) · [Verified reports and package checksums](validation/r330/RESULTS.md)
+
 ## Acceptance on main
 
 Select the [workflow](https://github.com/desalvo/packsphere/actions/workflows/ci.yml) for the exact commit. Require **RC qualification** to finish successfully. A skipped job, a green run on a different commit or a channel value alone cannot qualify a build. Download `rc-qualification` and the three package archives from the same run. Compare the SHA-256 values in `qualification.json` with the extracted package files. The reports are retained for 30 days. Keep a copy with the candidate. Their checksums provide integrity within this trusted CI run. They are not publisher signatures.
