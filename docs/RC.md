@@ -1,5 +1,7 @@
 # PackSphere 0.1.0 r331 · Release candidate
 
+Qualified r331 build · [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451) · [Reports](validation/r331/RESULTS.md)
+
 Previous qualified r330 build · [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372) · [Verified reports and package checksums](validation/r330/RESULTS.md)
 
 ## Acceptance on main

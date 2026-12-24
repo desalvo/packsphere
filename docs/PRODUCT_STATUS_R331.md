@@ -1,6 +1,17 @@
 # PackSphere r331 · Scope and acceptance
 
-The frozen v1 comparison still has 65 entries worth 194 points. The last qualified total was 177.75 (91.6%). Keep that value until the new gates pass. Five entries carried remaining points. The agreed release profile and the historical comparison answer different questions.
+The [r331 results](validation/r331/RESULTS.md) cover all 65 objectives under the authorized conditions. The unchanged historical v1 denominator is 194. The engineering estimate rose from 177.75 (91.6%) to **184.75 (95.2%)**. These are weighted estimates, independent of production approval.
+
+| v1 item | Previous | Current | Outstanding |
+| --- | ---: | ---: | ---: |
+| B16 and B18, physical tests | 3.00 | 3.00 | 7.00 |
+| B19, S3 registry | 0.00 | 5.00 | 0.00 |
+| B39, subscriptions and payments | 3.50 | 4.25 | 0.75 |
+| B40, fiscal documents | 2.25 | 3.50 | 1.50 |
+| Other 60 entries | 169.00 | 169.00 | 0.00 |
+| **Total** | **177.75** | **184.75** | **9.25** |
+
+La stima globale passa dal 91,6% al 95,2%. Le prove fisiche facoltative mantengono 7 punti nel confronto storico. I restanti 2,25 riguardano verifiche esterne, incassi reali ed emissione fiscale. Le prove isolate non attribuiscono questi punti.
 
 | Objective | r331 checks | Limits |
 | --- | --- | --- |

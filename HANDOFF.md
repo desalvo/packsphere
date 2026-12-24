@@ -1,5 +1,19 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r331 · Archive r331 evidence and reconcile the original weighted scope
+
+All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests.
+
+1779 general tests passed at 78.67% coverage. All 29 deferred cases were verified. 6 storage cases, 48 database cases, 15 browser and mount checks. Native packages passed 64 phases on four clients.
+
+184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.
+
+See [r331 results](docs/validation/r331/RESULTS.md). Paid plans default off. No tag, release, deploy, physical power operation, external payment or fiscal transmission.
+
+For installation tests, use the three original packages from run 51667405451 and compare their hashes with the archived report. Recheck CI before selecting a different build. Any future production rollout needs separate approval.
+
+Earlier entries are historical.
+
 ### r331 · Build one immutable Debian 13 candidate for all four upgrade baselines
 
 [9df7ad5](https://github.com/desalvo/packsphere/actions/runs/51665157660) passed 12 jobs but failed qualification. The r327 test rebuilt the Debian candidate after r330, so one report referred to different package bytes.

@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "revision": "r330",
+  "revision": "r331",
   "updated": "2026-12-24",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
@@ -222,10 +222,10 @@
     }
   ],
   "total": 24,
-  "product_completion_percent": 91.6,
-  "percentage_reason": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
+  "product_completion_percent": 95.2,
+  "percentage_reason": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "version": "0.1.0-r330",
+  "version": "0.1.0-r331",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -263,6 +263,27 @@
         "browser": 14
       },
       "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  },
+  "r331_note": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
+  "r331_rc": {
+    "source_sha": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51667405451",
+    "reports": "docs/validation/r331/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1779,
+        "database": 48,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
     },
     "production_authorized": false
   }

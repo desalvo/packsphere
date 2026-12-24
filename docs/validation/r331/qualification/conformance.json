@@ -1,0 +1,346 @@
+{
+  "suite": "opencontainers/distribution-spec v1.1.1",
+  "upstream_commit": "a139cc423184af6078077b9b7ee336eddbd03f8f",
+  "binary_sha256": "566042b3099bfbcbb0df134e3588a2d1391184272b1397d1fe84073fe7320f57",
+  "source_sha": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+  "run_id": "51667405451",
+  "completed": "2026-12-24T21:10:00.266890+00:00",
+  "return_code": 0,
+  "passed": true,
+  "counts": {
+    "Pull": {
+      "passed": 23,
+      "skipped": 1
+    },
+    "Push": {
+      "passed": 26,
+      "skipped": 3
+    },
+    "Content Discovery": {
+      "passed": 15,
+      "skipped": 1
+    },
+    "Content Management": {
+      "passed": 9,
+      "skipped": 1
+    }
+  },
+  "cases": [
+    {
+      "name": "Pull Setup Populate registry with test blob",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Setup Populate registry with test blob",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Setup Populate registry with test layer",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Setup Populate registry with test manifest",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Setup Populate registry with test manifest",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Setup Get tag name from environment",
+      "status": "skipped"
+    },
+    {
+      "name": "Pull Pull blobs HEAD request to nonexistent blob should result in 404 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull blobs HEAD request to existing blob should yield 200",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull blobs GET nonexistent blob should result in 404 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull blobs GET request to existing blob URL should yield 200",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests HEAD request to nonexistent manifest should return 404",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests HEAD request to manifest[0] path (digest) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests HEAD request to manifest[1] path (digest) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests HEAD request to manifest path (tag) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests GET nonexistent manifest should return 404",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests GET request to manifest[0] path (digest) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests GET request to manifest[1] path (digest) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Pull manifests GET request to manifest path (tag) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Error codes 400 response body should contain OCI-conforming JSON message",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Teardown Delete manifest[0] created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Teardown Delete manifest[1] created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Teardown Delete config[0] blob created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Teardown Delete config[1] blob created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Pull Teardown Delete layer blob created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Streamed PATCH request with blob in body should yield 202 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Streamed PUT request to session URL with digest should yield 201 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic GET nonexistent blob should result in 404 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic POST request with digest and blob should yield a 201 or 202",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic GET request to blob URL from prior request should yield 200 or 404 based on response code",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic POST request should yield a session ID",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic PUT upload of a blob should yield a 201 Response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic GET request to existing blob should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic PUT upload of a layer blob should yield a 201 Response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Monolithic GET request to existing layer should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked Out-of-order blob upload should return 416",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked PATCH request with first chunk should return 202",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked Retry previous blob chunk should return 416",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked Get on stale blob upload should return 204 with a range and location",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked PATCH request with second chunk should return 202",
+      "status": "passed"
+    },
+    {
+      "name": "Push Blob Upload Chunked PUT request with digest should return 201",
+      "status": "passed"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount Cross-mounting of a blob without the from argument should yield session id",
+      "status": "passed"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount POST request to mount another repository's blob should return 201 or 202",
+      "status": "passed"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount GET request to test digest within cross-mount namespace should return 200",
+      "status": "skipped"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount Cross-mounting of nonexistent blob should yield session id",
+      "status": "passed"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount Cross-mounting without from, and automatic content discovery enabled should return a 201",
+      "status": "skipped"
+    },
+    {
+      "name": "Push Cross-Repository Blob Mount Cross-mounting without from, and automatic content discovery disabled should return a 202",
+      "status": "skipped"
+    },
+    {
+      "name": "Push Manifest Upload GET nonexistent manifest should return 404",
+      "status": "passed"
+    },
+    {
+      "name": "Push Manifest Upload PUT should accept a manifest upload",
+      "status": "passed"
+    },
+    {
+      "name": "Push Manifest Upload Registry should accept a manifest upload with no layers",
+      "status": "passed"
+    },
+    {
+      "name": "Push Manifest Upload GET request to manifest URL (digest) should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Push Teardown Delete manifest created in tests",
+      "status": "passed"
+    },
+    {
+      "name": "Push Teardown Delete config blob created in tests",
+      "status": "passed"
+    },
+    {
+      "name": "Push Teardown Delete layer blob created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Setup Populate registry with test blob",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Setup Populate registry with test layer",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Setup Populate registry with test tags",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Setup Populate registry with test tags (no push)",
+      "status": "skipped"
+    },
+    {
+      "name": "Content Discovery Setup References setup",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing tags) GET request to list tags should yield 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing tags) GET number of tags should be limitable by `n` query parameter",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing tags) GET start of tag is set by `last` query parameter",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing references) GET request to nonexistent blob should result in empty 200 response",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing references) GET request to existing blob should yield 200",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing references) GET request to existing blob with filter should yield 200",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Test content discovery endpoints (listing references) GET request to missing manifest should yield 200",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Teardown Delete created manifest & associated tags",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Teardown Delete config blob created in tests",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Teardown Delete layer blob created in setup",
+      "status": "passed"
+    },
+    {
+      "name": "Content Discovery Teardown References teardown",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Setup Populate registry with test config blob",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Setup Populate registry with test layer",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Setup Populate registry with test tag",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Setup Check how many tags there are before anything gets deleted",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Manifest delete DELETE request to manifest tag should return 202, unless tag deletion is disallowed (400/405)",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Manifest delete DELETE request to manifest (digest) should yield 202 response unless already deleted",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Manifest delete GET request to deleted manifest URL should yield 404 response, unless delete is disallowed",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Manifest delete GET request to tags list should reflect manifest deletion",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Blob delete DELETE request to blob URL should yield 202 response",
+      "status": "passed"
+    },
+    {
+      "name": "Content Management Blob delete GET request to deleted blob URL should yield 404 response",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,20 +1,20 @@
 {
   "model_id": "global_scope_weighted_v1",
-  "as_of_revision": "0.1.0-r330",
+  "as_of_revision": "0.1.0-r331",
   "assessment_date": "2026-12-24",
-  "estimate_percent": 91.6,
+  "estimate_percent": 95.2,
   "estimate_interval_percent": [
-    90.9,
-    92.4
+    94.5,
+    96.0
   ],
   "raw_points": {
-    "earned": 177.75,
+    "earned": 184.75,
     "total": 194
   },
   "method": {
     "coverage": "All 24 C capabilities and all 41 documented B backlog objectives, including extensions, commercial items and infrastructure validation.",
     "weight": "Relative remaining/completed work and complexity estimation on 1-5 point scale per B; 2 points per C. Not measured engineering effort.",
-    "C_credit": "0.85 for implemented locally verified capability; reserves 0.15 for live/integration verification.",
+    "C_credit": "Each capability initially earned 0.85 for local verification. Dedicated integration evidence documented per capability supports the remaining 0.15.",
     "B_credit": "Manually assigned 0..1 fractions from known acceptance evidence; unimplemented=0; passed local regressions can score 1 only where criterion is local.",
     "formula": "100 * sum(weight * completion) / sum(weight).",
     "uncertainty": "Illustrative +/-0.10 completion sensitivity on partially done objectives, not statistical confidence limits. Scope and effort uncertainty is larger.",
@@ -552,8 +552,8 @@
       "title": "Storage S3-native per repository e OCI",
       "scope": "extension",
       "weight": 5,
-      "completion": 0,
-      "basis": "Explicit hybrid architecture selected for this version. S3 for generic artifacts and backup, shared POSIX for repositories and OCI. No native S3 registry credit.",
+      "completion": 1,
+      "basis": "Verified Garage S3 payloads with SQL catalog and private working copy. Cold restoration of APT and RPM packages and OCI registry state. Stale and conflicting writers blocked.",
       "acceptance": "Se incluso nel perimetro di prodotto: backend nativo e recovery coerenti; altrimenti mantenere esplicita l’architettura ibrida, senza dichiarare supporto totale S3."
     },
     {
@@ -732,8 +732,8 @@
       "title": "Abbonamenti e pagamenti effettivi",
       "scope": "commercial",
       "weight": 5,
-      "completion": 0.7,
-      "basis": "Authorized sandbox scope implemented. Simulated subscriptions, failed renewal and refund, signed ordered callbacks, durable duplicate suppression and reconciliation. No external provider or live settlement.",
+      "completion": 0.85,
+      "basis": "Test-only Stripe hosted checkout with signature, idempotency, disabled default and provider state reconciliation. CI uses a stubbed HTTPS boundary. No live settlement.",
       "acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati."
     },
     {
@@ -741,8 +741,8 @@
       "title": "Emissione di documenti fiscali",
       "scope": "commercial",
       "weight": 5,
-      "completion": 0.45,
-      "basis": "Isolated invoice preview and simulated acceptance or rejection. NON_FISCAL only. Fiscal requirements, submission and live credentials are explicitly outside this cycle.",
+      "completion": 0.7,
+      "basis": "FPA12 and FPR12 offline XML generation from reviewed domestic RF01 taxable drafts. Both examples validated against XSD 1.2.3. No official fiscal acceptance or submission.",
       "acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti."
     },
     {
@@ -756,11 +756,12 @@
     }
   ],
   "verification": {
-    "full_suite_latest": "All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments. https://github.com/desalvo/packsphere/actions/runs/51596932319",
-    "ruff_latest": "r327 Ruff 0.17.8 zero findings",
-    "real_world_tests": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
+    "full_suite_latest": "All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests. 1779 passed, 78.67% coverage and 29 deferred cases verified.",
+    "ruff_latest": "r331 CI clean",
+    "real_world_tests": "r331 lab on 9fca6b8. Two cold restores recovered 2/2 and 4/4 acknowledged objects in 2.1447 s and 2.5546 s. Two VM failover scenarios passed. Garage and PostgreSQL verified APT, RPM and OCI recovery. 73 OCI cases passed and 6 conditional cases were skipped. Native clients completed 64 phases from r327 through r330 on Ubuntu 24.04, Debian 13 and Rocky Linux 9 and 10. See docs/validation/r331/RESULTS.md for limits.",
     "r315": "10 targeted tests passed; no full suite, Ruff, real PG/S3/HA/DR testing",
-    "r325": "42 selected local tests passed; changed-module Ruff passed; global Ruff 1767 findings; no full-suite or live PG/S3/HA/DR run."
+    "r325": "42 selected local tests passed; changed-module Ruff passed; global Ruff 1767 findings; no full-suite or live PG/S3/HA/DR run.",
+    "r328_real_world_tests": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately."
   },
   "revision_note": "r315 reconciliation is operator-run POSIX only and is not release candidate readiness.",
   "r316_note": "No incremental score claimed for OCI key hardening; global estimate unchanged pending acceptance and full suite.",
@@ -801,6 +802,27 @@
         "browser": 14
       },
       "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  },
+  "r331_note": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
+  "r331_rc": {
+    "source_sha": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51667405451",
+    "reports": "docs/validation/r331/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1779,
+        "database": 48,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
     },
     "production_authorized": false
   }

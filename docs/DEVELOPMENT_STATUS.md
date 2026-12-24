@@ -1,5 +1,7 @@
 # PackSphere 0.1.0-r331 · RC
 
+The [r331 qualification](validation/r331/RESULTS.md) passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). The release candidate covers 65 objectives within the documented server profile. Paid plans start disabled. S3 registry storage and Stripe test checkout are opt-in. XML export is offline. The original global estimate is 95.2%. Check the source commit and SHA-256 of each package before installation. See the [operations guide](OPERATIONS_R331_EN.md) and [scope](PRODUCT_STATUS_R331.md).
+
 Free by default. Optional Stripe test checkout, offline FatturaPA XML and S3-backed package repositories and OCI require explicit configuration or operator action. [Operations](OPERATIONS_R331_EN.md) · [Scope](PRODUCT_STATUS_R331.md) · [Manuals](MANUALS.md). Require RC qualification on the selected commit. Earlier sections refer to their respective releases.
 
 ## PackSphere 0.1.0-r330 · RC

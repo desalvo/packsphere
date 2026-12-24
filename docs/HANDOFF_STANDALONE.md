@@ -1,3 +1,11 @@
+## r331 · 24 December 2026
+
+The [r331 qualification](validation/r331/RESULTS.md) passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). The release candidate covers 65 objectives within the documented server profile. Paid plans start disabled. S3 registry storage and Stripe test checkout are opt-in. XML export is offline. The original global estimate is 95.2%. Check the source commit and SHA-256 of each package before installation. See the [operations guide](OPERATIONS_R331_EN.md) and [scope](PRODUCT_STATUS_R331.md).
+
+La [qualificazione della r331](validation/r331/RESULTS.md) è passata su [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). I 65 obiettivi hanno verifiche nel profilo concordato, con HA virtuale, S3 opzionale, Stripe di prova e XML offline. Il servizio parte in modalità gratuita. Il modello storico globale raggiunge il 95,2%. Prima di installare, verificare commit e SHA-256 di ciascun pacchetto. Consultare la [guida operativa](OPERATIONS_R331_IT.md) e il [perimetro](PRODUCT_STATUS_R331.md).
+
+184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile. Earlier entries are historical.
+
 ## r328 · 24 December 2026
 
 ### r328 · Isolated acceptance on [`049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319)

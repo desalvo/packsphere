@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "version": "0.1.0-r330",
+  "version": "0.1.0-r331",
   "date": "2026-12-24",
   "baseline_archive_sha256": "df5633e3d50da77fc1a15cfcaa70fa93e02653c7e1c39d987360b7f0480effc7",
   "method": "Analisi statica sull’intero perimetro, letture manuali dei flussi principali, build wheel e sonde HTTP locali. Suite completa con coverage conclusa: 1471 test passati, 77.66% di coverage. Nessun cambiamento al software.",
@@ -259,11 +259,12 @@
       "priority": "P3",
       "scope": "extension",
       "title": "Storage S3-native per repository e OCI",
-      "status": "Perimetro ibrido, vedere r328_update",
+      "status": "Verificato su Garage con catalogo SQL, ripristino a freddo e controllo delle versioni.",
       "finding": "S3 è backend dei file generici; metadata APT/RPM e registry OCI restano POSIX. Il reconciliation worker rifiuta S3.",
       "evidence": "packsphere/app.py:675-678; packsphere/oci.py:117-125; packsphere/publication_recovery_worker.py:125",
       "acceptance": "Se incluso nel perimetro di prodotto: backend nativo e recovery coerenti; altrimenti mantenere esplicita l’architettura ibrida, senza dichiarare supporto totale S3.",
-      "r328_update": "Explicit hybrid architecture selected for this version. S3 for generic artifacts and backup, shared POSIX for repositories and OCI. No native S3 registry credit."
+      "r328_update": "Explicit hybrid architecture selected for this version. S3 for generic artifacts and backup, shared POSIX for repositories and OCI. No native S3 registry credit.",
+      "r331_update": "Verified Garage S3 payloads with SQL catalog and private working copy. Cold restoration of APT and RPM packages and OCI registry state. Stale and conflicting writers blocked."
     },
     {
       "id": "B20",
@@ -500,22 +501,24 @@
       "priority": "P1",
       "scope": "commercial",
       "title": "Abbonamenti e pagamenti effettivi",
-      "status": "Solo sandbox, vedere r328_update",
+      "status": "Stripe di prova con attivazione amministrativa. Restano esterni il collaudo con il fornitore e gli incassi effettivi.",
       "finding": "Piani e preventivi sono simulazioni; le ricevute sono riferimenti inseriti manualmente e non verifiche di incasso. Nessuna integrazione provider/subscription/payment intent/webhook.",
       "evidence": "packsphere/billing.py; packsphere/billing_receipts.py; packsphere/billing_settlement.py; packsphere/app.py:1406",
       "acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati.",
-      "r328_update": "Authorized sandbox scope implemented. Simulated subscriptions, failed renewal and refund, signed ordered callbacks, durable duplicate suppression and reconciliation. No external provider or live settlement."
+      "r328_update": "Authorized sandbox scope implemented. Simulated subscriptions, failed renewal and refund, signed ordered callbacks, durable duplicate suppression and reconciliation. No external provider or live settlement.",
+      "r331_update": "Test-only Stripe hosted checkout with signature, idempotency, disabled default and provider state reconciliation. CI uses a stubbed HTTPS boundary. No live settlement."
     },
     {
       "id": "B40",
       "priority": "P1",
       "scope": "commercial",
       "title": "Emissione di documenti fiscali",
-      "status": "Solo sandbox, vedere r328_update",
+      "status": "XML validati con XSD. Restano esclusi approvazione fiscale, emissione e invio.",
       "finding": "I documenti e le bozze sono esplicitamente NON_FISCAL; approvazione e closeout non emettono fatture fiscali.",
       "evidence": "packsphere/invoice_drafts.py; packsphere/billing_document.py; packsphere/billing_closeout.py",
       "acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti.",
-      "r328_update": "Isolated invoice preview and simulated acceptance or rejection. NON_FISCAL only. Fiscal requirements, submission and live credentials are explicitly outside this cycle."
+      "r328_update": "Isolated invoice preview and simulated acceptance or rejection. NON_FISCAL only. Fiscal requirements, submission and live credentials are explicitly outside this cycle.",
+      "r331_update": "FPA12 and FPR12 offline XML generation from reviewed domestic RF01 taxable drafts. Both examples validated against XSD 1.2.3. No official fiscal acceptance or submission."
     },
     {
       "id": "B41",
@@ -1278,12 +1281,12 @@
   "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
   "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 91.6,
+  "completion_estimate_percent": 95.2,
   "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r319_update": "B10 OCI Range partial and B37 Kubernetes image tags; 55 selected tests passed; B08-B10 remain open",
-  "revision": "0.1.0-r330",
+  "revision": "0.1.0-r331",
   "r327_note": "Gli elementi r327_update descrivono le nuove prove. Le verifiche di base e local_probes sono risultati storici r301. I limiti dei test sono in docs/validation/r327/RESULTS.md.",
   "r328_note": "Le voci finding ed evidence descrivono il punto di partenza. Leggere l'ultimo aggiornamento di ogni voce. Sono autorizzati solo laboratorio isolato e simulatore commerciale.",
   "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
@@ -1312,6 +1315,27 @@
         "browser": 14
       },
       "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  },
+  "r331_note": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
+  "r331_rc": {
+    "source_sha": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51667405451",
+    "reports": "docs/validation/r331/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1779,
+        "database": 48,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
     },
     "production_authorized": false
   }

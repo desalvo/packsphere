@@ -2,11 +2,11 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r330",
+  "revision": "r331",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 91.6,
-  "earned_points": 177.75,
+  "completion_estimate_percent": 95.2,
+  "earned_points": 184.75,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -28,9 +28,9 @@
     "self-contained development handoff"
   ],
   "known_open": [
-    "Operational site-specific targets and non-cooperating writers",
-    "Native S3 support for repositories and OCI remains outside the validated POSIX profile",
-    "Commercial operations remain sandbox only. See the weighted backlog for other items."
+    "Optional physical HA, site-specific recovery objectives and independent writer controls.",
+    "For the opt-in S3 registry, size the private checkout and coordinate catalog and object backups before adoption.",
+    "Stripe is test-only and the external boundary was simulated. No live settlement, fiscal approval, issuance or transmission."
   ],
   "entrypoint": "docs/HANDOFF_STANDALONE.md",
   "rules": {
@@ -104,7 +104,7 @@
     "B09 journal-based POSIX OCI accounting recovery (dry-run by default, --apply opt-in); digest/size/path verification; ledger/outbox idempotence",
     "10 local targeted tests passed; RC gates still blocked"
   ],
-  "release_candidate_status": "All 13 jobs passed on [5fb3003](https://github.com/desalvo/packsphere/actions/runs/51654179372), including RC qualification. Local replay verified every archived report and matched all three package digests.",
+  "release_candidate_status": "All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests.",
   "r316_changes": [
     "Bounded OCI upload accounting key derived deterministically for long repository names, preserving original keys for shorter names",
     "Shared identity function used in OCI upload and reconciliation",
@@ -117,7 +117,7 @@
     "ruff": "unavailable locally; pip install failed due to network DNS",
     "postgresql_s3_ha_dr": "not run"
   },
-  "rc_status": "rc, qualified for the agreed profile. No production authorization.",
+  "rc_status": "RC qualified. No production authorization.",
   "r317_targeted_tests": {
     "passed": 9,
     "failed": 0,
@@ -235,13 +235,13 @@
     "branch": "main",
     "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
     "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
-    "current_pdf_refresh_commit": "6598e763f54f3ed0bdf65317d54a1c623600bdf8",
+    "current_pdf_refresh_commit": "a74ca1993884242bb09a7bbd0b6e6468ed6a27c1",
     "source_objects_verified": 782,
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
-    "CI_run_id": 51580099298,
+    "CI_latest_quality": "All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests. 1779 passed with 78.67% coverage.",
+    "CI_run_id": 51667405451,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -419,6 +419,33 @@
         "browser": 14
       },
       "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+    },
+    "production_authorized": false
+  },
+  "r331_changes": [
+    "B19",
+    "B39",
+    "B40"
+  ],
+  "r331_status": "docs/PRODUCT_STATUS_R331.md",
+  "r331_note": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
+  "r331_rc": {
+    "source_sha": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51667405451",
+    "reports": "docs/validation/r331/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1779,
+        "database": 48,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
     },
     "production_authorized": false
   }
