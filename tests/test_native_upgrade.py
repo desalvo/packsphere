@@ -85,3 +85,21 @@ def test_additional_upgrade_baselines_and_payload_hash(tmp_path, monkeypatch, ol
     assert json.loads(output.read_text())["packages"] == {
         "packsphere-rpm": hashlib.sha256(package.read_bytes()).hexdigest()
     }
+
+
+def test_offline_client_accepts_exactly_the_qualified_baselines():
+    import re
+    from scripts.qualify_rc import BASELINES
+
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / ".github/workflows/ci.yml").read_text()
+    client = (root / "packaging/upgrade-client.sh").read_text()
+    builder = (root / "packaging/check-upgrade.sh").read_text()
+    (matrix,) = re.findall(r"for revision in ([0-9 ]+); do", workflow)
+    (allowed,) = re.findall(r'\[\[ "\$old" =~ (\S+) &&', client)
+    assert matrix.split() == list(BASELINES)
+    assert dict(re.findall(r"^  (\d+)\) baseline=([0-9a-f]{40}) ;;", builder, re.M)) == BASELINES
+    candidate = int((root / "REVISION").read_text())
+    assert all(int(old) < candidate and re.fullmatch(allowed, old) for old in BASELINES)
+    for value in ("326", str(candidate), str(candidate + 1), "0329", "329x", "-1", ""):
+        assert not re.fullmatch(allowed, value)

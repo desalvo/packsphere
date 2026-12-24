@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r330 · Accept the pinned r329 upgrade source in the isolated native client
+
+[c72adec](https://github.com/desalvo/packsphere/actions/runs/51652659562) failed the RPM upgrade probe on the r329 input at packaging/upgrade-client.sh line 11. [b70d795](https://github.com/desalvo/packsphere/actions/runs/51653281407) passed all 1767 general checks with 24 deferred tests verified in dedicated jobs.
+
+The obsolete client expression allowed only 327 and 328. It failed before installing r329. The revised check accepts 327, 328 and 329 and retains the strictly increasing candidate check.
+
+Eight isolated Bash checks passed. The regression test compares the client, the three builder SHAs, workflow and qualification baselines. Repeat all 48 steps before acceptance.
+
+The first run on the expanded interruption and FUSE tests passed the 44 database tests and 14 browser and mount checks. It uses the same old native client. Check the corrected commit and keep the r329 evidence intact.
+
+Earlier entries are historical.
+
 ### r330 · Require process interruption, read-only FUSE and bilingual diagnostic checks
 
 [c72adec](https://github.com/desalvo/packsphere/actions/runs/51652659562) passed both VM scenarios and combined verification, OCI, clients, browser, runtime and PostgreSQL. That run does not cover the added probes.
