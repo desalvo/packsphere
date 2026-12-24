@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r328 · Virtual HA workflow
+
+[Quality and packages](https://github.com/desalvo/packsphere/actions/runs/51580932770) passed all six jobs at `09dc138`. [The local r328 lab](tests/lab/virtual/RESULTS.md) passed both VM scenarios on one host. Direct disk writes continued during loss of connectivity. The new [virtual HA workflow](.github/workflows/ha-virtual.yml) runs a fresh pair for each fault and verifies both reports against the triggering commit and run. The 24 evidence regression checks passed locally. Check both workflows on this checkpoint for the remote result.
+
+[Instructions in English and Italian](tests/lab/virtual/README.md). B16 and B18 still require independent physical hosts, separate control and data networks, and proof that old storage clients are excluded. The supervisor promotes explicitly. Product estimate remains 160/194 (82.5%). No release, deploy or physical shutdown.
+
 ### r328 · Follow-up after the first workflow
 
 r328 follow-up preserves navigation during a workspace or language refresh, restores the initial loading status, isolates anonymous Skopeo authentication and checks revocation for direct SQL and S3 clients.

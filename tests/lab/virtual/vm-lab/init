@@ -1,0 +1,43 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin:/opt/pgserver/pginstall/bin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /dev/shm /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t tmpfs -o size=96M shm /dev/shm
+chmod 1777 /tmp /dev/shm
+case "$(cat /proc/cmdline)" in
+ *psnode=A*) node=A; addr=1;;
+ *psnode=B*) node=B; addr=2;;
+ *) exit 1;;
+esac
+hostname "ps-node-$node"
+echo "BOOT $node $(cat /proc/sys/kernel/random/boot_id)"
+/load-net
+ip link set lo up
+for dev in /sys/class/net/eth*; do
+  nic=${dev##*/}
+  ip link set "$nic" up
+  case "$(cat "$dev/address")" in
+    52:54:00:11:*) ip addr add 10.0.2.15/24 dev "$nic";;
+    52:54:00:22:*) ip addr add "192.168.77.$addr/24" dev "$nic";;
+    *) exit 2;;
+  esac
+done
+ip -4 addr show
+/direct "$node" &
+if [ "$node" = B ]; then
+ (while true; do ping -c1 -W1 192.168.77.1 >/dev/null 2>&1 || true; sleep 1; done) &
+fi
+if [ "$node" = A ]; then mv /seed /work/pg; else rm -rf /seed; fi
+chown -R 1000:1000 /work /lab-password
+if [ -d /work/pg ]; then chmod 700 /work/pg; fi
+chmod 700 /work
+chmod 600 /lab-password
+export NODE=$node
+su -s /bin/sh pg -c "/postgres-node $node" || echo 'POSTGRES_FAILED'
+echo 'STOPPED'
+while true; do sleep 60; done

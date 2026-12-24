@@ -1,0 +1,6 @@
+online A 92a9c6da-24b8-45fb-85fd-a91fa8f0ab24 False
+online B 5a9bb2b0-7b6f-4fed-960e-64c80e2579ff True
+synchronous guest pair ready 16.2
+queue replicated {'jobs_replicated': 2, 'running_id': 1, 'queued_id': 2, 'replay_lsn': '0/30E3A90'}
+old guest stopped, disk available -9 ('A', 657)
+promoted standby

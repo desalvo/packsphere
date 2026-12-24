@@ -1,0 +1,9 @@
+online A 15f91fe5-e670-4dc5-874f-56509f6395c9 False
+online B 6656ce47-921b-482b-bf33-b5b3cfdfa213 True
+synchronous guest pair ready 16.2
+queue replicated {'jobs_replicated': 2, 'running_id': 1, 'queued_id': 2, 'replay_lsn': '0/30E4368'}
+isolated 1 {'seconds_observed': 8.389, 'dropped_frames': [16, 11], 'forwarded_frames': [0, 0], 'both_kernels_and_databases_live': True, 'wait_event': 'SyncRep', 'old_writer_progress': [987, 1021], 'standby_read_only': True, 'no_premature_ack': True, 'lab_promotion_guard_denied': True}
+repaired link, replay acknowledged
+isolated 2 {'seconds_observed': 2.889, 'dropped_frames': [5, 6], 'forwarded_frames': [0, 0], 'both_kernels_and_databases_live': True, 'wait_event': 'SyncRep', 'old_writer_progress': [1067, 1080], 'standby_read_only': True, 'no_premature_ack': True, 'lab_promotion_guard_denied': True}
+old guest stopped, disk available 0 ('A', 1080)
+promoted standby

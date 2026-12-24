@@ -341,6 +341,9 @@
       "Chromium"
     ],
     "direct_clients": "SQL INSERT and LOGIN revoked, Garage PUT denied twice. Existing POSIX handles and physical fencing unverified.",
-    "local_replication_evidence": "docs/validation/r328/postgres-failover.json"
+    "local_replication_evidence": "docs/validation/r328/postgres-failover.json",
+    "virtual_lab": "tests/lab/virtual/RESULTS.md",
+    "virtual_lab_workflow": ".github/workflows/ha-virtual.yml",
+    "physical_fencing_verified": false
   }
 }

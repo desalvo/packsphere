@@ -55,3 +55,9 @@ This creates a third private bucket. Its first key writes generation one, retain
 ## Revoca dei permessi di scrittura diretta
 
 La prova PostgreSQL usa due ruoli privi di privilegi amministrativi. Verifica una sessione già aperta, rifiuta il nuovo accesso del vecchio ruolo e controlla la scrittura del secondo ruolo. L'opzione Garage sopra indicata crea un terzo bucket temporaneo. Alla prima chiave resta solo la lettura. I tentativi di modifica devono fallire con HTTP 403 sia prima sia dopo il subentro della seconda chiave. Il contenuto finale deve corrispondere alla seconda scrittura. La prova non copre transazioni già avviate, account privilegiati, descrittori POSIX aperti o host indipendenti.
+
+## Virtual HA lab · Laboratorio HA virtuale
+
+[CI workflow and local reproduction](virtual/README.md) for private Ethernet partitions, abrupt VM loss, QMP fencing and independent synthetic disk writes. [Local r328 measurements](virtual/RESULTS.md) include limits on physical qualification.
+
+Il [collaudo in CI](virtual/README.md) interrompe la rete Ethernet privata, verifica la perdita di una VM e controlla le scritture dirette su disco sintetico. Le [misure locali r328](virtual/RESULTS.md) riportano i limiti della prova.

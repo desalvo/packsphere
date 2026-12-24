@@ -58,7 +58,10 @@
       "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
       "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected.",
       "Baseline 4b9f8b1 passed five jobs including Rocky post-install verification, signed package tests and 1614 general cases at 78.69% coverage. https://github.com/desalvo/packsphere/actions/runs/51574081812",
-      "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response."
+      "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response.",
+      "Baseline 09dc138 passed all six jobs including PostgreSQL, Chromium, quality and packaging. https://github.com/desalvo/packsphere/actions/runs/51580932770",
+      "Local r328 VM evidence in tests/lab/virtual/RESULTS.md. Two pairs on one physical host, virtual Ethernet isolation, QMP termination and abrupt guest loss. Each recovered two jobs with six audit events and rejected the old lease. Direct writes continued during isolation and stopped on guest loss.",
+      "24 regression checks passed on the evidence validator. The Virtual HA lab workflow requires fresh evidence for the workflow run and commit. Check Actions for execution status. Physical B16 and B18 remain open."
     ]
   },
   {

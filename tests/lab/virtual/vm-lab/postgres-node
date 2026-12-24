@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+cd /work
+export PATH=/bin:/opt/pgserver/pginstall/bin HOME=/work PGDATA=/work/pg TZ=UTC LC_ALL=C
+export LD_LIBRARY_PATH=/opt/pgserver.libs
+umask 077
+export PGUSER=lab PGHOST=/tmp
+if [ "$1" = A ]; then
+  test -s "$PGDATA/PG_VERSION"
+  cat >> "$PGDATA/postgresql.conf" <<'CONFIG'
+listen_addresses='*'
+unix_socket_directories='/tmp'
+wal_level=replica
+hot_standby=on
+wal_retrieve_retry_interval='300ms'
+wal_receiver_status_interval='1s'
+wal_sender_timeout='45s'
+wal_receiver_timeout='45s'
+max_connections=30
+shared_buffers='16MB'
+synchronous_commit='remote_apply'
+CONFIG
+  cat >> "$PGDATA/pg_hba.conf" <<'RULES'
+host  replication lab 192.168.77.2/32 scram-sha-256
+host  packsphere_lab lab 192.168.77.2/32 scram-sha-256
+host  all lab 10.0.2.2/32 scram-sha-256
+RULES
+  pg_ctl -D "$PGDATA" -w -t 100 -l /work/server.log start || { tail /work/server.log; exit 1; }
+  createdb packsphere_lab
+else
+  printf '192.168.77.1:5432:*:lab:%s\n' "$(cat /lab-password)" > /work/.pgpass
+  export PGPASSFILE=/work/.pgpass
+  until pg_isready -t 10 -h 192.168.77.1 -U lab -d packsphere_lab -q; do sleep 1; done
+  until psql -h 192.168.77.1 -U lab -d packsphere_lab -Atc 'SELECT true' >/dev/null 2>&1; do sleep 1; done
+  echo 'SEEDING'
+  pg_basebackup -h 192.168.77.1 -U lab -D "$PGDATA" -R -X stream -c fast -w
+  pg_ctl -D "$PGDATA" -w -t 100 -l /work/server.log start || { tail /work/server.log; exit 1; }
+fi
+echo "POSTGRES_READY $1"
+exec tail -f /work/server.log
