@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r329 · Archive the verified PackSphere 0.1.0 r329 release candidate
+
+[ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) — All 13 jobs passed including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts. Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment.
+
+Check [RC qualification](docs/RC.md) on any later commit. Earlier records below are historical.
+
 ### r329 · Check PostgreSQL acknowledgement against the actual enqueue transaction
 
 [85403da](https://github.com/desalvo/packsphere/actions/runs/51613592783) — Kubernetes passed with the Service created first. API, queue and outbox rolled out successfully. The replacement API pod preserved the private payload, quota and range accounting. Docker, Podman, Chromium, both VM scenarios, OCI and 1758 general tests at 79.36% coverage also passed. The isolated PostgreSQL drill stopped at its global flush comparison before checking the actual row. That global position may include unrelated WAL. The revised drill checks the submitting transaction ID, replay advancement, visibility and uniqueness immediately after acknowledgement, with no grace period. The next synchronous write must cover the original global position before any lease is claimed. Two local PostgreSQL 16.2 failover drills passed, each preserving two jobs and rebuilding a standby. Repeat the full CI including all 32 native steps on this source.

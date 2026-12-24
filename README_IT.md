@@ -1,5 +1,7 @@
 # PackSphere 0.1.0-r329 · 24 dicembre 2026
 
+I 13 job di [GitHub Actions](https://github.com/desalvo/packsphere/actions/runs/51614273500) sono passati sul commit [ca95f7c](https://github.com/desalvo/packsphere/commit/ca95f7cc7ad4953504be4ed05dd1c929f13482d0). La verifica indipendente ha riprodotto i 12 rapporti e confermato i digest dei tre pacchetti. Le firme APT e DNF valgono per il laboratorio. Nessuna pubblicazione o attivazione in produzione. [Rapporto RC](docs/validation/r329/RESULTS.md)
+
 Il canale rc richiede il superamento della [qualificazione](docs/RC.md) sul commit scelto. Controllare il risultato della CI e i digest dei pacchetti prima dell’installazione. Restano validi il laboratorio HA virtuale e le integrazioni commerciali in sandbox. Consultare le [istruzioni di aggiornamento](docs/OPERATIONS_R329_IT.md).
 
 ## PackSphere 0.1.0-r328 · 24 dicembre 2026

@@ -213,5 +213,12 @@
   },
   "r327_note": "Superseding validation for individual B items is recorded under r327_update in DEVELOPMENT_BACKLOG.json. Historical capability notes reflect their original check dates.",
   "r328_note": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives.",
-  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
+  "r329_rc": {
+    "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51614273500",
+    "reports": "docs/validation/r329/RESULTS.md",
+    "channel": "rc",
+    "production_authorized": false
+  }
 }

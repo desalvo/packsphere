@@ -1,0 +1,44 @@
+{
+  "scope": "isolated processes on one host",
+  "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+  "run_id": "51614273500",
+  "completed": "2026-12-24T15:26:52.733210+00:00",
+  "path": [
+    "origin",
+    "alternate",
+    "rebuilt"
+  ],
+  "events": [
+    {
+      "generation": 1,
+      "fence_checks": 30,
+      "capture_seconds": 0.7323,
+      "rto_seconds": 2.3481,
+      "acknowledged_objects": 2,
+      "recovered_objects": 2,
+      "rpo_lost_writes": 0,
+      "new_writes_verified": 2
+    },
+    {
+      "generation": 2,
+      "fence_checks": 36,
+      "capture_seconds": 0.8296,
+      "rto_seconds": 3.2826,
+      "acknowledged_objects": 4,
+      "recovered_objects": 4,
+      "rpo_lost_writes": 0,
+      "new_writes_verified": 2
+    }
+  ],
+  "rto_budget_seconds": 180,
+  "rpo_budget_lost_writes": 0,
+  "write_mode": "quiesced",
+  "bucket_profile": "Garage native",
+  "checks": [
+    "consistent_capture",
+    "postgres_restore",
+    "s3_restore",
+    "config_restore",
+    "reentry_test"
+  ]
+}

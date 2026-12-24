@@ -1,5 +1,7 @@
 # PackSphere 0.1.0-r329
 
+All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. [RC evidence](docs/validation/r329/RESULTS.md)
+
 **Documentation:** [12 complete PDF manuals (Italian / English)](docs/MANUALS.md) · [User guide IT](docs/PackSphere-USER-IT.pdf) · [Administrator guide IT](docs/PackSphere-ADMIN-IT.pdf) · [Deployment guide IT](docs/PackSphere-DEPLOYMENT-IT.pdf) · [Developer guide EN](docs/PackSphere-DEVELOPER-EN.pdf)
 
 The `docs/.pdf-parts/` directory holds internal reconstruction fragments only. All full PDF manuals are directly available in `docs/`.

@@ -649,5 +649,12 @@
   "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit.",
   "r328_ha_decision": "The original model includes hardware validation for comparison. From 2026-12-24, virtual HA satisfies the RC and production requirements in B16 and B18. Physical tests are optional. See tests/lab/virtual/README.md. No change to v1 points or weights.",
   "r328_qualification": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives.",
-  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
+  "r329_rc": {
+    "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51614273500",
+    "reports": "docs/validation/r329/RESULTS.md",
+    "channel": "rc",
+    "production_authorized": false
+  }
 }

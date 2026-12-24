@@ -1,5 +1,9 @@
 ## PackSphere 0.1.0-r329 · RC
 
+All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts. [Reports](validation/r329/RESULTS.md)
+
+## PackSphere 0.1.0-r329 · RC
+
 The rc channel now requires [RC qualification](RC.md) on the exact commit. Check the CI job and package digests before installation. Virtual HA and simulated commerce remain the agreed scope. See the [upgrade notes](OPERATIONS_R329_EN.md).
 
 Product estimate 85.7%. 166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.

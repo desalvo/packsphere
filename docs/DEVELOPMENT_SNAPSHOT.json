@@ -378,5 +378,12 @@
       }
     }
   },
-  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run."
+  "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
+  "r329_rc": {
+    "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51614273500",
+    "reports": "docs/validation/r329/RESULTS.md",
+    "channel": "rc",
+    "production_authorized": false
+  }
 }

@@ -1,0 +1,28 @@
+{
+  "release": "0.1.0-r329",
+  "channel": "rc",
+  "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+  "run_id": "51614273500",
+  "package_sha256": {
+    "packsphere-deb/packsphere_0.1.0-329_amd64.deb": "3eaf8ab00ce3001a0bce207e1e7a95c7ddd439612be26813c1c7296bc69abb39",
+    "packsphere-debian13/packsphere-debian13.deb": "2a9bbc30bbe56cdb78ec4c2415159d8709b3dee58c1b1751554924534c80d809",
+    "packsphere-rpm/packsphere-0.1.0-329.x86_64.rpm": "886f863808ab7a2295f43963ef887ebc54c936261894f5d9ad3fdaaefda108fc"
+  },
+  "evidence_sha256": {
+    "ha-evidence.json": "b172076f6c2e9517e64a657b4937f4fd9594720985d355f4f641b3f6771aafe4",
+    "dr-evidence.json": "f95d8f84ae337be0e3f4544a9ffc09843a8bcd2a1c14f23188830c27ae2417bc",
+    "crash.json": "601774644842508a4aec8690210842b60b807bff7c8a743e028995b56b682c90",
+    "fence.json": "71ff07557fbea97fb6ad794bf536fa2594b7e3468a74168291d828cbd7aa4db3",
+    "site-recovery.json": "f17f866d59c9983c96ebb193d31e12b01bd168658f2e8ff509032adf3f4f4508",
+    "conformance.json": "ba96e1dbd150c926f0b4847729293e0e514f06093344d160ef51c6b1b8e107ec",
+    "oci-clients.json": "eae438fd39e4dc2071ebe60c0cd810d6ec3d76f5238d3ba5abea6a2aac613eae",
+    "runtime.json": "aaa871c91624c2b8bc87b71e2ce8738807e41ec2b6adbf6fdc09fc87d61d65b7",
+    "packsphere-upgrade-deb-r327.json": "08aa395796e00a7cd4231f3b2727712eb55877ad0b070ed2bbb976df3351257d",
+    "packsphere-upgrade-deb-r328.json": "cacf0a008239171e47c08d576dbfc7793e5476ef4a8e4624271eeee6c94d15be",
+    "packsphere-upgrade-rpm-r327.json": "981844f08237552268c67a3794f7e3eed385dccbc7bcb0004e6e90a448c5155e",
+    "packsphere-upgrade-rpm-r328.json": "0306ef86ee12a17152cc7d50c2cc55c91c9b91e97574f277172a85e30e5a91c2"
+  },
+  "commerce": "sandbox",
+  "ha": "virtual",
+  "production_authorized": false
+}

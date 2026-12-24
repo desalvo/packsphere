@@ -1,0 +1,65 @@
+{
+  "before": {
+    "jobs_replicated": 2,
+    "queued_id": 2,
+    "replay_lsn": "0/30E3988",
+    "running_id": 1
+  },
+  "completed": "2026-12-24T15:25:30.233741+00:00",
+  "data_link": "private virtual Ethernet, separate per-guest management adapters",
+  "guest_boot_ids": [
+    "398a7f82-5560-4e00-9f4d-083f6d6b8861",
+    "660cd6f2-543a-4b33-9d58-feb03bf15fc8"
+  ],
+  "loss_to_manual_promotion_seconds": 1.375,
+  "mode": "crash",
+  "pgdata": "ephemeral guest memory",
+  "physical_fencing_tested": false,
+  "physical_hosts": 1,
+  "postgres": "16.2",
+  "queue": {
+    "artificial_expiry": true,
+    "attempts": [
+      2,
+      1
+    ],
+    "audit_events_verified": 6,
+    "duplicate_finish_denied": true,
+    "expiry_method": "Scoped SQL backdate after promotion and live lease check",
+    "jobs_completed": 2,
+    "jobs_preserved": 2,
+    "lease_seconds": 180,
+    "live_lease_blocked_admission": true,
+    "new_publication_guard_passed": true,
+    "publication_performed": false,
+    "replacement_lease_distinct": true,
+    "stale_actions_denied": [
+      "renew",
+      "finish",
+      "publication_guard"
+    ]
+  },
+  "replication": "remote_apply",
+  "result": "pass",
+  "run_attempt": "1",
+  "run_id": "51614273500",
+  "source_sha": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+  "started": "2026-12-24T15:25:19.498786+00:00",
+  "switch_forwarded_frames": [
+    23723,
+    933
+  ],
+  "writer_exclusion": {
+    "B_counter_range": [
+      1,
+      3
+    ],
+    "exclusive_lock_held_before": true,
+    "exclusive_lock_released_after": true,
+    "guest_control_port_closed": true,
+    "last_A_counter": 23,
+    "mode": "SIGKILL owned guest",
+    "process_return_code": -9,
+    "quiet_seconds": 1.2
+  }
+}
