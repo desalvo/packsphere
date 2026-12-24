@@ -10,13 +10,38 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
-    "quality": 1758,
-    "database": 37,
+    "quality": 1766,
+    "database": 44,
     "registry": 5,
     "storage": 2,
     "restore": 1,
-    "browser": 12,
+    "browser": 14,
 }
+
+
+# Require these specific probes even if the group totals grow.
+REQUIRED_CASES = {
+    "database": {
+        "test_quota_postgres": [
+            *[
+                f"test_writer_process_interruption[{phase}]"
+                for phase in ("file", "directory", "before_commit", "after_commit", "after_outcome")
+            ],
+            *[f"test_worker_process_interruption[{phase}]" for phase in ("delivered", "retry")],
+        ]
+    },
+    "browser": {
+        "browser_dashboard": [
+            "test_operator_diagnostic_catalog",
+            "test_navigation_and_error_catalog_in_both_languages",
+        ],
+        "browser_mirror_report": ["test_real_webdav_oci_client[True]"],
+    },
+}
+
+
+def case_id(module, name):
+    return hashlib.sha256(f"tests.{module}::{name}".encode()).hexdigest()
 
 
 def require(condition, reason):
@@ -67,6 +92,9 @@ def validate_group(group, report):
         all(re.fullmatch("[0-9a-f]{64}", d) for d in all_cases) and len(set(all_cases)) == len(all_cases),
         "invalid case fingerprints",
     )
+    for module, names in REQUIRED_CASES.get(group, {}).items():
+        for name in names:
+            require(case_id(module, name) in report["passed"].get(module, []), "missing required case " + name)
     return set(passed)
 
 

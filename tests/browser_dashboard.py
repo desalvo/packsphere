@@ -395,3 +395,31 @@ def test_navigation_and_error_catalog_in_both_languages(page):
         diagnostics.append(messages)
     for en, it in zip(*diagnostics):
         assert en != it and "private diagnostic" not in en + it
+
+
+def test_operator_diagnostic_catalog(page, local_server):
+    import re
+    from pathlib import Path
+    from packsphere.db import GlobalJob, make_engine, session_factory
+
+    source = (Path(__file__).parents[1] / "packsphere/static/site.js").read_text()
+    hints = source.split("const hints={", 1)[1].split("};", 1)[0]
+    entries = re.findall(r"'([^']+)':t\('([^']+)','([^']+)'\)", hints)
+    assert len(entries) == hints.count(":t(") and len(entries) >= 15
+    factory = session_factory(make_engine(local_server[1]))
+    with factory.begin() as db:
+        db.add(GlobalJob(kind="backup", payload="{}", status="failed", last_error="private diagnostic"))
+    visit(page, "operations")
+    for lang in (0, 1):
+        if lang:
+            page.locator("#language").click()
+        expect(page.locator("#view")).to_contain_text(("Inspect server logs", "Controlla i log del server")[lang])
+        expect(page.locator("#view")).not_to_contain_text("private diagnostic")
+        for key, en, it in entries:
+            assert en and it and en != it
+            page.route("**/api/admin/metrics", lambda route: route.fulfill(status=409, json={"detail": key}), times=1)
+            page.locator("#reload").click()
+            expect(page.locator("#message")).to_have_text((en, it)[lang] + " (HTTP 409)")
+            expect(page.locator("#activity")).to_be_hidden()
+        page.locator("#reload").click()
+        expect(page.locator("#view .panel").first).to_be_visible()

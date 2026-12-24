@@ -36,3 +36,11 @@ The [check matrix](PRODUCT_ACCEPTANCE.json) lists required test modules. The wor
 Il modello storico conserva tutti i 194 punti. La r330 raggiunge una stima del **91,1%**, con 176,65 punti e 17,35 residui. Di questi, 7 riguardano il collaudo fisico facoltativo, 5 lo storage S3 nativo dei repository e 4,25 i servizi commerciali reali. Restano 1,10 punti per la rotazione dei firmatari, le interruzioni durante le scritture, i mount del kernel e la diagnostica esterna.
 
 Nel laboratorio locale sono passati tutti i 17 casi rinviati dalla suite generale. I ripristini su un solo host non hanno perso scritture confermate. La prova della r330 sulle VM, i 48 passaggi di aggiornamento nativo e la qualificazione del commit richiedono la CI. Per installare e gestire le anomalie consultare la [guida operativa](OPERATIONS_R330_IT.md). Nessuna pubblicazione o attivazione commerciale è inclusa.
+
+## Additional acceptance tests
+
+A fresh PostgreSQL schema isolates each interruption. The parent waits for a checkpoint in its own child, verifies that exclusive capture cannot start, terminates the child and waits for PostgreSQL to release the lock. The upload checkpoints follow file and directory fsync, the business audit flush, commit and final HTTP outcome. A new API instance checks data visibility, ledger and outbox cardinality, missing outcomes and duplicate review. Separate workers stop after a successful delivery flush or a retry flush. Their next run must recover one pending row exactly once.
+
+The browser job requires a real read-only FUSE mount on a temporary runner path, including a scoped directory listing, read, seek, refused unlink and unmount. The console test exercises each configured server error hint in English and Italian and checks that unknown diagnostics remain private. The qualification job requires the specific case identifiers independently of job totals.
+
+Le nuove prove interrompono solo i processi figli del laboratorio. Controllano cinque punti della scrittura HTTP e due transizioni del worker, il recupero del lock e la verifica delle operazioni sospese. La CI richiede anche il mount FUSE in sola lettura su una directory temporanea e le traduzioni dei messaggi diagnostici. Nessun sistema fisico viene spento.

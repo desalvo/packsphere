@@ -17,6 +17,8 @@ def sample(monkeypatch):
     for group in gate.GROUPS:
         modules = {item.split("/")[1] for items in matrix.values() for item in items if item.startswith(group + "/")}
         passed = {module: [hashlib.sha256((group + module).encode()).hexdigest()] for module in modules}
+        for module, names in gate.REQUIRED_CASES.get(group, {}).items():
+            passed[module].extend(gate.case_id(module, name) for name in names)
         monkeypatch.setitem(gate.GROUPS, group, 1)
         reports[group] = dict(group=group, source_sha="1" * 40, run_id="12", passed=passed, skipped=[])
     reports["quality"]["skipped"] = [next(iter(reports["database"]["passed"].values()))[0]]
@@ -83,3 +85,14 @@ def test_original_weighted_scope_and_current_score():
     earned = sum(row["weight"] * row["completion"] for row in items)
     assert model["raw_points"] == {"total": 194, "earned": earned}
     assert model["estimate_percent"] == round(100 * earned / 194, 1)
+
+
+def test_group_total_cannot_replace_the_mount_or_crash_probes(monkeypatch):
+    for group, modules in gate.REQUIRED_CASES.items():
+        for module, names in modules.items():
+            for name in names:
+                reports = sample(monkeypatch)
+                cases = reports[group]["passed"][module]
+                cases[cases.index(gate.case_id(module, name))] = "e" * 64
+                with pytest.raises(ValueError, match="missing required case"):
+                    gate.verify(reports)

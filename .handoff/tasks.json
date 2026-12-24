@@ -189,9 +189,13 @@
   {
     "id": "PS-13",
     "title": "Qualify r330 in GitHub Actions and archive exact-source evidence",
-    "status": "pending",
+    "status": "in_progress",
     "evidence": [
-      "Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329."
+      "Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.",
+      "[c72adec](https://github.com/desalvo/packsphere/actions/runs/51652659562) passed both VM scenarios and combined verification, OCI, clients, browser, runtime and PostgreSQL. That run does not cover the added probes.",
+      "Local PostgreSQL passed 44 checks including seven abrupt child terminations. Exclusive capture stayed blocked at each interruption point. Recovery respected commit boundaries, recorded one review per missing outcome and retried pending outbox work once.",
+      "Chromium exercised every configured error hint in English and Italian. Both loopback client tests passed without FUSE. Require the actual FUSE probe on the Ubuntu runner and check the exact case hashes. No runtime or schema change.",
+      "Virtual HA meets the agreed requirement. Keep real transactions, release publication and deployment disabled. Check RC qualification on the new commit."
     ]
   }
 ]

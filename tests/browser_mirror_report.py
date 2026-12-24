@@ -118,7 +118,8 @@ def test_authenticated_mirror_download(local_server):
             browser.close()
 
 
-def test_real_webdav_oci_client(local_server):
+@pytest.mark.parametrize("kernel", [False, True] if os.getenv("PACKSPHERE_TEST_FUSE") == "1" else [False])
+def test_real_webdav_oci_client(local_server, tmp_path, kernel):
     """Use a separate DAV process with a scoped, revocable credential over TCP."""
     import hashlib
     from pathlib import Path
@@ -176,5 +177,45 @@ def test_real_webdav_oci_client(local_server):
     assert invoke("cat", "lab:" + path).stdout == payload
     assert invoke("deletefile", "lab:" + path).returncode != 0
     assert invoke("cat", "lab:" + path).stdout == payload
+    if kernel:
+        # Keep the mount confined to this unprivileged user and the disposable fixture.
+        import errno
+
+        mount = tmp_path / "dav"
+        mount.mkdir(mode=0o700)
+        unmount = shutil.which("fusermount3") or shutil.which("fusermount")
+        assert unmount and Path("/dev/fuse").is_char_device()
+        env["HOME"] = str(tmp_path)
+        with subprocess.Popen(  # noqa: S603 - resolved rclone and a disposable loopback mount
+            [rclone, "mount", "lab:", str(mount), "--read-only", "--vfs-cache-mode", "off", "--poll-interval", "0"],
+            env=env,
+            stdout=subprocess.DEVNULL,
+        ) as process:
+            try:
+                deadline = time.monotonic() + 20
+                while not mount.is_mount():
+                    assert process.poll() is None and time.monotonic() < deadline
+                    time.sleep(0.1)
+                assert [entry.name for entry in mount.iterdir()] == ["project"]
+                assert not (mount / "project" / "uploads").exists()
+                with (mount / path).open("rb") as stream:
+                    assert stream.read() == payload
+                    stream.seek(3)
+                    assert stream.read(8) == payload[3:11]
+                with pytest.raises(OSError) as exc:
+                    (mount / path).unlink()
+                assert exc.value.errno in {errno.EROFS, errno.EACCES, errno.EPERM}
+                assert (mount / path).read_bytes() == payload
+            finally:
+                if mount.is_mount():
+                    subprocess.run([unmount, "-u", str(mount)], timeout=10, check=False)  # noqa: S603 - only this test's mount
+                if process.poll() is None:
+                    process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+        assert not mount.is_mount()
     assert httpx.delete(tokens + "/" + str(token["id"]), trust_env=False, headers=headers).status_code == 200
     assert invoke("cat", "lab:" + path).returncode != 0

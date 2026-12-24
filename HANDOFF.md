@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r330 · Require process interruption, read-only FUSE and bilingual diagnostic checks
+
+[c72adec](https://github.com/desalvo/packsphere/actions/runs/51652659562) passed both VM scenarios and combined verification, OCI, clients, browser, runtime and PostgreSQL. That run does not cover the added probes.
+
+Local PostgreSQL passed 44 checks including seven abrupt child terminations. Exclusive capture stayed blocked at each interruption point. Recovery respected commit boundaries, recorded one review per missing outcome and retried pending outbox work once.
+
+Chromium exercised every configured error hint in English and Italian. Both loopback client tests passed without FUSE. Require the actual FUSE probe on the Ubuntu runner and check the exact case hashes. No runtime or schema change.
+
+Virtual HA meets the agreed requirement. Keep real transactions, release publication and deployment disabled. Check RC qualification on the new commit.
+
+Earlier entries are historical.
+
 ### r330 · Validate the r330 product matrix and harden job review, audit, monitoring and upgrades
 
 The [r330 product assessment](docs/PRODUCT_STATUS_R330.md) records 176.65 of 194 planning points (91.1%). Local checks covered all 65 objectives, including all 17 deferred cases. Read the [operations guide](docs/OPERATIONS_R330_EN.md) for job review and alerts. Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.
