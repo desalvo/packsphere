@@ -2,11 +2,21 @@
 # Only run in an ephemeral CI runner after installing the freshly built package.
 set -euo pipefail
 revision="$(cat REVISION)"
+python3 -I - <<'PY'
+from pathlib import Path
+expected = Path("LICENSE").read_bytes()
+installed = Path("/opt/packsphere/LICENSE").read_bytes()
+if not expected or installed != expected:
+    raise SystemExit("Packaged EUPL-1.2 license differs from the source")
+docs = Path("/usr/share/doc/packsphere/LICENSE")
+if docs.exists() and docs.read_bytes() != expected:
+    raise SystemExit("Documentation license differs from the source")
+print("Verified EUPL-1.2 at /opt/packsphere/LICENSE, documentation copy present:", docs.exists())
+PY
 sandbox="$(mktemp -d)"
 cd "$sandbox"
-test -s /usr/share/doc/packsphere/LICENSE
-test -x /usr/bin/packsphere
-test -e /opt/packsphere/migrations/0013_storage_integration.sql
+test -x /usr/bin/packsphere || { echo 'Missing PackSphere launcher' >&2; exit 1; }
+test -s /opt/packsphere/migrations/0013_storage_integration.sql || { echo 'Missing migration 0013' >&2; exit 1; }
 /opt/packsphere/venv/bin/packsphere-storage-metering-worker --help >/dev/null
 PACKSPHERE_JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 export PACKSPHERE_JWT_SECRET PACKSPHERE_PORT=18473

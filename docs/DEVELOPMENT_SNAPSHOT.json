@@ -243,8 +243,8 @@
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "passed for c9daa7e",
-    "CI_run_id": 51571778828,
+    "CI_latest_quality": "quality passed, Rocky post-install check failed for dd521d4",
+    "CI_run_id": 51573239990,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -292,6 +292,12 @@
       "apt",
       "rpm"
     ],
-    "local_replication_evidence": "docs/validation/r327/postgres-failover.json"
+    "local_replication_evidence": "docs/validation/r327/postgres-failover.json",
+    "rocky_lab": {
+      "base_commit": "dd521d43ca09452f0e1e60572058c93a576e1274",
+      "dnf_installed": true,
+      "post_install_passed": false,
+      "followup": "Inspect the workflow on the license update."
+    }
   }
 }

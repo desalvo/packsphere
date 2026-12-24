@@ -53,7 +53,7 @@
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso.",
       "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata.",
       "r327_update": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
-      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools. A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
+      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic."
     },
     {
       "id": "B05",
@@ -417,7 +417,7 @@
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
       "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
-      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools. A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
+      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic."
     },
     {
       "id": "B37",
@@ -439,7 +439,8 @@
       "finding": "LICENSE è un avviso con link e dichiara esplicitamente che il testo completo va incluso prima della release pubblica.",
       "evidence": "LICENSE; .github/workflows/ci.yml",
       "acceptance": "Includere nella distribuzione il testo di licenza richiesto dal progetto e verificarne presenza nel sorgente e negli artefatti.",
-      "r327_update": "Full EUPL-1.2 text in source, sdist and installed wheel. Dockerfile and native package stage also copy it."
+      "r327_update": "Full EUPL-1.2 text in source, sdist and installed wheel. Dockerfile and native package stage also copy it.",
+      "r327_minimal_install": "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected."
     },
     {
       "id": "B39",

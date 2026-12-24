@@ -18,6 +18,8 @@ gpgkey=file:///lab.asc
 EOF
 dnf -y --setopt=reposdir=/tmp/lab-repos install packsphere
 rpm -q packsphere
+echo 'Checking installed package against the RPM manifest'
 rpm -V packsphere
+echo 'RPM manifest verified. Checking installed files and service'
 bash smoke.sh
 echo 'Rocky DNF, signed metadata, signed RPM, CLI and API passed'

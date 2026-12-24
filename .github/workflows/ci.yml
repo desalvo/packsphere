@@ -105,6 +105,7 @@ jobs:
             # installs the lab-signed copy via DNF with dependency checks enabled.
             sudo rpm --nodeps -i dist/*.rpm
           fi
+          cmp LICENSE /usr/share/doc/packsphere/LICENSE
           bash packaging/smoke.sh
           bash packaging/check-repository.sh dist/*.${{ matrix.format }}
       - uses: actions/upload-artifact@v4

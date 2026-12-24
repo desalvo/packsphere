@@ -54,7 +54,9 @@
       "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit.",
       "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools.",
       "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
-      "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
+      "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result.",
+      "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
+      "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected."
     ]
   }
 ]

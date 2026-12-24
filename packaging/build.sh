@@ -22,6 +22,8 @@ done
 find "$base/venv" -type d -name __pycache__ -prune -exec rm -rf {} +
 sed -i "s|$base|/opt/packsphere|g" "$base/venv/pyvenv.cfg"
 install -Dm644 LICENSE "$stage/usr/share/doc/packsphere/LICENSE"
+# Minimal RPM installs may omit /usr/share/doc. Keep the full license with the app.
+install -Dm644 LICENSE "$base/LICENSE"
 install -Dm644 scripts/migrate_postgres.py "$base/scripts/migrate_postgres.py"
 install -d "$base/migrations"
 install -m644 migrations/*.sql "$base/migrations/"

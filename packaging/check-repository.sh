@@ -88,8 +88,9 @@ else
             --mount "type=bind,src=$(cat snapshot),dst=/repo,readonly" \
             --mount "type=bind,src=$work/public/lab.asc,dst=/lab.asc,readonly" \
             --mount "type=bind,src=$scripts/../REVISION,dst=/lab/REVISION,readonly" \
+            --mount "type=bind,src=$scripts/../LICENSE,dst=/lab/LICENSE,readonly" \
             --mount "type=bind,src=$scripts/smoke.sh,dst=/lab/smoke.sh,readonly" \
             --mount "type=bind,src=$scripts/rocky-client.sh,dst=/lab/rocky-client.sh,readonly" \
-            -w /lab rockylinux/rockylinux:10.2 bash rocky-client.sh
+            -w /lab rockylinux/rockylinux:10.2@sha256:827d37bc128288ccf160ee318bb3cb92d591164cb217e92f8bc61e3982ae1834 bash rocky-client.sh
     fi
 fi
