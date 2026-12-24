@@ -32,7 +32,7 @@ def test_private_image_clients(tmp_path, private_registry):
     creds.touch(mode=0o600)
     password = "StrongPassword123!"
     encoded = base64.b64encode(f"admin:{password}".encode()).decode()
-    creds.write_text(json.dumps({"auths": {registry: {"auth": encoded}}}))
+    creds.write_text(json.dumps({"auths": {}}))
     env = {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
@@ -41,7 +41,7 @@ def test_private_image_clients(tmp_path, private_registry):
         "NO_PROXY": "127.0.0.1",
     }
 
-    def run(*args, separate_env=None, output=subprocess.PIPE):
+    def run(*args, separate_env=None, output=subprocess.PIPE, stdin=None):
         binary = shutil.which(args[0])
         assert binary
         result = subprocess.run(  # noqa: S603 - fixed programs on disposable CI runner
@@ -50,6 +50,7 @@ def test_private_image_clients(tmp_path, private_registry):
             env=separate_env or env,
             timeout=120,
             stdout=output,
+            input=stdin,
             stderr=subprocess.PIPE,
             check=False,
         )
@@ -82,6 +83,8 @@ def test_private_image_clients(tmp_path, private_registry):
     run("sudo", "-n", "mkdir", str(docker_ca))
     try:
         run("sudo", "-n", "install", "-m", "0644", str(ca), str(docker_ca / "ca.crt"))
+        run("docker", "login", "--username", "admin", "--password-stdin", registry, stdin=(password + "\n").encode())
+        assert registry in json.loads(creds.read_bytes())["auths"]
         run("docker", "image", "import", "rootfs.tar", first)
         inspect = ("docker", "image", "inspect", "--format", "{{json .RootFS.Layers}}", first)
         layers = json.loads(run(*inspect))

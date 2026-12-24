@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r328 · Challenge HTTPS registry clients at login and require separate repository grants
+
+[ab35355](https://github.com/desalvo/packsphere/actions/runs/51595801855) — CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced. Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs.
+
+Check the workflow on the commit containing this checkpoint for the latest evidence. Keep the early channel.
+
 ### r328 · Site recovery, OCI and native upgrades
 
 The [previous workflow](https://github.com/desalvo/packsphere/actions/runs/51592525031) passed all six jobs on `356851a`. The current workflow adds the following evidence for the triggering commit. Check the corresponding job result before accepting a report.

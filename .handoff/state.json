@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "356851aa2248164e771b3daf0749864caff0e10c",
+  "baseline_source_commit": "ab353553aa0d3cc4ad6bf96015185fd3f1017dd6",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Rehearse site recovery, run the OCI Distribution suite and test native package upgrades with rollback.",
+  "summary": "Challenge HTTPS registry clients at login and require separate repository grants",
   "progress_percent": 82.5,
   "progress_basis": "160 of 194 planning points, v1 weights across 24 capabilities and 41 objectives. The historical scope includes optional physical tests. Accepting virtual HA for release adds no implementation points.",
-  "ci_status": "Baseline 356851a passed all six general jobs and three virtual HA jobs. https://github.com/desalvo/packsphere/actions/runs/51592525031 and https://github.com/desalvo/packsphere/actions/runs/51592525074 Check Quality and packages on the new commit for DR, registry and native upgrade results.",
+  "ci_status": "ab35355 https://github.com/desalvo/packsphere/actions/runs/51595801855 CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced. Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs. Check the workflow on this checkpoint for fresh evidence.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -66,7 +66,10 @@
     "Baseline 356851a passed all six general jobs and three virtual HA jobs. https://github.com/desalvo/packsphere/actions/runs/51592525031 and https://github.com/desalvo/packsphere/actions/runs/51592525074",
     "The live DR rehearsal exposed a capture that refused its own unfinished set. The producer now verifies the contents before publication while readers still reject the incomplete marker.",
     "The upstream suite found four failing checks on missing tags and upload status. Corrected lookup semantics and the requested Bearer scope for resumable uploads. Validate all four categories again on the candidate.",
-    "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI."
+    "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI.",
+    "ab35355 https://github.com/desalvo/packsphere/actions/runs/51595801855",
+    "CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced.",
+    "Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

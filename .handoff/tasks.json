@@ -101,7 +101,10 @@
       "Baseline 356851a passed all six general jobs and three virtual HA jobs. https://github.com/desalvo/packsphere/actions/runs/51592525031 and https://github.com/desalvo/packsphere/actions/runs/51592525074",
       "The live DR rehearsal exposed a capture that refused its own unfinished set. The producer now verifies the contents before publication while readers still reject the incomplete marker.",
       "The upstream suite found four failing checks on missing tags and upload status. Corrected lookup semantics and the requested Bearer scope for resumable uploads. Validate all four categories again on the candidate.",
-      "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI."
+      "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI.",
+      "ab35355 https://github.com/desalvo/packsphere/actions/runs/51595801855",
+      "CI passed the four Distribution 1.1.1 categories (73 passed and six expected conditional skips), browser and PostgreSQL. The two cold restores recovered 2/2 and 4/4 objects in 2.2504 s and 2.3572 s on one runner with writes quiesced.",
+      "Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs."
     ]
   },
   {

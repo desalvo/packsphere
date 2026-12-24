@@ -290,3 +290,19 @@ def test_real_skopeo_private_and_public(private_registry, tmp_path):
         for entry in (manifest, layer, config):
             digest = entry["digest"][7:]
             assert (tmp_path / name / "blobs" / "sha256" / digest).read_bytes() == (blobs / digest).read_bytes()
+
+
+def test_registry_login_does_not_grant_repository_access(private_registry):
+    registry, _, client = private_registry
+    for request in (client.get, client.head):
+        ping = request("/v2/", headers={"Host": "untrusted.invalid"})
+        assert ping.status_code == 401
+        assert ping.headers["WWW-Authenticate"] == f'Bearer realm="https://{registry}/auth/token",service="packsphere"'
+    assert client.get("/auth/token").status_code == 401
+    assert client.get("/auth/token", auth=("admin", "incorrect")).status_code == 401
+    login = client.get("/auth/token", params={"service": "packsphere"}, auth=("admin", "StrongPassword123!"))
+    headers = {"Authorization": "Bearer " + login.json()["token"]}
+    assert client.get("/v2/", headers=headers).status_code == 200
+    assert client.get("/v2/demo/tools/tags/list", headers=headers).status_code == 403
+    assert client.post("/v2/demo/tools/blobs/uploads/", headers=headers).status_code == 403
+    assert client.get("/v2/", headers={"Authorization": "Bearer invalid"}).status_code == 401

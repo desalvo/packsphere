@@ -1780,24 +1780,25 @@ def create_app(settings=None):
     @app.get("/auth/token")
     def oci_token(request: Request, service: str = "packsphere", scope: str = ""):
         """Exchange HTTP Basic user credentials for a repository-scoped short-lived OCI Bearer JWT."""
-        if service != "packsphere" or not scope.startswith("repository:"):
+        if service != "packsphere" or (scope and not scope.startswith("repository:")):
             raise HTTPException(400, "Unsupported service or scope")
-        try:
-            name, actions = scope[len("repository:") :].rsplit(":", 1)
-            slug, project = name.split("/", 1)
-            allowed = set(actions.split(","))
-            if (
-                not allowed
-                or not allowed <= {"pull", "push"}
-                or not re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", project)
-            ):
-                raise ValueError("Invalid action or project")
-        except ValueError:
-            raise HTTPException(400, "Invalid repository scope") from None
+        if scope:
+            try:
+                name, actions = scope[len("repository:") :].rsplit(":", 1)
+                slug, project = name.split("/", 1)
+                allowed = set(actions.split(","))
+                if (
+                    not allowed
+                    or not allowed <= {"pull", "push"}
+                    or not re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", project)
+                ):
+                    raise ValueError("Invalid action or project")
+            except ValueError:
+                raise HTTPException(400, "Invalid repository scope") from None
         auth = request.headers.get("authorization", "")
         # Some clients consult the registry-wide challenge even for public pulls.
         # This marker cannot authenticate as a user or pass the private OCI issuer check.
-        if (not auth and allowed == {"pull"} and SLUG.fullmatch(slug)
+        if (scope and not auth and allowed == {"pull"} and SLUG.fullmatch(slug)
                 and (public_tenant := oci_lookup(slug)) is not None
                 and public_pull_allowed(store, public_tenant, project)):
             issued = datetime.now(timezone.utc)
@@ -1822,16 +1823,20 @@ def create_app(settings=None):
             user = session.scalar(select(User).where(User.username == username))
             if not user or not accounts.enabled(session, user.id) or not _verify_password(user.password_hash, password):
                 raise HTTPException(401, "Invalid credentials")
-            tenant = session.scalar(select(Tenant).where(Tenant.slug == slug, live))
-            if not tenant:
-                raise HTTPException(403, "Repository access denied")
-            member = session.scalar(
-                select(Membership).where(Membership.user_id == user.id, Membership.tenant_id == tenant.id)
-            )
-            if not user.is_admin and not member:
-                raise HTTPException(403, "Repository access denied")
-            if "push" in allowed and not user.is_admin and member.role not in ("owner", "publisher", "maintainer"):
-                raise HTTPException(403, "Push access denied")
+            # Registry login has no repository scope. Its token can only answer the version probe.
+            grants = []
+            if scope:
+                tenant = session.scalar(select(Tenant).where(Tenant.slug == slug, live))
+                if not tenant:
+                    raise HTTPException(403, "Repository access denied")
+                member = session.scalar(
+                    select(Membership).where(Membership.user_id == user.id, Membership.tenant_id == tenant.id)
+                )
+                if not user.is_admin and not member:
+                    raise HTTPException(403, "Repository access denied")
+                if "push" in allowed and not user.is_admin and member.role not in ("owner", "publisher", "maintainer"):
+                    raise HTTPException(403, "Push access denied")
+                grants.append({"type": "repository", "name": name, "actions": sorted(allowed)})
             issued = datetime.now(timezone.utc)
             claims = {
                 "iss": "packsphere-oci",
@@ -1840,21 +1845,37 @@ def create_app(settings=None):
                 "sub": str(user.id),
                 "iat": issued,
                 "exp": issued + timedelta(minutes=10),
-                "access": [{"type": "repository", "name": name, "actions": sorted(allowed)}],
+                "access": grants,
             }
             token = jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
             return {"token": token, "access_token": token, "expires_in": 600, "issued_at": issued.isoformat()}
 
+    def registry_user(session, authorization):
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(401, "Registry token required")
+        try:
+            data = jwt.decode(
+                authorization[7:], settings.jwt_secret, algorithms=["HS256"],
+                audience="packsphere", issuer="packsphere-oci", options={"require": ["sub", "exp"]},
+            )
+        except jwt.PyJWTError:
+            raise HTTPException(401, "Invalid OCI Bearer token") from None
+        subject = data["sub"]
+        if not isinstance(subject, str) or not re.fullmatch(r"[1-9][0-9]{0,9}", subject):
+            raise HTTPException(401, "Invalid OCI publisher")
+        principal = session.get(User, int(subject))
+        if not principal or not accounts.enabled(session, principal.id, data):
+            raise HTTPException(401, "Expired registry access")
+        return principal, data
+
+    def registry_login(authorization):
+        with SessionLocal() as session:
+            registry_user(session, authorization)
+
     def oci_authorize(slug: str, authorization: str | None, publish: bool, project: str | None = None):
         if authorization and authorization.startswith("Bearer ") and not authorization.startswith("Bearer ps_"):
-            try:
-                data = jwt.decode(
-                    authorization[7:],
-                    settings.jwt_secret,
-                    algorithms=["HS256"],
-                    audience="packsphere",
-                    issuer="packsphere-oci",
-                )
+            with SessionLocal() as session:
+                principal, data = registry_user(session, authorization)
                 actions = {"push"} if publish else {"pull"}
                 target = f"{slug}/{project}"
                 if not any(
@@ -1862,17 +1883,8 @@ def create_app(settings=None):
                     for a in data.get("access", [])
                 ):
                     raise HTTPException(403, "Insufficient OCI scope")
-                subject = data.get("sub")
-                if not isinstance(subject, str) or not re.fullmatch(r"[1-9][0-9]{0,9}", subject):
-                    raise HTTPException(401, "Invalid OCI publisher")
-                with SessionLocal() as session:
-                    principal = session.get(User, int(subject))
-                    if not principal or not accounts.enabled(session, principal.id, data):
-                        raise HTTPException(401, "Expired registry access")
-                    access(session, slug, principal, write=publish)
-                return authenticated(int(subject))
-            except jwt.PyJWTError:
-                raise HTTPException(401, "Invalid OCI Bearer token") from None
+                access(session, slug, principal, write=publish)
+                return authenticated(principal.id)
         with SessionLocal() as session:
             return service_principal(slug, authorization, session, need_publish=publish)[1]
 
@@ -1973,6 +1985,7 @@ def create_app(settings=None):
             ui_access=oci_ui_access,
             catalog_access=resolve_oci_catalog,
             challenge_realm=settings.public_base_url.rstrip("/") + "/auth/token",
+            verify_login=registry_login,
             **recovery_fence_kwargs,
         )
     )

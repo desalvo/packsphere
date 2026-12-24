@@ -2,7 +2,7 @@
 
 ## English
 
-PackSphere supports a tested subset of Distribution v2 on shared POSIX storage. Set repository visibility to private before pushing confidential data. The default is public. Configure the external HTTPS origin in `public_base_url` so clients can authenticate against the advertised realm. On HTTPS, the version probe at `/v2/` returns HTTP 200 and advertises the same trusted Bearer realm to clients that discover credentials at that step. Anonymous pull tokens are valid for two minutes and apply only to public content. Making a repository private immediately blocks these tokens.
+PackSphere supports a tested subset of Distribution v2 on shared POSIX storage. Set repository visibility to private before pushing confidential data. The default is public. Configure the external HTTPS origin in `public_base_url` so clients can authenticate against the advertised realm. On HTTPS, the version probe at `/v2/` challenges unauthenticated clients with HTTP 401 and the configured Bearer realm. A successful login returns 200 on the probe. Its unscoped token grants no repository access. Clients request scoped tokens for each repository. Anonymous pull tokens are valid for two minutes and apply only to public content. Making a repository private immediately blocks these tokens.
 
 | Request | Access and effect |
 | --- | --- |
@@ -19,7 +19,7 @@ Removal stages files under `.deleting`. A database receipt, usage change and own
 
 ## Italiano
 
-Il registro supporta un sottoinsieme verificato di Distribution v2 su storage POSIX condiviso. La lettura è pubblica per impostazione iniziale. Impostare la visibilità privata prima di caricare contenuti riservati. Configurare in `public_base_url` l'origine HTTPS esterna per la negoziazione delle credenziali. Su HTTPS, `/v2/` risponde con HTTP 200 e indica il realm Bearer configurato anche ai client che lo cercano solo durante questa prima richiesta. I token anonimi per il download durano due minuti e valgono soltanto per contenuti pubblici. Rendere privato un repository ne blocca immediatamente l'utilizzo.
+Il registro supporta un sottoinsieme verificato di Distribution v2 su storage POSIX condiviso. La lettura è pubblica per impostazione iniziale. Impostare la visibilità privata prima di caricare contenuti riservati. Configurare in `public_base_url` l'origine HTTPS esterna per la negoziazione delle credenziali. Su HTTPS, `/v2/` risponde ai client anonimi con HTTP 401 e indica il realm Bearer configurato. La verifica dopo il login restituisce 200. Il token iniziale non concede accesso ai repository. Per ciascun repository il client richiede un token specifico. I token anonimi per il download durano due minuti e valgono soltanto per contenuti pubblici. Rendere privato un repository ne blocca immediatamente l'utilizzo.
 
 Il catalogo richiede un token di servizio del tenant. I referrer seguono la visibilità del repository e accettano il filtro `artifactType`. Per eliminare un manifest occorre il permesso di pubblicazione. Rimuovere prima i tag e gli indici che lo indicano. Un referrer può precedere o sopravvivere al manifest di destinazione. Il registro risponde con 405 quando una protezione impedisce la rimozione. Anche i manifest privi di tag proteggono configurazioni e layer finché non vengono eliminati esplicitamente tramite digest.
 

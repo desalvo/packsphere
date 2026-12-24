@@ -110,6 +110,7 @@ def router(
     ui_access=None,
     catalog_access=None,
     challenge_realm=None,
+    verify_login=None,
 ):
     if (fencing_engine is None) != (fencing_resource is None):
         raise ValueError("Writer fencing engine and resource must be configured together")
@@ -468,8 +469,8 @@ def router(
         except (ValueError, TypeError):
             return False
 
-    @r.get("/v2/")
-    def ping():
+    @r.api_route("/v2/", methods=["GET", "HEAD"])
+    def ping(authorization: str | None = Header(default=None)):
         headers = {"Docker-Distribution-API-Version": "registry/2.0"}
         # Some clients discover authentication only on the API-version probe.
         # This origin comes exclusively from configuration, never the Host header.
@@ -480,6 +481,14 @@ def router(
             if '"' in challenge_realm:
                 raise HTTPException(503, "Invalid registry realm")
             headers["WWW-Authenticate"] = f'Bearer realm="{challenge_realm}",service="packsphere"'
+            # Docker only registers challenges received with an actual 401.
+            if verify_login is not None:
+                try:
+                    verify_login(authorization)
+                except HTTPException as exc:
+                    if exc.status_code != 401:
+                        raise
+                    raise HTTPException(401, "Registry authentication required", headers=headers) from None
         return Response(status_code=200, headers=headers)
 
     @contextmanager
