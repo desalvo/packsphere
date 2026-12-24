@@ -243,8 +243,8 @@
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "passed for 3678e09",
-    "CI_run_id": 51570635590,
+    "CI_latest_quality": "passed for c9daa7e",
+    "CI_run_id": 51571778828,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -279,7 +279,7 @@
     "s3": "Garage 2.1.0",
     "ruff": 0,
     "manuals": 12,
-    "verified_commit": "3678e09e124f959a31a5e732d6fcc177d5bd0a1f",
+    "verified_commit": "c9daa7e89f3d5ecf186034c4e982e0d1abb07d05",
     "passed": 1614,
     "coverage_percent": 78.69,
     "separate_integration_cases": 5,
@@ -287,6 +287,11 @@
       "deb",
       "rpm --nodeps"
     ],
-    "docker_built": true
+    "docker_built": true,
+    "signed_index_checks": [
+      "apt",
+      "rpm"
+    ],
+    "local_replication_evidence": "docs/validation/r327/postgres-failover.json"
   }
 }

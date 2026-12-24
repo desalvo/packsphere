@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "3678e09e124f959a31a5e732d6fcc177d5bd0a1f",
+  "baseline_source_commit": "c9daa7e89f3d5ecf186034c4e982e0d1abb07d05",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "r327 passed all five CI jobs on 3678e09, including 1614 tests, 78.69% coverage, 5 integration cases exercised separately, PostgreSQL failover, hybrid restore, installed DEB/RPM smoke and Docker. Follow-up adds apt-utils, checks the actual publisher tools and exercises signed metadata in CI.",
+  "summary": "r327 verified signed APT and RPM indexes and all five jobs on c9daa7e. Single-host PostgreSQL lab covers WAL interruption, delayed replay and standby replacement. Extended CI tests strict publisher trust, APT download and offline DNF installation on Rocky Linux 10.2.",
   "progress_percent": 59.2,
   "progress_basis": "114.85 of 194 points, calculated from the unchanged weights of 24 capabilities and 41 backlog objectives. Estimated product scope, including optional and commercial items. No production or release certification.",
-  "ci_status": "Verified success on 3678e09e124f959a31a5e732d6fcc177d5bd0a1f at https://github.com/desalvo/packsphere/actions/runs/51570635590. The signed publication checks require the subsequent run.",
+  "ci_status": "Verified success on c9daa7e89f3d5ecf186034c4e982e0d1abb07d05 at https://github.com/desalvo/packsphere/actions/runs/51571778828. Check the current run for the extended WAL and offline DNF tests.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -40,7 +40,10 @@
     "Single-host synchronous promotion preserved 2/2 jobs. Garage restore recovered an artifact and an OCI blob. Chromium 158 verified authenticated report download.",
     "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries.",
     "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open.",
-    "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit."
+    "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit.",
+    "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools.",
+    "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
+    "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -55,7 +58,10 @@
     "tests/lab/README.md",
     "docs/METERING.md",
     "docs/QUOTA_ACCOUNTING_EN.md",
-    "docs/QUOTA_ACCOUNTING_IT.md"
+    "docs/QUOTA_ACCOUNTING_IT.md",
+    "docs/validation/r327/postgres-failover.json",
+    "docs/OPERATIONS_R327_EN.md",
+    "docs/OPERATIONS_R327_IT.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

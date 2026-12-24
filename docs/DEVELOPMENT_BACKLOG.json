@@ -40,7 +40,7 @@
       "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job.",
       "r302_update": "Aggiunte dipendenze apt-ftparchive, gnupg, RPM, createrepo-c, rsync e OpenSSH nel Dockerfile; build e presenza binari non eseguite.",
       "r327_update": "Image includes the client tools and license. A container executable probe has been added to CI.",
-      "r327_package_evidence": "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit."
+      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools."
     },
     {
       "id": "B04",
@@ -53,7 +53,7 @@
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso.",
       "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata.",
       "r327_update": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
-      "r327_package_evidence": "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
+      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools. A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
     },
     {
       "id": "B05",
@@ -226,7 +226,8 @@
       "finding": "Lease e lock esistono, ma non c’è dimostrazione di split-brain/failover; esempio Kubernetes API singola e PVC ReadWriteOnce con quattro queue worker.",
       "evidence": "packsphere/jobqueue.py; packsphere/publication_barrier.py; deploy/kubernetes.yaml:13,20,112",
       "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti.",
-      "r327_update": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested."
+      "r327_update": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
+      "r327_stream_evidence": "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write."
     },
     {
       "id": "B19",
@@ -416,7 +417,7 @@
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
       "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
-      "r327_package_evidence": "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
+      "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools. A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
     },
     {
       "id": "B37",

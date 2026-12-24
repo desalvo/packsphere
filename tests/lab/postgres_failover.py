@@ -1,4 +1,4 @@
-"""Opt-in local PostgreSQL failover drill, two disposable instances on loopback TCP.
+"""Opt-in local PostgreSQL failover drill, two active disposable instances on loopback TCP.
 
 Install PackSphere and put initdb, pg_ctl and pg_basebackup on PATH. Run
 python tests/lab/postgres_failover.py --run as an unprivileged user.
@@ -6,6 +6,7 @@ The harness takes no DSN or PGDATA argument and listens only on 127.0.0.1.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import json
 import os
@@ -21,7 +22,7 @@ import time
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
-from packsphere.db import Base, GlobalJob, session_factory
+from packsphere.db import Base, GlobalJob, ServerOption, session_factory
 from packsphere.jobqueue import claim, enqueue, finish, lease_now, renew
 from packsphere.queue_worker import lease_publication_guard
 from packsphere.writer_fencing import WriterFenceBusy, coordinated_writer_lock
@@ -93,9 +94,136 @@ hot_standby = on
         if (self.home / "postmaster.pid").exists():
             command("pg_ctl", "-D", self.home, "-m", "fast", "-w", "-t", "30", "stop")
 
-    def scalar(self, sql):
+    def scalar(self, sql, **params):
         with self.engine.connect() as conn:
-            return conn.scalar(text(sql))
+            return conn.scalar(text(sql), params)
+
+
+def seed(primary, standby, passfile):
+    command(
+        "pg_basebackup",
+        "-D",
+        standby.home,
+        "-h",
+        "127.0.0.1",
+        "-p",
+        str(primary.port),
+        "-U",
+        "lab",
+        "-R",
+        "-X",
+        "stream",
+        "-c",
+        "fast",
+        "-w",
+        passfile=passfile,
+    )
+    standby.start()
+    require(standby.scalar("SELECT pg_is_in_recovery()"), "Second node is not a standby")
+    primary.configure("synchronous_standby_names = '*'\nsynchronous_commit = 'remote_apply'")
+    command("pg_ctl", "-D", primary.home, "reload")
+    wait_until(
+        lambda: (
+            primary.scalar("SELECT count(*) FROM pg_stat_replication WHERE state='streaming' AND sync_state='sync'")
+            == 1
+        ),
+        "Standby never synchronized",
+    )
+    require(primary.scalar("SHOW synchronous_commit") == "remote_apply", "Synchronous replay unavailable")
+
+
+def interrupt_stream(primary, standby):
+    """Keep both servers up, detach WAL transport, then hold replay after reconnect."""
+    auto = standby.home / "postgresql.auto.conf"
+    original = auto.read_bytes()
+    require(b"primary_conninfo" in original, "Missing private replication configuration")
+    delayed = original + b"\nrecovery_min_apply_delay = '8s'\n"
+    auto.write_bytes(delayed + b"primary_conninfo = ''\n")
+    command("pg_ctl", "-D", standby.home, "reload")
+    wait_until(
+        lambda: (
+            primary.scalar("SELECT count(*) FROM pg_stat_replication") == 0
+            and standby.scalar("SELECT count(*) FROM pg_stat_wal_receiver") == 0
+        ),
+        "WAL stream did not disconnect",
+        timeout=10,
+    )
+    require(standby.scalar("SHOW recovery_min_apply_delay") == "8s", "Apply delay unavailable")
+
+    def submit():
+        with session_factory(primary.engine)() as db:
+            db.execute(text("SET LOCAL application_name = 'packsphere_lab_submit'"))
+            db.execute(text("SET LOCAL statement_timeout = '35s'"))
+            require(db.scalar(text("SHOW synchronous_commit")) == "remote_apply", "Missing synchronous commit setting")
+            return enqueue(db, "mirror", {"lab": 1}), time.monotonic()
+
+    def blocked():
+        return (
+            primary.scalar("""SELECT count(*) FROM pg_stat_activity
+            WHERE application_name = 'packsphere_lab_submit' AND wait_event = 'SyncRep'""")
+            == 1
+        )
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        sent = time.monotonic()
+        result = pool.submit(submit)
+        try:
+            wait_until(lambda: blocked() or result.done(), "No observed synchronous wait", timeout=8)
+            require(not result.done() and blocked(), "Unexpected response while disconnected")
+            require(standby.scalar("SELECT count(*) FROM global_jobs") == 0, "Disconnected replica saw the job")
+            target = primary.scalar("SELECT pg_current_wal_flush_lsn()::text")
+            auto.write_bytes(delayed)
+            command("pg_ctl", "-D", standby.home, "reload")
+            wait_until(
+                lambda: standby.scalar(
+                    """SELECT pg_last_wal_receive_lsn() >= CAST(:lsn AS pg_lsn)
+                  AND pg_last_wal_replay_lsn() < CAST(:lsn AS pg_lsn)""",
+                    lsn=target,
+                ),
+                "Replica did not receive WAL while delayed",
+                timeout=10,
+            )
+            require(standby.scalar("SELECT count(*) FROM global_jobs") == 0, "Delayed replica exposed the job")
+            require(not result.done() and blocked(), "Commit response returned before WAL replay")
+            received = standby.scalar("SELECT pg_last_wal_receive_lsn()::text")
+            replay_before = standby.scalar("SELECT pg_last_wal_replay_lsn()::text")
+            checked = time.monotonic()
+        finally:
+            if auto.read_bytes() != original:
+                auto.write_bytes(original)
+                command("pg_ctl", "-D", standby.home, "reload")
+        jid, acknowledged = result.result(timeout=15)
+        require(acknowledged > checked, "Premature transaction response")
+        replay_after = standby.scalar("SELECT pg_last_wal_replay_lsn()::text")
+        require(
+            standby.scalar("SELECT pg_last_wal_replay_lsn() >= CAST(:lsn AS pg_lsn)", lsn=target),
+            "Acknowledged before replica catch-up",
+        )
+        require(
+            standby.scalar("SELECT count(*) FROM global_jobs WHERE id=:job AND status='queued'", job=jid) == 1,
+            "Acknowledged job missing from standby",
+        )
+        require(
+            primary.scalar("SELECT count(*) FROM global_jobs") == 1
+            and standby.scalar("SELECT count(*) FROM global_jobs") == 1,
+            "Duplicate enqueue during stream recovery",
+        )
+        return jid, {
+            "method": "temporary primary_conninfo removal on live standby",
+            "wal_sender_and_receiver_disconnected": True,
+            "sync_rep_wait_before_reconnect": True,
+            "wal_received_but_replay_delayed": True,
+            "configured_recovery_min_apply_delay_seconds": 8,
+            "sync_rep_wait_after_receive": True,
+            "acknowledged_after_replay": True,
+            "primary_flush_lsn_while_waiting": target,
+            "standby_receive_lsn_before_ack": received,
+            "standby_replay_lsn_before_ack": replay_before,
+            "standby_replay_lsn_after_ack": replay_after,
+            "jobs_enqueued_once": 1,
+            "submit_to_delayed_check_seconds": round(checked - sent, 3),
+            "submit_to_ack_seconds": round(acknowledged - sent, 3),
+        }
 
 
 def drill(root):
@@ -130,39 +258,10 @@ def drill(root):
         primary.start()
         Base.metadata.create_all(primary.engine)
         version = primary.scalar("SHOW server_version")
-        command(
-            "pg_basebackup",
-            "-D",
-            standby.home,
-            "-h",
-            "127.0.0.1",
-            "-p",
-            str(primary.port),
-            "-U",
-            "lab",
-            "-R",
-            "-X",
-            "stream",
-            "-c",
-            "fast",
-            "-w",
-            passfile=passfile,
-        )
         stack.callback(standby.close)
-        standby.start()
-        require(standby.scalar("SELECT pg_is_in_recovery()"), "Second node is not a standby")
-        primary.configure("synchronous_standby_names = '*'\nsynchronous_commit = 'remote_apply'")
-        command("pg_ctl", "-D", primary.home, "reload")
-        wait_until(
-            lambda: (
-                primary.scalar("SELECT count(*) FROM pg_stat_replication WHERE state='streaming' AND sync_state='sync'")
-                == 1
-            ),
-            "Standby never synchronized",
-        )
-        require(primary.scalar("SHOW synchronous_commit") == "remote_apply", "Synchronous replay unavailable")
+        seed(primary, standby, passfile)
+        jid, interruption = interrupt_stream(primary, standby)
         with session_factory(primary.engine)() as db:
-            jid = enqueue(db, "mirror", {"lab": 1})
             queued = enqueue(db, "backup", {"lab": 2})
             first = claim(db, default_concurrency=1, lease_seconds=8)
             require(first.id == jid and first.attempts == 1, "Unexpected first lease")
@@ -228,10 +327,34 @@ def drill(root):
             standby.scalar("SELECT count(*) FROM global_jobs WHERE status='completed' AND lease_token IS NULL") == 2,
             "Invalid terminal queue state",
         )
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            replacement = Instance(root, "replacement", sock.getsockname()[1], password)
+        stack.callback(replacement.close)
+        seed(standby, replacement, passfile)
+        require(
+            replacement.scalar("SELECT count(*) FROM global_jobs WHERE status='completed' AND lease_token IS NULL")
+            == 2,
+            "Fresh standby lost queue history",
+        )
+        with factory.begin() as db:
+            db.add(ServerOption(key="max_concurrent_jobs", value=1))
+        require(
+            replacement.scalar("SELECT value FROM server_options WHERE key='max_concurrent_jobs'") == 1,
+            "Post-reseed write absent on the replacement",
+        )
         return {
+            "stream_interruption": interruption,
+            "fresh_standby": {
+                "method": "pg_basebackup from promoted primary",
+                "completed_jobs": 2,
+                "new_setting_replayed": True,
+                "replication": "remote_apply",
+            },
             "result": "pass",
             "postgresql": version,
-            "instances": 2,
+            "instances": 3,
+            "max_concurrent_instances": 2,
             "hosts": 1,
             "transport": "loopback TCP",
             "replication": "remote_apply",
@@ -250,7 +373,7 @@ def drill(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--run", action="store_true", required=True, help="Start and destroy two temporary local databases"
+        "--run", action="store_true", required=True, help="Run local replication, failover and fresh standby checks in temporary directories"
     )
     parser.parse_args()
     require(os.geteuid() != 0, "Run the disposable PostgreSQL lab as an unprivileged user")

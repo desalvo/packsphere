@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Inspect a freshly built OS package with the installed app and disposable signing key.
 set -euo pipefail
+umask 077
+scripts="$(dirname "$(realpath -e "$0")")"
 pkg="$(realpath -e "${1:?path to the local package required}")"
 interpreter="${2:-/opt/packsphere/venv/bin/python}"
 case "$pkg" in
@@ -17,17 +19,31 @@ gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'PackS
 fingerprint="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr" && !n++ {print $10}')"
 test -n "$fingerprint"
 gpg --batch --export "$fingerprint" > "$work/lab.gpg"
+mkdir "$work/public"
+gpg --batch --armor --export "$fingerprint" > "$work/public/lab.asc"
+export PACKSPHERE_REQUIRE_SIGNED_REPOSITORIES=true
+export PACKSPHERE_REPOSITORY_SIGNERS_ACTIVE="$fingerprint"
+export PACKSPHERE_APT_TRUSTED_KEY_DIR="$work/public"
+export PACKSPHERE_RPM_TRUSTED_KEY_DIR="$work/public"
+if [[ "$format" == rpm ]]; then
+    # Never mark a downloadable Actions artifact as signed with a test identity.
+    cp -- "$pkg" "$work/"
+    pkg="$work/$(basename "$pkg")"
+    rpmsign --define "_gpg_name $fingerprint" --define "__gpg /usr/bin/gpg" \
+        --define "_gpg_digest_algo sha256" --addsign "$pkg"
+fi
 "$interpreter" -I - "$pkg" "$format" "$fingerprint" <<'PY'
 from pathlib import Path
 import sys
 from packsphere.repositories import publish, verify_repository_signatures
+from packsphere.signing_policy import configured_signing_policy
 pkg=Path(sys.argv[1])
 kind,key=sys.argv[2:]
 root=Path.cwd()
 result=publish(root,1,"lab",kind,"stable","lab",[(pkg.name,pkg)],gpg_fingerprint=key)
 generation=result["generation"]
 base=root/"repositories"/"1"/"lab"/kind/"stable"/"lab"
-report=verify_repository_signatures(base,generation,kind,"lab",fingerprint=key)
+report=verify_repository_signatures(base,generation,kind,"lab",fingerprint=key,policy=configured_signing_policy())
 if not report["verified"] or report["signer"]!=key:
     raise RuntimeError("Index signer mismatch")
 folder=base/"generations"/generation
@@ -55,6 +71,8 @@ if [[ "$format" == apt ]]; then
     apt-get "${opts[@]}" update
     apt-cache "${opts[@]}" show packsphere > package-info
     grep -Fx 'Package: packsphere' package-info
+    apt-get "${opts[@]}" download packsphere
+    cmp -- "$pkg" packsphere*.deb
 else
     primary="$(cat primary)"
     case "$primary" in
@@ -64,4 +82,14 @@ else
       *) echo 'Unexpected metadata encoding' >&2; exit 1 ;;
     esac
     grep -Fq -- "$(basename "$pkg")" packages.xml
+    if [[ "${PACKSPHERE_ROCKY_LAB:-0}" == 1 ]]; then
+        # Only the published generation, public key and test scripts enter the client.
+        docker run --rm --network none \
+            --mount "type=bind,src=$(cat snapshot),dst=/repo,readonly" \
+            --mount "type=bind,src=$work/public/lab.asc,dst=/lab.asc,readonly" \
+            --mount "type=bind,src=$scripts/../REVISION,dst=/lab/REVISION,readonly" \
+            --mount "type=bind,src=$scripts/smoke.sh,dst=/lab/smoke.sh,readonly" \
+            --mount "type=bind,src=$scripts/rocky-client.sh,dst=/lab/rocky-client.sh,readonly" \
+            -w /lab rockylinux/rockylinux:10.2 bash rocky-client.sh
+    fi
 fi

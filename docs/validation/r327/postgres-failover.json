@@ -1,9 +1,16 @@
 {
+    "fresh_standby": {
+        "completed_jobs": 2,
+        "method": "pg_basebackup from promoted primary",
+        "new_setting_replayed": true,
+        "replication": "remote_apply"
+    },
     "hosts": 1,
-    "instances": 2,
+    "instances": 3,
     "jobs_completed": 2,
     "jobs_preserved": 2,
     "lease_seconds": 8,
+    "max_concurrent_instances": 2,
     "old_writer_session_fenced": true,
     "physical_fencing_tested": false,
     "postgresql": "16.2",
@@ -16,6 +23,22 @@
         "finish",
         "publish"
     ],
-    "stop_to_promoted_seconds": 0.877,
+    "stop_to_promoted_seconds": 0.257,
+    "stream_interruption": {
+        "acknowledged_after_replay": true,
+        "configured_recovery_min_apply_delay_seconds": 8,
+        "jobs_enqueued_once": 1,
+        "method": "temporary primary_conninfo removal on live standby",
+        "primary_flush_lsn_while_waiting": "0/300D5B0",
+        "standby_receive_lsn_before_ack": "0/300D5B0",
+        "standby_replay_lsn_after_ack": "0/300D5B0",
+        "standby_replay_lsn_before_ack": "0/300D588",
+        "submit_to_ack_seconds": 0.438,
+        "submit_to_delayed_check_seconds": 0.432,
+        "sync_rep_wait_after_receive": true,
+        "sync_rep_wait_before_reconnect": true,
+        "wal_received_but_replay_delayed": true,
+        "wal_sender_and_receiver_disconnected": true
+    },
     "transport": "loopback TCP"
 }

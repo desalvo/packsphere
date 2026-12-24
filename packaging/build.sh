@@ -31,7 +31,13 @@ exec /opt/packsphere/venv/bin/python -m packsphere.cli "$@"
 LAUNCHER
 chmod +x "$stage/usr/bin/packsphere"
 install -Dm644 packaging/packsphere-storage-metering.service "$stage/usr/lib/systemd/system/packsphere-storage-metering.service"
+options=(--depends "python$minor")
+if [[ "$fmt" == rpm ]]; then
+  # On Enterprise Linux the default interpreter package is called python3.
+  # Require the exact ABI used by the bundled wheels, irrespective of the package name.
+  options=(--depends "/usr/bin/python$minor" --rpm-digest sha256)
+fi
 fpm -s dir -t "$fmt" -n packsphere -v "$(cat VERSION)" --iteration "$(cat REVISION)" --license EUPL-1.2 \
-  --depends "python$minor" \
+  "${options[@]}" \
   --description 'Multi-tenant artifact hosting (PackSphere)' --maintainer 'Alessandro De Salvo <braket71@gmail.com>' \
   -C "$stage" -p "dist/" usr opt

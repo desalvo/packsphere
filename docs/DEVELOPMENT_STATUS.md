@@ -1,10 +1,13 @@
 ## r327 · 2026-12-24 · Current checkpoint
 
-### Package verification · r327
+### Single-host validation · r327
 
-[All five CI jobs passed on 3678e09](https://github.com/desalvo/packsphere/actions/runs/51570635590). The general suite passed 1,614 tests with 78.69% coverage. Five cases were skipped there and passed in the separate PostgreSQL and S3 job. The two packages passed isolated launch and readiness checks on Ubuntu 24.04. RPM used --nodeps on Ubuntu. This does not cover native dependency resolution on Rocky Linux.
+[All five CI jobs passed on c9daa7e](https://github.com/desalvo/packsphere/actions/runs/51571778828). The general suite passed 1,614 tests with 78.69% coverage. The five skipped cases passed in the dedicated integration job. Package tests covered a signed APT update, signed RPM metadata, installed API and CLI, and the Docker publisher tools.
 
-The first Docker probe checked dpkg-scanpackages. The APT publisher actually calls apt-ftparchive. This checkpoint installs apt-utils, checks the actual executables and adds signed repository metadata tests for both packages. Check the current run on GitHub Actions for the result. Physical writer exclusion and independent host loss are still outstanding. No release, tag or deployment.
+The local lab verified that a synchronous enqueue waited during the WAL interruption and through delayed replay. After promotion a fresh standby replicated both completed jobs and a new setting. Independent host loss, true network partitions, physical writer exclusion, site recovery and host-level platform acceptance remain open.
+
+The next CI run also checks strict signer policy, DEB retrieval and a signed test RPM installed by DNF in an offline Rocky Linux 10.2 container. Check the workflow on this commit before relying on those checks. Test keys never sign the downloadable artifacts. No release, tag or deployment.
+
 
 r327 adds cross-protocol quotas, transactional usage and publication recovery, optional integrated storage, readiness, stricter transport and packaging checks, and PostgreSQL/Garage labs. Single-host gates passed. Full CI and multi-host qualification remain separate.
 

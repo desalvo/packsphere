@@ -94,12 +94,15 @@ jobs:
       - run: sudo gem install --no-document fpm
       - name: Build OS package
         run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/build.sh '${{ matrix.format }}'
-      - name: Install package and verify API and CLI outside the source checkout
+      - name: Verify installed CLI, API and signed APT or DNF client on isolated packages
+        env:
+          PACKSPHERE_ROCKY_LAB: '1'
         run: |
           if [ '${{ matrix.format }}' = deb ]; then
             sudo dpkg -i dist/*.deb
           else
-            # The build runner is Ubuntu. A native RPM-family host is a separate acceptance gate.
+            # Bootstrap the publisher on Ubuntu. A clean Rocky client independently
+            # installs the lab-signed copy via DNF with dependency checks enabled.
             sudo rpm --nodeps -i dist/*.rpm
           fi
           bash packaging/smoke.sh

@@ -20,7 +20,8 @@
       "Ruff fixture-safe F401 cleanup: 131 diagnostics eliminated in passing disposable preview; 92 files exact SHA verified; 121 residual Ruff findings, no full clean release lint yet.",
       "Ruff 0.17.8 clean. Global check on every CI build. Optimized metadata verification of 12 regenerated PDFs passed.",
       "Reviewed B01–B41 with weighted updates for 21 objectives. Check the r327 quality and package jobs on GitHub.",
-      "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open."
+      "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open.",
+      "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools."
     ]
   },
   {
@@ -31,7 +32,8 @@
       "PostgreSQL 16.2 migration and queue boundary checks, quota races, publication recovery and time integration. Combined dedicated run passed 14 tests.",
       "Single-host synchronous promotion preserved 2/2 jobs. Garage restore recovered an artifact and an OCI blob. Chromium 158 verified authenticated report download.",
       "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries.",
-      "Five skipped general cases passed in the dedicated integration job. PostgreSQL 16.16 synchronous promotion and restore succeeded on a single runner."
+      "Five skipped general cases passed in the dedicated integration job. PostgreSQL 16.16 synchronous promotion and restore succeeded on a single runner.",
+      "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write."
     ]
   },
   {
@@ -45,11 +47,14 @@
   {
     "id": "PS-05",
     "title": "Validate independent host loss, network partition, physical fencing, site restore objectives and native deployment matrix.",
-    "status": "pending",
+    "status": "in_progress",
     "evidence": [
       "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster.",
       "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open.",
-      "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit."
+      "Local apt-ftparchive indexed a disposable DEB and verified four files. The signed index workflow is checked separately on this commit.",
+      "CI https://github.com/desalvo/packsphere/actions/runs/51571778828 passed all five jobs on c9daa7e, including a signed APT update, signed repomd.xml verification and the Docker publisher tools.",
+      "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
+      "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result."
     ]
   }
 ]
