@@ -1,9 +1,6 @@
 import os
-from pathlib import Path
-import subprocess
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+from script_runner import generate_config
 
 
 def _wizard(tmp_path, mode):
@@ -14,18 +11,7 @@ def _wizard(tmp_path, mode):
         PACKSPHERE_SETUP_MODE=mode,
         PACKSPHERE_PUBLIC_HOST="packages.example.org",
     )
-    result = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/install_packsphere.py"),
-            "--non-interactive",
-            "--output-dir",
-            str(tmp_path),
-        ],
-        env=env,
-        capture_output=True,
-        text=True,
-    )
+    result = generate_config(tmp_path, env)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / ".env").stat().st_mode & 0o077 == 0
     assert "SecureInitialPassword123!" in (tmp_path / ".env").read_text()
@@ -68,18 +54,7 @@ def test_kustomize_haproxy_selectors(tmp_path):
         PACKSPHERE_NODESELECTOR_QUEUE="node-type=compute",
         PACKSPHERE_NODESELECTOR_BACKUP="node-type=backup",
     )
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/install_packsphere.py"),
-            "--non-interactive",
-            "--output-dir",
-            str(tmp_path),
-        ],
-        env=env,
-        capture_output=True,
-        text=True,
-    )
+    proc = generate_config(tmp_path, env)
     assert proc.returncode == 0, proc.stderr
     k = tmp_path / "k8s"
     config = yaml.safe_load((k / "kustomization.yaml").read_text())
@@ -119,18 +94,7 @@ def test_kustomize_nginx_and_no_ingress(tmp_path):
             PACKSPHERE_INGRESS_CONTROLLER=controller,
             PACKSPHERE_INGRESS_MAX_UPLOAD_MIB="2048",
         )
-        proc = subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "scripts/install_packsphere.py"),
-                "--non-interactive",
-                "--output-dir",
-                str(target),
-            ],
-            env=env,
-            capture_output=True,
-            text=True,
-        )
+        proc = generate_config(target, env)
         assert proc.returncode == 0, proc.stderr
         k = target / "k8s"
         config = yaml.safe_load((k / "kustomization.yaml").read_text())

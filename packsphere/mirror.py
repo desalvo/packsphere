@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import signal
+import ssl
 import threading
 import ftplib
 import hashlib
@@ -25,6 +26,8 @@ import urllib.request
 import uuid
 from defusedxml import ElementTree as SecureET
 from defusedxml.common import DefusedXmlException
+
+from .http_request import http_request
 
 
 class MirrorError(ValueError):
@@ -112,6 +115,23 @@ def _secret(entry: dict, key: str) -> str | None:
     return p.read_text().strip()
 
 
+class _MirrorRedirect(urllib.request.HTTPRedirectHandler):
+    """Check the redirect target before urllib makes another request."""
+
+    def __init__(self, base):
+        self.base = base
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _validate_download_url(self.base, newurl)
+        if req.has_header("Authorization"):
+            raise MirrorError("Authenticated mirror redirects are forbidden")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open_http(base, request, *, timeout):
+    return urllib.request.build_opener(_MirrorRedirect(base)).open(request, timeout=timeout)
+
+
 def _http_files(entry: dict):
     base = entry["url"]
     protocol = entry["protocol"]
@@ -120,8 +140,8 @@ def _http_files(entry: dict):
     if parsed.scheme != expected or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
         raise MirrorError("Invalid HTTP source URL")
     if protocol in ("webdav", "webdavs"):
-        request = urllib.request.Request(base, method="PROPFIND", headers={"Depth": "infinity"})
-        with urllib.request.urlopen(request, timeout=30) as r:  # noqa: S310 - source configured by privileged admin
+        request = http_request(base, method="PROPFIND", headers={"Depth": "infinity"}, allow_http=expected == "http")
+        with _open_http(base, request, timeout=30) as r:
             _validate_download_url(base, r.url)
             xml = r.read(8 * 1024 * 1024 + 1)
         if len(xml) > 8 * 1024 * 1024:
@@ -147,7 +167,8 @@ def _http_files(entry: dict):
     else:
         # Manifest is authoritative; directory listing HTML is intentionally unsupported.
         manifest_url = urllib.parse.urljoin(base.rstrip("/") + "/", "mirror-index.json")
-        with urllib.request.urlopen(manifest_url, timeout=30) as r:  # noqa: S310
+        request = http_request(manifest_url, allow_http=expected == "http")
+        with _open_http(base, request, timeout=30) as r:
             _validate_download_url(base, r.url)
             raw = r.read(8 * 1024 * 1024 + 1)
         if len(raw) > 8 * 1024 * 1024:
@@ -180,10 +201,11 @@ def _validate_download_url(base: str, target: str) -> None:
     final = urllib.parse.urlsplit(target)
     if (origin.scheme.lower(), origin.hostname, origin.port) != (final.scheme.lower(), final.hostname, final.port):
         raise MirrorError("Cross-origin or downgrade redirect forbidden")
-    if final.username or final.password or final.fragment:
+    if final.username is not None or final.password is not None or final.fragment:
         raise MirrorError("Unsafe redirected URL")
     base_prefix = origin.path.rstrip("/") + "/"
-    if not urllib.parse.unquote(final.path).startswith(urllib.parse.unquote(base_prefix)):
+    path = urllib.parse.unquote(final.path)
+    if ".." in path.split("/") or "\\" in path or not path.startswith(urllib.parse.unquote(base_prefix)):
         raise MirrorError("Download escaped source repository")
 
 
@@ -211,6 +233,8 @@ def _download_http(entry: dict, stage: Path, budget: int, progress=None, previou
     total = 0
     logical_bytes = 0
     seen = set()
+    if entry.get("token_file") and entry["protocol"] not in ("https", "webdavs"):
+        raise MirrorError("A bearer token requires HTTPS")
     auth = _secret(entry, "token")
     for relative, url, digest in _http_files(entry):
         _validate_download_url(entry["url"], url)
@@ -240,8 +264,8 @@ def _download_http(entry: dict, stage: Path, budget: int, progress=None, previou
                     if progress is not None:
                         progress({"event": "reused", "bytes_reused": copied, "path": relative})
                     continue
-        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + auth} if auth else {})
-        with urllib.request.urlopen(req, timeout=60) as response, dest.open("xb") as out:  # noqa: S310
+        req = http_request(url, headers={"Authorization": "Bearer " + auth} if auth else {}, allow_http=not auth)
+        with _open_http(entry["url"], req, timeout=60) as response, dest.open("xb") as out:
             _validate_download_url(entry["url"], response.url)
             hasher = hashlib.sha256()
             while True:
@@ -264,13 +288,25 @@ def _download_http(entry: dict, stage: Path, budget: int, progress=None, previou
 
 def _ftp_files(entry: dict, stage: Path, budget: int, progress=None) -> int:
     parsed = urllib.parse.urlsplit(entry["url"])
-    if parsed.scheme != entry["protocol"] or not parsed.hostname:
+    if (
+        parsed.scheme != entry["protocol"]
+        or parsed.scheme not in ("ftp", "ftps")
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
         raise MirrorError("Invalid FTP URL")
-    client = ftplib.FTP_TLS() if entry["protocol"] == "ftps" else ftplib.FTP()
+    if parsed.scheme == "ftps":
+        # Explicit FTPS upgrades the control connection before login and protects data with PROT P.
+        client = ftplib.FTP_TLS(context=ssl.create_default_context())  # noqa: S321 - verified FTPS
+    else:
+        if entry.get("username", "anonymous") != "anonymous" or entry.get("password_file"):
+            raise MirrorError("FTP credentials require FTPS")
+        client = ftplib.FTP()  # noqa: S321 - anonymous public mirrors only, no credentials
     client.connect(parsed.hostname, parsed.port or 21, timeout=30)
     try:
         client.login(entry.get("username", "anonymous"), _secret(entry, "password") or "anonymous@")
-        if isinstance(client, ftplib.FTP_TLS):
+        if parsed.scheme == "ftps":
             client.prot_p()
         root = urllib.parse.unquote(parsed.path) or "/"
         total = 0

@@ -18,7 +18,6 @@ def test_not_visible_during_copy(tmp_path, monkeypatch):
     source = tmp_path / "source"
     source.write_bytes(b"complete content")
     target = backups.backup_root(settings) / NAME
-    original = backups.shutil.copyfileobj
 
     def inspect(inp, out):
         out.write(b"incomplete")

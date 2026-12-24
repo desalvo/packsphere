@@ -2,11 +2,11 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r326",
-  "date": "2026-12-18",
+  "revision": "r327",
+  "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 44.2,
-  "earned_points": 85.82,
+  "completion_estimate_percent": 59.2,
+  "earned_points": 114.85,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -28,14 +28,12 @@
     "self-contained development handoff"
   ],
   "known_open": [
-    "B08",
-    "B09",
-    "B10",
-    "B11",
-    "B12",
-    "B13",
-    "B35",
-    "live HA/DR acceptance"
+    "Operational limits of B09–B15",
+    "B16 external fencing",
+    "B17 distributed restore",
+    "B18 host/network loss",
+    "B20/B36 native platform matrix",
+    "Additional scope in DEVELOPMENT_BACKLOG.json"
   ],
   "entrypoint": "docs/HANDOFF_STANDALONE.md",
   "rules": {
@@ -221,7 +219,7 @@
     "release_metadata": "passed",
     "cli_installed_entrypoint": "verified --help"
   },
-  "commit_policy_note": "No explicit later user commit found; suggested message covers cumulative development from r302 onward. Do not execute Git operations.",
+  "commit_policy_note": "Owner authorized commit and push to main for this cycle. No automatic release, tag or deployment.",
   "r326_changes": [
     "Fail-closed release metadata validator under python -O",
     "Catch nested .yaml/.yml and unqualified Docker image tags",
@@ -245,8 +243,41 @@
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "failed_ruff",
-    "CI_run_id": 50345448101,
+    "CI_latest_quality": "passed on r326 parent only",
+    "CI_run_id": 50356747081,
     "source_of_truth": "GitHub main"
+  },
+  "r327_changes": [
+    "Compose 2.26.1 validates all profiles and lists mirror and storage-metering.",
+    "Image includes the client tools and license. A container executable probe has been added to CI.",
+    "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
+    "PostgreSQL 16.2 serializes cross-tenant user admission. Concurrent file and OCI requests plus CI boundary tested. Legacy uploads without evidence remain tenant-only.",
+    "Transactional file, CI and OCI ledger/outbox with upload ownership, replay and crash recovery. External S3 orphan reclamation remains separate.",
+    "ASGI send success counted for files, DAV, OCI, mirrors and snapshots with Range, HEAD and interrupted-send tests. Client receipt and process death before settlement are outside this boundary.",
+    "Opt-in integrated UTC hours persist cursor and carry. Replays tested on PostgreSQL. Append-only tracked growth, no historical backfill or external mutations.",
+    "Durable intent under repository lock. Interrupted activation, retry, rollback and PostgreSQL settlement tested. Native signed package publication remains to validate.",
+    "Shared logical file and OCI inventory for usage, quotas and timing. Physical backend billing and untracked object drift remain open.",
+    "PostgreSQL intent/outcome correlation fits VARCHAR(36). HTTP and transactional OCI audit tests cover part of the mutation matrix.",
+    "File and CI guards extend across staging, publication and DB commit. POSIX directory fsync and PostgreSQL blocked-write test. Other writer paths require review.",
+    "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open.",
+    "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
+    "Read-only default plan, transaction lock, migration hashes and rollback tested on PostgreSQL from r326. Older source versions require separate paths.",
+    "Applied 0010 from smaller columns on PostgreSQL. Accepted exact kind and payload maxima, rejected both overflows before commit.",
+    "Concurrent PostgreSQL claimants and stale-token checks passed. Global admission coverage for all expensive paths is pending.",
+    "Chromium 158 and Playwright verified login, reload, authenticated mirror report download, safe JSON, error handling and locale change.",
+    "Separate liveness and bounded readiness with database, disk and S3. Missing dependency and timeout regressions passed. Broader metrics remain open.",
+    "Twelve manuals regenerated. Localized sources, shared chapters, missing chapter failure and PDF heading checks. Independent content review still needed.",
+    "Ruff 0.17.8 clean. No rules or per-file exclusions added. Strict check required on ordinary CI runs.",
+    "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
+    "Full EUPL-1.2 text in source, sdist and installed wheel. Dockerfile and native package stage also copy it."
+  ],
+  "r327_validation": {
+    "results": "docs/validation/r327/RESULTS.md",
+    "channel": "early",
+    "multi_host": false,
+    "postgresql": "16.2",
+    "s3": "Garage 2.1.0",
+    "ruff": 0,
+    "manuals": 12
   }
 }

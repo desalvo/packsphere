@@ -42,10 +42,15 @@ def test_gui_download_uses_authorized_fetch_not_navigation():
     from pathlib import Path
 
     js = (Path(__file__).resolve().parents[1] / "packsphere/static/site.js").read_text()
-    assert "download.onclick=async()=>{try{const r=await fetch(" in js
-    assert "headers:{Authorization:'Bearer '+token}" in js
-    assert "window.location.href='/api/admin/mirrors/jobs/'" not in js
-    assert "URL.revokeObjectURL(url)" in js
+    # Limit checks to the report action so another authorized download cannot mask a regression.
+    action = js.split("async function downloadMirrorReport", 1)[1].split("async function refreshMirrorJobs", 1)[0]
+    compact = "".join(action.split())
+    assert "fetch(`/api/admin/mirrors/jobs/${jobId}/download`" in compact
+    assert "Authorization:'Bearer'+token" in compact
+    assert "redirect:'error'" in compact
+    assert "window.location" not in action
+    assert "URL.createObjectURL(blob)" in action and "URL.revokeObjectURL(url)" in action
+    assert "downloadMirrorReport(job.id, button)" in js
 
 
 def test_publish_metering_code_uses_generation_identity():

@@ -1,12 +1,12 @@
 from pathlib import Path
-import subprocess
-import sys
+
+from script_runner import check_release
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_release_contract():
-    subprocess.run([sys.executable, str(ROOT / "scripts/check_release.py")], check=True)
+    check_release().check_returncode()
 
 
 def test_linux_package_revision():

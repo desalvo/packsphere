@@ -1,4 +1,5 @@
-import json, os
+import json
+import os
 import pytest
 from packsphere.backup_inventory import main, inventory, verify_inventory
 from packsphere.backup_catalog_auth import sign, load

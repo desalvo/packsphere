@@ -17,14 +17,20 @@
       "Ruff format-only preview 50347995484: 406 files, 1554 tests passed; remaining 403 Ruff diagnostics. Full clean lint and CI on new source commit pending.",
       "Safe F401/E401 application cleanup: 18 files, 43 issues eliminated; full preview 1554 passed; Ruff 359 remain; full release lint pending.",
       "43 test modules refactored to share pytest client fixture in conftest.py; expected to eliminate numerous F811/F401 warnings without disabling Ruff. New CI pending.",
-      "Ruff fixture-safe F401 cleanup: 131 diagnostics eliminated in passing disposable preview; 92 files exact SHA verified; 121 residual Ruff findings, no full clean release lint yet."
+      "Ruff fixture-safe F401 cleanup: 131 diagnostics eliminated in passing disposable preview; 92 files exact SHA verified; 121 residual Ruff findings, no full clean release lint yet.",
+      "Ruff 0.17.8 clean. Global check on every CI build. Optimized metadata verification of 12 regenerated PDFs passed.",
+      "Reviewed B01–B41 with weighted updates for 21 objectives. Check the r327 quality and package jobs on GitHub."
     ]
   },
   {
     "id": "PS-03",
     "title": "Finish B08–B13 accounting/quota and live PostgreSQL/S3/HA/DR/release gates; maintain independent AI handoff.",
-    "status": "pending",
-    "evidence": []
+    "status": "in_progress",
+    "evidence": [
+      "PostgreSQL 16.2 migration and queue boundary checks, quota races, publication recovery and time integration. Combined dedicated run passed 14 tests.",
+      "Single-host synchronous promotion preserved 2/2 jobs. Garage restore recovered an artifact and an OCI blob. Chromium 158 verified authenticated report download.",
+      "docs/validation/r327/RESULTS.md and tests/lab/README.md contain the test boundaries."
+    ]
   },
   {
     "id": "PS-04",
@@ -32,6 +38,14 @@
     "status": "done",
     "evidence": [
       "GitHub Actions workflow 50345448054 SUCCESS, regenerated 12 PDF manuals; commit 0a9ee230bb3e6a0ad7ef93c2b19dcbdedda28da3; scripts/build_manuals.py --check PASS."
+    ]
+  },
+  {
+    "id": "PS-05",
+    "title": "Validate independent host loss, network partition, physical fencing, site restore objectives and native deployment matrix.",
+    "status": "pending",
+    "evidence": [
+      "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster."
     ]
   }
 ]

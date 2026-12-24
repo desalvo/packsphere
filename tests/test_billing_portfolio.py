@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import datetime, timezone
 import pytest
 from sqlalchemy import create_engine
@@ -5,8 +6,8 @@ from sqlalchemy.orm import Session
 from packsphere.db import Base, Tenant, User, BillingReceiptEvidence
 from packsphere.billing_draft_store import create
 from packsphere.billing_review import transition
-from packsphere.billing_receipts import record
-from packsphere.billing_portfolio import portfolio
+from packsphere.billing_receipts import digest, record
+from packsphere.billing_portfolio import portfolio, portfolio_snapshot, verify_portfolio_evidence
 
 
 @pytest.fixture
@@ -75,9 +76,6 @@ def test_invalid_pagination(sample, kwargs):
         portfolio(db, 1, **kwargs)
 
 
-from packsphere.billing_portfolio import portfolio_snapshot
-
-
 def test_portfolio_snapshot_complete_and_stable(sample):
     db, draft = sample
     first = draft(1, "snapshot-one")
@@ -124,11 +122,6 @@ def test_portfolio_snapshot_enforces_size_bound(sample):
     draft(1, "limit-two")
     with pytest.raises(ValueError, match="maximum"):
         portfolio_snapshot(db, 1, page_size=1, max_records=1)
-
-
-from copy import deepcopy
-from packsphere.billing_portfolio import verify_portfolio_evidence
-from packsphere.billing_receipts import digest
 
 
 def test_offline_portfolio_evidence_roundtrip(sample):

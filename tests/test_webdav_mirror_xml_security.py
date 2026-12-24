@@ -12,11 +12,11 @@ class RemoteResponse(BytesIO):
 
 
 def _mock_listing(monkeypatch, payload):
-    def urlopen(_request, *, timeout):
+    def urlopen(_base, _request, *, timeout):
         assert timeout == 30
         return RemoteResponse(payload)
 
-    monkeypatch.setattr(mirror.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(mirror, "_open_http", urlopen)
 
 
 def _paths():

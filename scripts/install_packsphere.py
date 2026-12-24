@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import subprocess
 import tempfile
 
@@ -350,7 +351,12 @@ def main():
         if mode == "kubernetes":
             if not host:
                 print("No ingress configured; use kubectl port-forward to access service")
-        subprocess.run(command, cwd=output, check=True)
+        executable = shutil.which(command[0])
+        if not executable or not os.path.isabs(executable):
+            ap.error(f"Required deployment tool unavailable: {command[0]}")
+        subprocess.run(  # noqa: S603 - resolved docker, podman or kubectl with a fixed argument list
+            [executable, *command[1:]], cwd=output, check=True
+        )
     else:
         print("Configuration generated. No deployment was started (--apply to execute).")
     print("IMPORTANT: Keep .env and bootstrap-secret.yaml private; rotate initial admin password after first login.")

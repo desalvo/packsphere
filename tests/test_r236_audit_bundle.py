@@ -38,7 +38,8 @@ def test_bundle_roundtrip_and_tamper(tmp_path, monkeypatch):
             "records_sha256": audit_bundle.audit_evidence._digest(entries),
         }
         if key:
-            import hmac, hashlib
+            import hmac
+            import hashlib
 
             value["hmac_sha256"] = hmac.new(key, audit_bundle._encode(value), hashlib.sha256).hexdigest()
         return value

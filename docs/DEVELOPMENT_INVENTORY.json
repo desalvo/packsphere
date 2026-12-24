@@ -1,7 +1,7 @@
 {
   "project": "PackSphere",
-  "revision": "r323",
-  "updated": "2026-10-23",
+  "revision": "r327",
+  "updated": "2026-12-24",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
     {
@@ -198,10 +198,10 @@
     }
   ],
   "total": 24,
-  "product_completion_percent": 43.1,
-  "percentage_reason": "Stima pesata di pianificazione, non percentuale globale oggettiva; vedere docs/PRODUCT_COMPLETION_BASELINE_V1.json e .md; validità r305, valutazione del 22 ottobre 2026.",
+  "product_completion_percent": 59.2,
+  "percentage_reason": "Version 1 weighted model, 24 capabilities and 41 backlog objectives. See PRODUCT_COMPLETION_BASELINE_V1.json.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "version": "0.1.0-r323",
+  "version": "0.1.0-r327",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -210,5 +210,6 @@
   "r320_update": "B10 repository/snapshot metering and ledger API integrity; see r320 test evidence. 24 Cxx unchanged.",
   "r325_additions": {
     "B11": "Managed hourly storage observation; 42 selected tests passed, exact byte-hours/live infrastructure not certified."
-  }
+  },
+  "r327_note": "Superseding validation for individual B items is recorded under r327_update in DEVELOPMENT_BACKLOG.json. Historical capability notes reflect their original check dates."
 }

@@ -1,13 +1,13 @@
 """End-to-end POSIX cleanup contract and deployment image consistency."""
 
 import os
-import subprocess
-import sys
 import time
 import uuid
 from pathlib import Path
 
 from packsphere.oci_maintenance import sweep
+
+from script_runner import check_release
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,9 +32,7 @@ def test_maintenance_dry_run_then_purge(tmp_path):
 def test_all_distributed_images_match_release():
     version = (ROOT / "VERSION").read_text().strip()
     revision = (ROOT / "REVISION").read_text().strip()
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/check_release.py")], cwd=ROOT, capture_output=True, text=True
-    )
+    result = check_release()
     assert result.returncode == 0, result.stderr
     for file in (ROOT / "deploy").glob("*.yaml"):
         for line in file.read_text().splitlines():

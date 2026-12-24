@@ -1,10 +1,7 @@
 import os
-import subprocess
-import sys
-from pathlib import Path
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+from script_runner import generate_config
 
 
 def generate(tmp_path, controller="nginx", secret=""):
@@ -15,20 +12,7 @@ def generate(tmp_path, controller="nginx", secret=""):
         PACKSPHERE_INGRESS_CONTROLLER=controller,
         PACKSPHERE_INGRESS_TLS_SECRET=secret,
     )
-    p = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/install_packsphere.py"),
-            "--mode",
-            "kubernetes",
-            "--non-interactive",
-            "--output-dir",
-            str(tmp_path),
-        ],
-        env=env,
-        capture_output=True,
-        text=True,
-    )
+    p = generate_config(tmp_path, env, mode="kubernetes")
     assert p.returncode == 0, p.stderr
     return yaml.safe_load((tmp_path / "k8s/ingress-packsphere.yaml").read_text())
 

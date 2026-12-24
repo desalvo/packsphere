@@ -45,7 +45,7 @@ def test_preflight_rejects_existing_local_destination(tmp_path):
         ["--preflight-only", "--apply-bucket-configuration"],
     ],
 )
-def test_preflight_cli_rejects_mutation(args):
+def test_preflight_cli_rejects_mutation(args, tmp_path):
     with pytest.raises(SystemExit) as exc:
-        recovery_run.main(["a", "b", "c", "/tmp/new", *args])
+        recovery_run.main(["a", "b", "c", str(tmp_path / "new"), *args])
     assert exc.value.code == 2

@@ -1,4 +1,6 @@
-import json, os, time
+import json
+import os
+import time
 import pytest
 from packsphere.mirror_job_reports import write_report, prune_reports, download_report
 

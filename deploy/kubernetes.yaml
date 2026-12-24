@@ -25,12 +25,12 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
       containers:
         - name: packsphere
-          image: ghcr.io/desalvo/packsphere:0.1.0-r326
+          image: ghcr.io/desalvo/packsphere:0.1.0-r327
           imagePullPolicy: IfNotPresent
           envFrom: [{secretRef: {name: packsphere-env}}]
           env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}, {name: PACKSPHERE_HOST, value: 0.0.0.0}]
           ports: [{containerPort: 8000}]
-          readinessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 3}
+          readinessProbe: {httpGet: {path: /readyz, port: 8000}, initialDelaySeconds: 3, timeoutSeconds: 4}
           livenessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 10}
           resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 1Gi}}
           volumeMounts: [{name: data, mountPath: /var/lib/packsphere}]
@@ -74,7 +74,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: worker
-          image: ghcr.io/desalvo/packsphere:0.1.0-r326
+          image: ghcr.io/desalvo/packsphere:0.1.0-r327
           command: ["packsphere-worker", "--interval", "5"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
@@ -99,7 +99,7 @@ spec:
           securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
           containers:
             - name: backup
-              image: desalvo/packsphere:0.1.0-r326
+              image: desalvo/packsphere:0.1.0-r327
               command: ["packsphere-backup", "--once"]
               envFrom: [{secretRef: {name: packsphere-env}}]
               env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}]
@@ -119,7 +119,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: queue
-          image: ghcr.io/desalvo/packsphere:0.1.0-r326
+          image: ghcr.io/desalvo/packsphere:0.1.0-r327
           command: ["packsphere-queue", "--interval", "3"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 512Mi}}

@@ -2,14 +2,14 @@
 
 import hashlib
 import os
-import subprocess
-import sys
 from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from packsphere.db import Base, GlobalJob
 from packsphere.jobqueue import enqueue
 from test_core import auth
+
+from script_runner import generate_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,22 +38,13 @@ def test_public_url_wizard_rejects_insecure_external_host(tmp_path):
     base = dict(
         os.environ, PACKSPHERE_BOOTSTRAP_PASSWORD="secretpassword123", PACKSPHERE_PUBLIC_HOST="registry.example.org"
     )
-    cmd = [
-        sys.executable,
-        str(ROOT / "scripts/install_packsphere.py"),
-        "--mode",
-        "docker",
-        "--non-interactive",
-        "--output-dir",
-        str(tmp_path / "out"),
-    ]
-    ok = subprocess.run(cmd, env=base, capture_output=True, text=True)
+    ok = generate_config(tmp_path / "out", base, mode="docker")
     assert ok.returncode == 0, ok.stderr
     env = (tmp_path / "out/.env").read_text()
     assert "PACKSPHERE_PUBLIC_BASE_URL=https://registry.example.org\n" in env
     assert "PACKSPHERE_PUBLIC_BASE_URL" in (tmp_path / "out/compose.yml").read_text()
-    invalid = subprocess.run(
-        cmd, env=dict(base, PACKSPHERE_PUBLIC_BASE_URL="http://registry.example.org"), capture_output=True, text=True
+    invalid = generate_config(
+        tmp_path / "out", dict(base, PACKSPHERE_PUBLIC_BASE_URL="http://registry.example.org"), mode="docker"
     )
     assert invalid.returncode != 0
 

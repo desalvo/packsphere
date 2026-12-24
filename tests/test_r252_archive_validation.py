@@ -2,7 +2,6 @@
 
 import json
 import pytest
-from test_billing_receipts import db
 from packsphere import audit_bundle, receipt_bundle
 
 

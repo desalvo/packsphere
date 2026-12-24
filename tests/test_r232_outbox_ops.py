@@ -3,7 +3,6 @@ from sqlalchemy import select
 from packsphere.db import OutboxEvent
 from packsphere.outbox import outbox_stats, inspect_dead_letter
 from packsphere.outbox_cli import run_cli
-from test_r171_outbox_cli import sf
 
 
 def test_tenant_statistics(sf, capsys):

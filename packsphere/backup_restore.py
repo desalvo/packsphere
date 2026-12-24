@@ -132,7 +132,10 @@ def restore_postgres_to_empty_database(
         raise ValueError("PostgreSQL source and destination are required")
     if not dest_url.database or not source_url.database:
         raise ValueError("Source and destination databases must be named")
-    identity = lambda u: (u.host or "localhost", u.port or 5432, u.database)
+
+    def identity(u):
+        return (u.host or "localhost", u.port or 5432, u.database)
+
     if identity(source_url) == identity(dest_url):
         raise ValueError("Refusing to restore onto source database")
     if shutil.which("pg_restore") is None:

@@ -15,19 +15,11 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .config import Settings
-from .db import Artifact, LedgerEvent, Tenant, make_engine, session_factory
+from .db import LedgerEvent, StorageClock, Tenant, make_engine, session_factory
 from .jobqueue import lease_now
-from .oci_storage_inventory import blob_bytes as oci_blob_bytes
+from .storage_accounting import storage_bytes as storage_bytes
 from .reservations import lock_tenant
 from .usage_metering import record
-
-
-def storage_bytes(db, root: Path, tenant_id: int) -> int:
-    """Count logical generic bytes plus committed POSIX OCI blobs."""
-    total = int(
-        db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant_id)) or 0
-    )
-    return total + oci_blob_bytes(root / "oci" / str(tenant_id))
 
 
 def _existing_sample(db, tenant_id, key):
@@ -81,6 +73,8 @@ def sample_hour(
         try:
             if not dry_run:
                 lock_tenant(db, tenant_id)  # serialize with cooperative admissions
+            if db.get(StorageClock, tenant_id) is not None:
+                raise ValueError("Tenant enrolled in integrated storage metering, use the --integrated worker")
             if _existing_sample(db, tenant_id, key):
                 result["already_recorded"] += 1
             elif dry_run:

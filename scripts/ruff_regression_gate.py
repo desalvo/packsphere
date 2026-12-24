@@ -75,7 +75,7 @@ def main() -> int:
             print(message, file=sys.stderr)
         print("Ruff regression gate FAILED. Fix violations, do not increase baseline.", file=sys.stderr)
         return 1
-    print("Ruff regression gate PASS (existing lint debt remains; release gate is stricter).")
+    print(f"Ruff regression gate PASS ({sum(current.values())} outstanding diagnostics).")
     return 0
 
 

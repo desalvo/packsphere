@@ -15,7 +15,7 @@ def test_older_pending_is_not_starved_by_newer_rows(tmp_path):
         session.commit()
         sha = hashlib.sha256(b"data").hexdigest()
         old = begin(session, 1, "oci-monolithic:old", sha, 4, repository="repo")
-        recent = begin(session, 1, "oci-monolithic:recent", sha, 4, repository="repo")
+        begin(session, 1, "oci-monolithic:recent", sha, 4, repository="repo")
         old.updated_at = datetime.now(timezone.utc) - timedelta(hours=2)
         session.commit()
         report = recover_verified_oci(session, tmp_path, older_than_seconds=3600, limit=1)

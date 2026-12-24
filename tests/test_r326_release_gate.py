@@ -1,11 +1,11 @@
 """Release-gate safety regressions, including optimized Python execution."""
 
 import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 from scripts.check_release import check
+
+from script_runner import check_release
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,8 +27,7 @@ def _fixture(tmp_path):
 
 def test_release_validation_is_not_removed_by_python_optimization():
     for optimized in (False, True):
-        args = [sys.executable] + (["-O"] if optimized else []) + [str(ROOT / "scripts/check_release.py")]
-        result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=30)
+        result = check_release(optimized=optimized)
         assert result.returncode == 0, result.stderr
 
 

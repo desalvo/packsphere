@@ -15,6 +15,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from .config import Settings
 from .db import make_engine, session_factory
 from .storage_metering import sample_current_hour
+from .storage_integration import sample_integrated
+from .publish_metering import reconcile_publishes
 from .writer_fencing import coordinated_writer_lock, writer_lock_key
 
 
@@ -26,6 +28,7 @@ def run_loop(
     interval_seconds=300,
     limit=1000,
     dry_run=False,
+    integrated=False,
     stop=None,
     on_result=None,
     on_error=None,
@@ -37,6 +40,7 @@ def run_loop(
         or not 1 <= interval_seconds <= 3600
         or type(limit) is not int
         or not 1 <= limit <= 10000
+        or type(integrated) is not bool
         or type(dry_run) is not bool
     ):
         raise ValueError("Invalid worker options")
@@ -53,7 +57,9 @@ def run_loop(
             )
             with guard as assert_lock:
                 assert_lock()
-                result = sample_current_hour(factory, root, limit=limit, dry_run=dry_run)
+                sample = sample_integrated if integrated else sample_current_hour
+                result = sample(factory, root, limit=limit, dry_run=dry_run)
+                result["publish_recovery"] = reconcile_publishes(factory, root, limit=limit, dry_run=dry_run)
                 assert_lock()
             completed += 1
             if on_result:
@@ -72,6 +78,10 @@ def run_loop(
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
+    parser.add_argument(
+        "--integrated", action="store_true",
+        help="Enroll tenants from next full UTC hour and settle completed hours using persisted upload changes",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--interval-seconds", type=int, default=300)
     parser.add_argument("--limit", type=int, default=1000)
@@ -99,6 +109,7 @@ def main(argv=None):
             factory,
             settings.storage_root,
             once=args.once,
+            integrated=args.integrated,
             interval_seconds=args.interval_seconds,
             limit=args.limit,
             dry_run=args.dry_run,

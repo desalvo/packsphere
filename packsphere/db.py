@@ -252,3 +252,43 @@ class BillingReceiptEvidence(Base):
     evidence_sha256 = Column(String(64), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (UniqueConstraint("tenant_id", "source", "reference", name="uq_billing_external_reference"),)
+
+
+class OCIUploadOwner(Base):
+    """One durable uploader per tenant, repository and digest, including crash recovery."""
+
+    __tablename__ = "oci_upload_owners"
+    event_key = Column(String(143), primary_key=True)
+    intent_id = Column(String(36), ForeignKey("publication_intents.id"), unique=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+
+
+class PendingRepositoryPublish(Base):
+    """At most one unresolved APT/RPM pointer swap per repository."""
+
+    __tablename__ = "pending_repository_publishes"
+    generation = Column(String(32), primary_key=True)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False)
+    coordinates = Column(String(256), nullable=False)
+    previous = Column(String(32), nullable=True)
+    __table_args__ = (UniqueConstraint("tenant_id", "coordinates"),)
+
+
+class StorageClock(Base):
+    """First unbilled full hour and the integral remainder in byte-microseconds."""
+
+    __tablename__ = "storage_clocks"
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), primary_key=True)
+    next_hour = Column(DateTime(timezone=True), nullable=False)
+    byte_count = Column(BigInteger, nullable=False)
+    remainder = Column(BigInteger, nullable=False)
+
+
+class StorageDelta(Base):
+    """Unintegrated occupancy changes, committed with their upload ledger entries."""
+
+    __tablename__ = "storage_deltas"
+    event_key = Column(String(143), primary_key=True)
+    tenant_id = Column(Integer, ForeignKey("storage_clocks.tenant_id"), nullable=False, index=True)
+    observed_at = Column(DateTime(timezone=True), nullable=False)
+    byte_count = Column(BigInteger, nullable=False)

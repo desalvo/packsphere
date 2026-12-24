@@ -13,14 +13,9 @@ import stat
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import build_opener
 
-
-class _NoRedirect(HTTPRedirectHandler):
-    """Never forward bearer tokens to another origin via HTTP redirects."""
-
-    def redirect_request(self, request, fp, code, msg, headers, newurl):
-        return None
+from .http_request import NoRedirect as _NoRedirect, http_request
 
 
 _SAFE_OPENER = build_opener(_NoRedirect)
@@ -70,7 +65,8 @@ def _get(url: str, token: str | None = None, *, timeout: float = 10, method: str
         headers["Authorization"] = f"Bearer {token}"
     if data is not None:
         headers["Content-Type"] = "application/json"
-    request = Request(url, headers=headers, method=method, data=data)
+    # run() separately enforces --allow-http for isolated test deployments.
+    request = http_request(url, headers=headers, method=method, data=data, allow_http=True)
     try:
         with _SAFE_OPENER.open(request, timeout=timeout) as response:  # nosec B310 - URL validated before use
             if response.status != 200:

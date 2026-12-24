@@ -7,7 +7,7 @@ from packsphere.oci_mirror_import import ImportErrorOCI, import_layout
 from packsphere.billing_receipt_ledger import page, verify_page
 from packsphere.billing_receipts import digest
 from test_oci_mirror_import import fixture
-from test_billing_receipts import db, draft
+from test_billing_receipts import draft
 from packsphere.billing_review import transition
 from packsphere.billing_receipts import record
 

@@ -1,3 +1,11 @@
+# PackSphere 0.1.0-r327 · 24 dicembre 2026
+
+Canale early. Per aggiornare dalla r326 fermare le scritture e verificare il backup PostgreSQL. Impostare PACKSPHERE_DATABASE_URL e usare `python scripts/migrate_postgres.py` per ispezionare il piano. L'opzione `--apply` applica le migrazioni 0011–0013 nella stessa transazione. Prima del riavvio controllare che il piano sia vuoto.
+
+Consultare le [istruzioni operative](docs/OPERATIONS_R327_IT.md), le [regole delle quote](docs/QUOTA_ACCOUNTING_IT.md), la [contabilizzazione](docs/METERING.md), i [manuali](docs/MANUALS.md) e i [risultati](docs/validation/r327/RESULTS.md). Il calcolo integrato delle ore di occupazione richiede attivazione esplicita. Per FTP con credenziali usare FTPS o HTTPS. Per /readyz su S3 autorizzare HeadBucket.
+
+Le verifiche di ripristino e promozione della replica sono state eseguite su un host. Il collaudo distribuito e la qualificazione RC restano aperti. Le sezioni seguenti riportano la cronologia.
+
 ## r263 — DR regression alignment
 
 Strict activation retains fail-closed independent-input preflight. Updated four legacy evidence tests to supply required HMAC key and added explicit no-I/O regression for missing authentication. Audit/DR global certification remains open.

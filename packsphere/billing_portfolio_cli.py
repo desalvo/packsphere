@@ -23,7 +23,10 @@ def verify_file(path, *, hmac_key=None, require_authentication=False):
             raise ValueError("Unsafe portfolio evidence file")
         data = os.read(fd, MAX_EVIDENCE_BYTES + 1)
         after = os.fstat(fd)
-        fields = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink)
+
+        def fields(s):
+            return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink)
+
         if fields(before) != fields(after) or len(data) != before.st_size:
             raise ValueError("Portfolio evidence file changed during reading")
         return verify_portfolio_evidence(

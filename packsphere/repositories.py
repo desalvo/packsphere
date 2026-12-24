@@ -25,9 +25,14 @@ class PublishError(RuntimeError):
 
 
 def _run(args, cwd=None):
+    if not args or args[0] not in {"apt-ftparchive", "createrepo_c", "dpkg-deb", "gpg", "rpm", "rpmkeys"}:
+        raise PublishError("Unsupported repository tool")
+    executable = shutil.which(args[0])
+    if not executable or not os.path.isabs(executable):
+        raise PublishError(f"Repository tool unavailable: {args[0]}")
     try:
-        p = subprocess.run(
-            args, cwd=cwd, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300
+        p = subprocess.run(  # noqa: S603 - resolved allowlisted tool and separate arguments, no shell
+            [executable, *args[1:]], cwd=cwd, check=True, text=True, capture_output=True, timeout=300
         )
         return p.stdout
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
@@ -84,16 +89,33 @@ def activate_generation(base: Path, generation: str) -> dict:
     return {"current": generation, "previous": previous, "changed": True}
 
 
-def rollback(root: Path, tenant_id: int, project: str, kind: str, channel: str, distribution: str, generation: str):
+def rollback(
+    root: Path, tenant_id: int, project: str, kind: str, channel: str, distribution: str, generation: str,
+    *, meter=None, fencing_engine=None, fencing_resource=None,
+):
     if any(not SAFE.fullmatch(v) for v in (project, kind, channel, distribution)) or kind not in ("apt", "rpm"):
         raise PublishError("Invalid repository coordinates")
+    if (fencing_engine is None) != (fencing_resource is None):
+        raise PublishError("Writer fencing engine and resource must be configured together")
     base = Path(root) / "repositories" / str(tenant_id) / project / kind / channel / distribution
-    with repository_lock(base):
-        verify_generation(base, generation)
-        policy = configured_signing_policy()
-        if policy is not None:
-            verify_repository_signatures(base, generation, kind, distribution, policy=policy)
-        return activate_generation(base, generation)
+    fence = (
+        coordinated_writer_lock(fencing_engine, fencing_resource)
+        if fencing_engine is not None
+        else nullcontext(lambda: None)
+    )
+    try:
+        with fence as assert_fence, repository_lock(base):
+            assert_fence()
+            verify_generation(base, generation)
+            policy = configured_signing_policy()
+            if policy is not None:
+                verify_repository_signatures(base, generation, kind, distribution, policy=policy)
+            if meter is not None:
+                meter.prepare(base)
+            assert_fence()
+            return activate_generation(base, generation)
+    except WriterFenceBusy as exc:
+        raise PublishError("Recovery capture blocks repository rollback") from exc
 
 
 def _validate_artifacts(artifacts: list[tuple[str, Path]], kind: str) -> None:
@@ -453,6 +475,7 @@ def _publish_unlocked(
     distribution: str,
     artifacts: list[tuple[str, Path]],
     gpg_fingerprint: str | None = None,
+    meter=None,
 ):
     """Build immutable generation. Only an explicit pointer file changes on commit."""
     for value in (project, channel, distribution):
@@ -581,6 +604,8 @@ def _publish_unlocked(
         if gpg_fingerprint or policy is not None:
             verify_repository_signatures(base, generation, kind, distribution, gpg_fingerprint, policy=policy)
         # Immutable generation files remain addressable for rollback. Pointer update is atomic.
+        if meter is not None:
+            meter.prepare(base, generation)
         activate_generation(base, generation)
         return {
             "generation": generation,
@@ -605,6 +630,7 @@ def publish(
     artifacts: list[tuple[str, Path]],
     gpg_fingerprint: str | None = None,
     *,
+    meter=None,
     fencing_engine=None,
     fencing_resource=None,
 ):
@@ -635,8 +661,10 @@ def publish(
             assert_fence()
             with repository_lock(base):
                 result = _publish_unlocked(
-                    root, tenant_id, project, kind, channel, distribution, artifacts, gpg_fingerprint
+                    root, tenant_id, project, kind, channel, distribution, artifacts, gpg_fingerprint, meter
                 )
+                if meter is not None:
+                    meter.finish(result)
             assert_fence()
             return result
     except WriterFenceBusy as exc:

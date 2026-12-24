@@ -31,9 +31,9 @@ def test_refuses_missing_policy(monkeypatch):
         trust_check.inspect_trust()
 
 
-def test_refuses_partial_success(monkeypatch):
+def test_refuses_partial_success(monkeypatch, tmp_path):
     monkeypatch.setattr(trust_check, "configured_signing_policy", lambda: SigningPolicy(frozenset({F})))
-    monkeypatch.setattr(trust_check, "_isolated_apt_trust", lambda p: contextlib.nullcontext("/tmp"))
+    monkeypatch.setattr(trust_check, "_isolated_apt_trust", lambda p: contextlib.nullcontext(str(tmp_path)))
 
     @contextlib.contextmanager
     def fail(p):
@@ -51,9 +51,9 @@ def test_cli_failure_is_nonzero_and_json(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().err)["verified"] is False
 
 
-def test_select_single_format(monkeypatch):
+def test_select_single_format(monkeypatch, tmp_path):
     monkeypatch.setattr(trust_check, "configured_signing_policy", lambda: SigningPolicy(frozenset({F})))
-    monkeypatch.setattr(trust_check, "_isolated_apt_trust", lambda p: contextlib.nullcontext("/tmp"))
+    monkeypatch.setattr(trust_check, "_isolated_apt_trust", lambda p: contextlib.nullcontext(str(tmp_path)))
     monkeypatch.setattr(
         trust_check, "_isolated_rpm_trust", lambda p: (_ for _ in ()).throw(AssertionError("rpm called"))
     )

@@ -3,17 +3,14 @@
 import base64
 import hashlib
 import json
-import re
-import uuid
 from datetime import datetime, timezone
 from urllib.parse import quote
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from fastapi import Header, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from .db import Artifact, DavCredential, Membership, Tenant, User
-from .usage_metering import record as meter_usage
+from .download_metering import download_response, ledger_meter
 
 NS = "DAV:"
 READ = ("GET", "HEAD", "PROPFIND", "OPTIONS")
@@ -196,55 +193,12 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
         with session_factory() as db:
             tenant = db.scalar(select(Tenant).where(Tenant.slug == parts[0]))
             tenant_id = tenant.id
-        raw_range = request.headers.get("range")
-        first, last = 0, _size - 1
-        if raw_range:
-            match = re.fullmatch(r"bytes=(\d*)-(\d*)", raw_range.strip())
-            if not match or not any(match.groups()):
-                raise HTTPException(416, "Invalid byte range", headers={"Content-Range": f"bytes */{_size}"})
-            left, right = match.groups()
-            if left:
-                first = int(left)
-                last = min(int(right), _size - 1) if right else _size - 1
-                if first >= _size or last < first:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{_size}"})
-            else:
-                suffix = int(right)
-                if suffix == 0 or _size == 0:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{_size}"})
-                first = max(0, _size - suffix)
-        length = max(0, last - first + 1)
-        headers = {"Accept-Ranges": "bytes", "Content-Length": str(length)}
-        if raw_range:
-            headers["Content-Range"] = f"bytes {first}-{last}/{_size}"
-        status = 206 if raw_range else 200
-        if request.method == "HEAD":
-            return Response(status_code=status, headers=headers, media_type="application/octet-stream")
-        transfer_key = "dav-download:" + uuid.uuid4().hex
+        def source():
+            return artifact_store.materialize(ref, digest)
 
-        def chunks():
-            transferred = 0
-            from contextlib import nullcontext
-
-            source_context = artifact_store.materialize(ref, digest) if kind == "artifact" else nullcontext(ref)
-            with source_context as source:
-                with source.open("rb") as stream:
-                    stream.seek(first)
-                    remaining = length
-                    try:
-                        while remaining:
-                            data = stream.read(min(1024 * 1024, remaining))
-                            if not data:
-                                break
-                            remaining -= len(data)
-                            transferred += len(data)
-                            yield data
-                    finally:
-                        if transferred:
-                            with session_factory.begin() as db:
-                                meter_usage(db, tenant_id, transfer_key, "download_bytes", transferred)
-
-        return StreamingResponse(chunks(), status_code=status, headers=headers, media_type="application/octet-stream")
+        return download_response(
+            request, source if kind == "artifact" else ref, _size, ledger_meter(session_factory, tenant_id, "dav-download")
+        )
 
     app.add_api_route("/dav", handle, methods=list(READ) + list(BLOCKED))
     app.add_api_route("/dav/{path:path}", handle, methods=list(READ) + list(BLOCKED))

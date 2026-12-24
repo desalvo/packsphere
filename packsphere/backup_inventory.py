@@ -59,7 +59,10 @@ def inventory(root: str | Path, max_files: int = 10000, *, hash_files: bool = Fa
                     if count != before.st_size:
                         raise ValueError("Backup changed while hashing")
                 after = os.fstat(fd)
-                identity = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+                def identity(st):
+                    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
                 if identity(before) != identity(after):
                     raise ValueError("Backup changed during inventory")
                 files.append(record)

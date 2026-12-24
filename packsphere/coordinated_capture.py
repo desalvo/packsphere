@@ -61,7 +61,10 @@ def _exclusive_capture_parent(parent):
         def assert_lock_identity():
             current = os.stat(".packsphere-capture.lock", dir_fd=directory_fd, follow_symlinks=False)
             actual = os.fstat(fd)
-            identity = lambda x: (x.st_dev, x.st_ino, x.st_nlink)
+
+            def identity(x):
+                return (x.st_dev, x.st_ino, x.st_nlink)
+
             if (
                 identity(before) != identity(actual)
                 or identity(actual) != identity(current)

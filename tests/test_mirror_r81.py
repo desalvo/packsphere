@@ -22,7 +22,7 @@ class Response:
 
 def test_manifest_cross_origin_redirect_rejected():
     with patch(
-        "packsphere.mirror.urllib.request.urlopen",
+        "packsphere.mirror._open_http",
         return_value=Response(b'{"files":[]}', "https://evil.example/mirror-index.json"),
     ):
         with pytest.raises(MirrorError, match="redirect"):
@@ -31,7 +31,7 @@ def test_manifest_cross_origin_redirect_rejected():
 
 def test_webdav_propfind_downgrade_rejected():
     with patch(
-        "packsphere.mirror.urllib.request.urlopen",
+        "packsphere.mirror._open_http",
         return_value=Response(b"<multistatus/>", "http://trusted.example/repo/"),
     ):
         with pytest.raises(MirrorError, match="redirect"):
@@ -41,7 +41,7 @@ def test_webdav_propfind_downgrade_rejected():
 def test_manifest_invalid_late_entry_never_yields():
     manifest = {"files": [{"path": "good.deb"}, {"path": "../bad"}]}
     with patch(
-        "packsphere.mirror.urllib.request.urlopen",
+        "packsphere.mirror._open_http",
         return_value=Response(json.dumps(manifest).encode(), "https://trusted.example/repo/mirror-index.json"),
     ):
         with pytest.raises(MirrorError):
@@ -52,7 +52,7 @@ def test_manifest_duplicate_and_parent_collisions():
     for names in [["a", "a"], ["a", "a/b"], ["a/b", "a"]]:
         manifest = {"files": [{"path": x} for x in names]}
         with patch(
-            "packsphere.mirror.urllib.request.urlopen",
+            "packsphere.mirror._open_http",
             return_value=Response(json.dumps(manifest).encode(), "https://trusted.example/repo/mirror-index.json"),
         ):
             with pytest.raises(MirrorError, match="colliding"):

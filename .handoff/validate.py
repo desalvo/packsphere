@@ -3,6 +3,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -52,7 +53,11 @@ def validate():
     sha = state["baseline_source_commit"]
     if sha is not None:
         require(bool(re.fullmatch(r"[0-9a-f]{40}", sha)), "Invalid source SHA")
-        result = subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True)
+        git = shutil.which("git")
+        require(git is not None and Path(git).is_absolute(), "Git not found on an absolute PATH entry")
+        result = subprocess.run(  # noqa: S603 - resolved Git and validated 40-character SHA, no shell
+            [git, "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True, timeout=30
+        )
         require(result.returncode == 0, "Source baseline is not an ancestor (fetch full history)")
     else:
         require(state["status"] == "source_import_pending", "Missing source baseline")

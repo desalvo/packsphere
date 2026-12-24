@@ -749,10 +749,28 @@ def para(txt, style="PBody"):
     return Paragraph(escape(txt).replace("\n", "<br/>"), styles[style])
 
 
-def read_markdown(path):
-    if not path.exists():
-        return []
+def chapter_sources(kind, lang):
+    """Resolve language once and preserve the declared order of each domain."""
+    if lang not in {"IT", "EN"}:
+        raise ValueError("Unsupported manual language")
+    names = ["OPERATIONS_R327", *SOURCES[kind]]
+    for base in dict.fromkeys(re.sub(r"_(IT|EN)$", "", name) for name in names):
+        shared = base in {"CONFIGURATION_RECOVERY", "ENCRYPTED_SECRETS_RECOVERY"}
+        src = DOC / (f"{base}.md" if shared else f"{base}_{lang}.md")
+        if not src.is_file() or not src.read_text(encoding="utf-8").strip():
+            raise ValueError(f"{kind}-{lang}: missing or empty chapter {src.name}")
+        yield base, src
+
+
+def read_markdown(path, lang):
     content = path.read_text(encoding="utf-8")
+    if path.stem == "CONFIGURATION_RECOVERY":
+        content = "\n".join(line for line in content.splitlines() if line.startswith(f"**{lang}**"))
+    elif path.stem == "ENCRYPTED_SECRETS_RECOVERY":
+        title = "English" if lang == "EN" else "Italiano"
+        content = content.partition("## " + title)[2].partition("\n## ")[0]
+    if not content.strip():
+        raise ValueError(f"No {lang} text for {path.name}")
     sections = []
     title = path.stem
     body = []
@@ -878,25 +896,21 @@ def build(kind, lang):
         heading("Detailed source-derived reference" if lang == "EN" else "Approfondimenti dai documenti sorgente")
     )
     # Incorporate all existing domain-specific Markdown, excluding stale version-only introductory lines.
-    for name in SOURCES[kind]:
-        src = DOC / f"{name}_{lang}.md"
-        if not src.exists():
-            continue
+    for name, src in chapter_sources(kind, lang):
         story.append(para(name.replace("_", " ").title(), "PSub"))
-        content = read_markdown(src)
+        content = read_markdown(src, lang)
+        if not content:
+            raise ValueError(f"Chapter without body: {src.name}")
         for sub, lines in content:
             story.append(para(sub, "PSub"))
-            acc = ""
             for raw in lines:
                 if re.search(r"Version(?:e)? 0\.1\.0-r[12]\b|PackSphere 0\.1\.0-r[12]\b", raw):
                     continue
-                raw = re.sub(r"\*\*|`", "", raw)
                 if raw.startswith("```"):
                     continue
+                raw = re.sub(r"\*\*|`", "", raw)
                 if raw.startswith(("- ", "* ")):
                     raw = "• " + raw[2:]
-                if len(raw) > 1800:
-                    raw = raw[:1800]
                 story.append(para(raw, "PBody"))
     story.append(
         heading("Limitations and validation checklist" if lang == "EN" else "Limitazioni e checklist di verifica")
@@ -937,6 +951,10 @@ def main():
                 for token in (RELEASE, BUILD, AUTHOR, EMAIL, REPOSITORY):
                     if token not in text:
                         raise ValueError(f"{file}: required release metadata missing: {token}")
+                normalized = "".join(text.split())
+                for base, _ in chapter_sources(kind, lang):
+                    if "".join(base.replace("_", " ").title().split()) not in normalized:
+                        raise ValueError(f"{file}: missing chapter {base}")
         print("Manual verification succeeded: 12 documents; >=5 pages; required metadata present")
     else:
         for kind in KINDS:

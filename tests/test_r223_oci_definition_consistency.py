@@ -48,11 +48,11 @@ def test_scheduled_definition_rechecked_after_download(monkeypatch, tmp_path):
         "source_registry": "https://src.example",
         "source_repository": "a/b",
         "source_reference": "latest",
-        "source_token_file": "/tmp/source",
+        "source_token_file": str(tmp_path / "source"),
         "destination_registry": "https://dst.example",
         "destination_tenant": "team",
         "destination_project": "project",
-        "destination_token_file": "/tmp/dst",
+        "destination_token_file": str(tmp_path / "dst"),
     }
     changed = {"destination_tag": "other"}
     calls = {"n": 0}
@@ -81,11 +81,11 @@ def test_scheduled_definition_unchanged_allows_publication(monkeypatch, tmp_path
         "source_registry": "https://src.example",
         "source_repository": "a/b",
         "source_reference": "latest",
-        "source_token_file": "/tmp/source",
+        "source_token_file": str(tmp_path / "source"),
         "destination_registry": "https://dst.example",
         "destination_tenant": "team",
         "destination_project": "project",
-        "destination_token_file": "/tmp/dst",
+        "destination_token_file": str(tmp_path / "dst"),
     }
     monkeypatch.setattr(oci_replica, "load_definition", lambda *_: definition)
     monkeypatch.setattr(oci_replica, "pull_registry", lambda *a, **kw: {"bytes_downloaded": 12})

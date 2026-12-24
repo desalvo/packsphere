@@ -2,16 +2,36 @@
 set -euo pipefail
 fmt="${1:?deb or rpm}"
 [[ "$fmt" == deb || "$fmt" == rpm ]] || exit 2
-rm -rf /tmp/packsphere-package
-mkdir -p /tmp/packsphere-package/opt/packsphere /tmp/packsphere-package/usr/bin dist
-python3 -m venv /tmp/packsphere-package/opt/packsphere/venv
-/tmp/packsphere-package/opt/packsphere/venv/bin/python -m pip install --no-cache-dir dist/*.whl
-cat > /tmp/packsphere-package/usr/bin/packsphere <<'EOF'
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+base="$stage/opt/packsphere"
+mkdir -p "$base" "$stage/usr/bin" dist
+wheels=(dist/packsphere-*.whl)
+[[ ${#wheels[@]} == 1 && -f "${wheels[0]}" ]] || { echo "Expected exactly one wheel" >&2; exit 1; }
+python_bin="${PACKSPHERE_PACKAGE_PYTHON:-python3}"
+minor="$("$python_bin" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+"$python_bin" -m venv "$base/venv"
+"$base/venv/bin/python" -m pip install --no-compile "${wheels[0]}[s3]"
+# Console scripts contain absolute shebangs written at install time. Relocate them
+# to the final prefix and resolve the interpreter from the target OS.
+rm -f "$base/venv/bin/activate"* "$base/venv/bin/Activate.ps1"
+for cmd in "$base"/venv/bin/*; do
+  [[ -f "$cmd" && ! -L "$cmd" ]] || continue
+  sed -i "1s|^#!$base/venv/bin/|#!/opt/packsphere/venv/bin/|" "$cmd"
+done
+find "$base/venv" -type d -name __pycache__ -prune -exec rm -rf {} +
+sed -i "s|$base|/opt/packsphere|g" "$base/venv/pyvenv.cfg"
+install -Dm644 LICENSE "$stage/usr/share/doc/packsphere/LICENSE"
+install -Dm644 scripts/migrate_postgres.py "$base/scripts/migrate_postgres.py"
+install -d "$base/migrations"
+install -m644 migrations/*.sql "$base/migrations/"
+cat > "$stage/usr/bin/packsphere" <<'LAUNCHER'
 #!/bin/sh
 exec /opt/packsphere/venv/bin/python -m packsphere.cli "$@"
-EOF
-chmod +x /tmp/packsphere-package/usr/bin/packsphere
-install -Dm644 packaging/packsphere-storage-metering.service /tmp/packsphere-package/usr/lib/systemd/system/packsphere-storage-metering.service
-fpm -s dir -t "$fmt" -n packsphere -v 0.1.0 --iteration "$(cat REVISION)" --license EUPL-1.2 \
+LAUNCHER
+chmod +x "$stage/usr/bin/packsphere"
+install -Dm644 packaging/packsphere-storage-metering.service "$stage/usr/lib/systemd/system/packsphere-storage-metering.service"
+fpm -s dir -t "$fmt" -n packsphere -v "$(cat VERSION)" --iteration "$(cat REVISION)" --license EUPL-1.2 \
+  --depends "python$minor" \
   --description 'Multi-tenant artifact hosting (PackSphere)' --maintainer 'Alessandro De Salvo <braket71@gmail.com>' \
-  -C /tmp/packsphere-package -p "dist/" usr opt
+  -C "$stage" -p "dist/" usr opt

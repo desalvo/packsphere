@@ -1,7 +1,7 @@
 {
   "project": "PackSphere",
-  "version": "0.1.0-r323",
-  "date": "2026-10-23",
+  "version": "0.1.0-r327",
+  "date": "2026-12-24",
   "baseline_archive_sha256": "df5633e3d50da77fc1a15cfcaa70fa93e02653c7e1c39d987360b7f0480effc7",
   "method": "Analisi statica sull’intero perimetro, letture manuali dei flussi principali, build wheel e sonde HTTP locali. Suite completa con coverage conclusa: 1471 test passati, 77.66% di coverage. Nessun cambiamento al software.",
   "measurement_note": "Voci non equivalenti per costo. Non rappresentano una percentuale globale del prodotto. Le estensioni richiedono conferma del perimetro prima di diventare obblighi.",
@@ -22,33 +22,36 @@
       "priority": "P1",
       "scope": "core",
       "title": "Compose e servizio mirror",
-      "status": "Corretto staticamente; Compose runtime da validare",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "mirror è sotto volumes anziché services; contiene chiavi di servizio non valide per un volume. Il wizard copia questa struttura.",
       "evidence": "docker-compose.yml; scripts/install_packsphere.py:109-120",
       "acceptance": "docker/podman compose config valida il file; il profilo mirror crea il servizio corretto.",
-      "r302_update": "Servizio mirror spostato sotto services; parser YAML e struttura verificati. Docker/Podman Compose CLI indisponibili."
+      "r302_update": "Servizio mirror spostato sotto services; parser YAML e struttura verificati. Docker/Podman Compose CLI indisponibili.",
+      "r327_update": "Compose 2.26.1 validates all profiles and lists mirror and storage-metering."
     },
     {
       "id": "B03",
       "priority": "P1",
       "scope": "core",
       "title": "Prerequisiti immagine container",
-      "status": "Mitigato; build immagine da collaudare",
+      "status": "Parziale, vedere r327_update",
       "finding": "Dockerfile installa soltanto postgresql-client; APT/RPM e rsync/SCP richiedono altri eseguibili.",
       "evidence": "Dockerfile; packsphere/repositories.py:106,420-453; packsphere/mirror.py:333-337",
       "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job.",
-      "r302_update": "Aggiunte dipendenze apt-ftparchive, gnupg, RPM, createrepo-c, rsync e OpenSSH nel Dockerfile; build e presenza binari non eseguite."
+      "r302_update": "Aggiunte dipendenze apt-ftparchive, gnupg, RPM, createrepo-c, rsync e OpenSSH nel Dockerfile; build e presenza binari non eseguite.",
+      "r327_update": "Image includes the client tools and license. A container executable probe has been added to CI."
     },
     {
       "id": "B04",
       "priority": "P1",
       "scope": "core",
       "title": "Pacchetti DEB/RPM funzionanti",
-      "status": "Corretto staticamente; installazione da collaudare",
+      "status": "Parziale, vedere r327_update",
       "finding": "fpm include solo usr ma il virtualenv viene creato in opt; il launcher punta a un runtime escluso dal pacchetto.",
       "evidence": "packaging/build.sh:5-17",
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso.",
-      "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata."
+      "r302_update": "Incluso /opt nel comando fpm; installazione DEB/RPM in ambiente pulito ancora non testata.",
+      "r327_update": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending."
     },
     {
       "id": "B05",
@@ -88,33 +91,35 @@
       "priority": "P1",
       "scope": "core",
       "title": "Quote utente coerenti fra protocolli e tenant",
-      "status": "Parziale, concorrenza da provare",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "OCI riserva con user_id=None; CI non attribuisce uploader_id. La serializzazione è per tenant mentre il consumo utente è globale.",
       "evidence": "packsphere/app.py:1009-1016,1136-1151; packsphere/reservations.py:37-70",
       "acceptance": "Proprietario dei consumi definito e verificato per file/CI/OCI; test PostgreSQL concorrenti cross-tenant e ricalcolo sotto lock.",
       "r304_update": "Non affrontato: ownership degli upload OCI/CI e quota utente cross-tenant restano aperte.",
       "r312_update": "Global per-user active reservations across tenants included in quota check; PostgreSQL user advisory lock before tenant lock. 16 reservation tests pass. OCI/CI ownership and live PG concurrency remain open.",
-      "r313_update": "Global reservation expiry cleanup now takes ordered tenant advisory locks on PostgreSQL; regression test added. B08 remains open for OCI/CI ownership and live PG concurrency."
+      "r313_update": "Global reservation expiry cleanup now takes ordered tenant advisory locks on PostgreSQL; regression test added. B08 remains open for OCI/CI ownership and live PG concurrency.",
+      "r327_update": "PostgreSQL 16.2 serializes cross-tenant user admission. Concurrent file and OCI requests plus CI boundary tested. Legacy uploads without evidence remain tenant-only."
     },
     {
       "id": "B09",
       "priority": "P1",
       "scope": "core",
       "title": "Metering automatico degli upload",
-      "status": "Parziale: upload file e CI con ledger/outbox transazionali; OCI ancora aperto",
+      "status": "Parziale, vedere r327_update",
       "finding": "Upload file registra Usage ma la stima billing legge LedgerEvent; dopo upload da 32 byte la quantità upload del billing resta zero.",
       "evidence": "packsphere/app.py:1016,1249,1374; packsphere/billing.py:17-27",
       "acceptance": "Upload file/CI/OCI producono eventi ledger e outbox idempotenti nella transazione corretta, senza doppio conteggio.",
       "r304_update": "Upload file e CI inseriscono ledger+outbox con chiave univoca artifact-upload:<id> nella transazione dei metadati. Test HTTP confermano 7 byte file, 5 byte CI e nessun evento per rifiuti, collisioni o scope read. OCI e failure/storage recovery restano da integrare.",
       "r314_update": "OCI POST monolithic and PUT resumable successful blob uploads record digest-scoped idempotent ledger/outbox; retry does not double-meter; DB commit follows POSIX publication, crash-recovery still outstanding. 15 targeted tests pass.",
-      "r315_update": "POSIX OCI upload accounting reconciliation command can dry-run/apply verified journal entries; still partial: long OCI keys, S3, transaction crash windows, scheduler and PG integration."
+      "r315_update": "POSIX OCI upload accounting reconciliation command can dry-run/apply verified journal entries; still partial: long OCI keys, S3, transaction crash windows, scheduler and PG integration.",
+      "r327_update": "Transactional file, CI and OCI ledger/outbox with upload ownership, replay and crash recovery. External S3 orphan reclamation remains separate."
     },
     {
       "id": "B10",
       "priority": "P1",
       "scope": "core",
       "title": "Metering automatico dei download",
-      "status": "Parziale: GET file con Range/HEAD e accounting dei chunk, GET OCI; altri protocolli/semantica socket da verificare",
+      "status": "Parziale, vedere r327_update",
       "finding": "Manca un emettitore dei byte effettivamente inviati per file, DAV, OCI e repository; il codice download rinvia esplicitamente a una pipeline streaming-safe.",
       "evidence": "packsphere/app.py:1271-1287; packsphere/webdav.py:160-170; packsphere/oci.py:635-655",
       "acceptance": "Conteggio del trasferimento reale, richieste Range/HEAD e trasferimenti interrotti, idempotenza e isolamento tenant testati.",
@@ -124,64 +129,70 @@
       "r318_update": "GET /files supports a single HTTP bytes Range (start-end/open/suffix), HEAD without metering, 416 for invalid/multi-range, range-specific emitted-byte accounting, private authorization retained. 8 focused regressions pass. Socket delivery, interrupted streams, DAV/repository and OCI Range remain open.",
       "r320_update": "Repository and immutable snapshot endpoints now meter GET bytes per transfer, support single Range / HEAD without accounting for HEAD. Verified locally, still not complete: DAV/mirror, socket disconnect proof, runtime backend checks.",
       "r321_update": "WebDAV GET/HEAD single Range and usage ledger/outbox integrated and tested; mirror/socket delivery pending. B10 remains OPEN.",
-      "r322_update": "Tenant mirror and native APT/RPM mirror package downloads: GET/HEAD/Range with emitted-byte ledger/outbox and local regression. Still open: socket confirmation and other remaining paths."
+      "r322_update": "Tenant mirror and native APT/RPM mirror package downloads: GET/HEAD/Range with emitted-byte ledger/outbox and local regression. Still open: socket confirmation and other remaining paths.",
+      "r327_update": "ASGI send success counted for files, DAV, OCI, mirrors and snapshots with Range, HEAD and interrupted-send tests. Client receipt and process death before settlement are outside this boundary."
     },
     {
       "id": "B11",
       "priority": "P1",
       "scope": "core",
       "title": "Campionamento storage byte-hours",
-      "status": "Managed local observation workflow implemented; exact temporal integration and live infrastructure OPEN",
+      "status": "Parziale, vedere r327_update",
       "finding": "r325 adds bounded current-hour worker, ledger/outbox replay integrity validation, paginated crash-safe sampling and optional deployment configurations.",
       "evidence": "packsphere/billing.py:7-15; packsphere/worker.py; packsphere/app.py:1360",
       "acceptance": "Campionamento persistente temporale per tenant, ripresa dopo crash e assenza di doppio conteggio.",
       "r304_update": "Non affrontato; manca campionatore persistente byte-hours.",
-      "r325_evidence": "docs/validation/r325/targeted-tests.log: 42 passed; tests/test_r325_storage_service.py"
+      "r325_evidence": "docs/validation/r325/targeted-tests.log: 42 passed; tests/test_r325_storage_service.py",
+      "r327_update": "Opt-in integrated UTC hours persist cursor and carry. Replays tested on PostgreSQL. Append-only tracked growth, no historical backfill or external mutations."
     },
     {
       "id": "B12",
       "priority": "P1",
       "scope": "core",
       "title": "Metering automatico publish_jobs",
-      "status": "Parziale: metering publish repo CI/tenant con chiave generation; crash gap e riconciliazione aperti",
+      "status": "Parziale, vedere r327_update",
       "finding": "La metrica è ammessa nel ledger ma la pubblicazione APT/RPM non la emette automaticamente.",
       "evidence": "packsphere/app.py:1029-1049,1289-1307,1360; packsphere/repositories.py:474",
       "acceptance": "Un job effettivo produce un solo evento di pubblicazione con politica esplicita per fallimenti e retry.",
-      "r304_update": "Non affrontato; publish_jobs deve seguire conferma riuscita e idempotenza."
+      "r304_update": "Non affrontato; publish_jobs deve seguire conferma riuscita e idempotenza.",
+      "r327_update": "Durable intent under repository lock. Interrupted activation, retry, rollback and PostgreSQL settlement tested. Native signed package publication remains to validate."
     },
     {
       "id": "B13",
       "priority": "P1",
       "scope": "core",
       "title": "Statistiche e contabilizzazione storage unificate",
-      "status": "Parziale: usage API ora include totali ledger; riconciliazione multi-backend mancante",
+      "status": "Parziale, vedere r327_update",
       "finding": "Dopo 32 byte generici e 768 byte OCI, usage restituisce storage_bytes=32. Le quote tengono conto anche di OCI ma la dashboard no.",
       "evidence": "packsphere/app.py:1669-1673; packsphere/app.py:1131-1151",
       "acceptance": "Statistiche, quote, ledger e dashboard concordano sulle famiglie di oggetti incluse e sulla deduplicazione.",
       "r303_update": "storage_bytes per OCI include blob sha256 e rispetta la stessa funzione della quota; regressione 7+768 bytes passata.",
       "r308_update": "Read-only tenant-scoped ledger/outbox consistency audit and CLI; physical/backend reconciliation remains open.",
       "r309_update": "Additional read-only checks for malformed ledger quantities/units and dead-letter events; physical reconciliation still open.",
-      "r310_update": "Audit detects cross-tenant outbox and invalid delivery state; duplicate usage replay refuses orphan/tampered outbox. Physical byte-hour reconciliation and backend parity remain open."
+      "r310_update": "Audit detects cross-tenant outbox and invalid delivery state; duplicate usage replay refuses orphan/tampered outbox. Physical byte-hour reconciliation and backend parity remain open.",
+      "r327_update": "Shared logical file and OCI inventory for usage, quotas and timing. Physical backend billing and untracked object drift remain open."
     },
     {
       "id": "B14",
       "priority": "P1",
       "scope": "core",
       "title": "Audit globale delle operazioni",
-      "status": "Parziale",
+      "status": "Parziale, vedere r327_update",
       "finding": "Molte API usano audit nella transazione; /v2 non rientra nella selezione del middleware e non c’è audit nei mutatori OCI. Preflight e outcome separati non rendono atomiche le operazioni esterne.",
       "evidence": "packsphere/app.py:157-212; packsphere/audit.py:87-101; packsphere/oci.py",
-      "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
+      "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate.",
+      "r327_update": "PostgreSQL intent/outcome correlation fits VARCHAR(36). HTTP and transactional OCI audit tests cover part of the mutation matrix."
     },
     {
       "id": "B15",
       "priority": "P1",
       "scope": "core",
       "title": "Copertura completa del writer fencing cooperativo",
-      "status": "Parziale",
+      "status": "Parziale, vedere r327_update",
       "finding": "Il lock degli store copre put ma non l’intero commit metadati; rollback repository non riceve il contesto di recovery fencing. I manifest non impostano la variabile opzionale.",
       "evidence": "packsphere/storage.py:47-60; packsphere/app.py:1246-1260,1317-1324; packsphere/repositories.py:80-89; docker-compose.yml",
-      "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
+      "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura.",
+      "r327_update": "File and CI guards extend across staging, publication and DB commit. POSIX directory fsync and PostgreSQL blocked-write test. Other writer paths require review."
     },
     {
       "id": "B16",
@@ -198,20 +209,22 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Drill DR distribuito completo",
-      "status": "Da collaudare e integrare",
+      "status": "Parziale, vedere r327_update",
       "finding": "Esistono backup, import isolato e restore S3 separati, ma il drill/benchmark automatico resta locale e non certifica RPO/RTO di produzione.",
       "evidence": "packsphere/recovery_run.py; packsphere/recovery_drill.py; packsphere/recovery_benchmark.py; docs/DR_CLOSURE_GATES_R299_IT.md",
-      "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO."
+      "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO.",
+      "r327_update": "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open."
     },
     {
       "id": "B18",
       "priority": "P1",
       "scope": "infrastructure",
       "title": "HA e failover multinodo",
-      "status": "Da collaudare e integrare",
+      "status": "Parziale, vedere r327_update",
       "finding": "Lease e lock esistono, ma non c’è dimostrazione di split-brain/failover; esempio Kubernetes API singola e PVC ReadWriteOnce con quattro queue worker.",
       "evidence": "packsphere/jobqueue.py; packsphere/publication_barrier.py; deploy/kubernetes.yaml:13,20,112",
-      "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti."
+      "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti.",
+      "r327_update": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested."
     },
     {
       "id": "B19",
@@ -298,31 +311,34 @@
       "priority": "P1",
       "scope": "core",
       "title": "Migrazioni DB gestite",
-      "status": "Parziale",
+      "status": "Parziale, vedere r327_update",
       "finding": "Ci sono SQL manuali ma nessun runner/schema versioning automatico. create_all non aggiorna colonne delle tabelle già presenti.",
       "evidence": "packsphere/app.py:128-130; migrations/0002-0009; packsphere/db.py",
-      "acceptance": "Upgrade riproducibile da revisioni supportate, schema versionato, backup e test su PostgreSQL reale."
+      "acceptance": "Upgrade riproducibile da revisioni supportate, schema versionato, backup e test su PostgreSQL reale.",
+      "r327_update": "Read-only default plan, transaction lock, migration hashes and rollback tested on PostgreSQL from r326. Older source versions require separate paths."
     },
     {
       "id": "B28",
       "priority": "P1",
       "scope": "core",
       "title": "Contratto coda e schema PostgreSQL",
-      "status": "Schema, migrazione e confini testati localmente; PostgreSQL reale da verificare",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "enqueue accetta kind fino a 80 e payload fino a 64 KiB, ma DB e migrazione definiscono VARCHAR(64) e VARCHAR(2000). SQLite non dimostra il rispetto di questi limiti.",
       "evidence": "packsphere/jobqueue.py:42-52; packsphere/db.py:114-118; migrations/0003_jobs_quotas_limits.sql",
       "acceptance": "Limiti condivisi fra validatore, schema e migrazioni; test PostgreSQL sui confini e rifiuti prima del commit.",
-      "r303_update": "VARCHAR(80)/VARCHAR(65536) in SQLAlchemy e migrazione 0010; boundary test SQLite. Live PostgreSQL migration pending."
+      "r303_update": "VARCHAR(80)/VARCHAR(65536) in SQLAlchemy e migrazione 0010; boundary test SQLite. Live PostgreSQL migration pending.",
+      "r327_update": "Applied 0010 from smaller columns on PostgreSQL. Accepted exact kind and payload maxima, rejected both overflows before commit."
     },
     {
       "id": "B29",
       "priority": "P2",
       "scope": "core",
       "title": "Concorrenza globale delle operazioni costose",
-      "status": "Parziale",
+      "status": "Parziale, vedere r327_update",
       "finding": "Il limite limita i job della coda; backup immediato e pubblicazione repository possono essere eseguiti direttamente dalle API sincrone.",
       "evidence": "packsphere/app.py:611-616,1029-1049,1289-1307; packsphere/jobqueue.py:109",
-      "acceptance": "Definire il perimetro del limite; tutte le operazioni incluse passano da admission coerente, con stato e cancellazione/timeout documentati."
+      "acceptance": "Definire il perimetro del limite; tutte le operazioni incluse passano da admission coerente, con stato e cancellazione/timeout documentati.",
+      "r327_update": "Concurrent PostgreSQL claimants and stale-token checks passed. Global admission coverage for all expensive paths is pending."
     },
     {
       "id": "B30",
@@ -339,10 +355,11 @@
       "priority": "P2",
       "scope": "core",
       "title": "Download report mirror dalla GUI",
-      "status": "Corretto nel codice e testato via API/staticamente; prova browser manuale pendente",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "Il pulsante usa window.location.href senza Authorization; l’endpoint protetto richiede Bearer e senza header torna 401.",
       "evidence": "packsphere/static/site.js:refreshMirrorJobs; packsphere/app.py:511",
-      "acceptance": "Download via fetch autenticata e Blob o meccanismo equivalente, verificato con sessione UI ordinaria."
+      "acceptance": "Download via fetch autenticata e Blob o meccanismo equivalente, verificato con sessione UI ordinaria.",
+      "r327_update": "Chromium 158 and Playwright verified login, reload, authenticated mirror report download, safe JSON, error handling and locale change."
     },
     {
       "id": "B32",
@@ -359,40 +376,44 @@
       "priority": "P2",
       "scope": "core",
       "title": "Readiness e osservabilità operativa",
-      "status": "Parziale",
+      "status": "Parziale, vedere r327_update",
       "finding": "/healthz è una risposta statica; readiness Kubernetes non controlla DB/storage. Non risultano endpoint metriche o allarmi integrati sui job e dead-letter.",
       "evidence": "packsphere/app.py:673-678; deploy/kubernetes.yaml:34-35; packsphere/worker.py",
-      "acceptance": "Separare liveness/readiness, verificare dipendenze con timeout e rendere osservabili code, outbox, spazio, backup e failure."
+      "acceptance": "Separare liveness/readiness, verificare dipendenze con timeout e rendere osservabili code, outbox, spazio, backup e failure.",
+      "r327_update": "Separate liveness and bounded readiness with database, disk and S3. Missing dependency and timeout regressions passed. Broader metrics remain open."
     },
     {
       "id": "B34",
       "priority": "P1",
       "scope": "core",
       "title": "Documentazione e manuali completi",
-      "status": "Difetto statico confermato",
+      "status": "Parziale, vedere r327_update",
       "finding": "I riferimenti già suffissati _IT/_EN ricevono un secondo suffisso nel generatore e sono saltati. Esempio ADMIN: 63/78 riferimenti non risolti per lingua. Roadmap e documenti base restano r1.",
       "evidence": "scripts/build_manuals.py:54-62,263-266; docs/PROJECT_IT.md; docs/ROADMAP_IT.md",
-      "acceptance": "Resolver sorgenti corretto per lingua, nessuna omissione silenziosa, manifest capitoli verificato e stato corrente consolidato."
+      "acceptance": "Resolver sorgenti corretto per lingua, nessuna omissione silenziosa, manifest capitoli verificato e stato corrente consolidato.",
+      "r327_update": "Twelve manuals regenerated. Localized sources, shared chapters, missing chapter failure and PDF heading checks. Independent content review still needed."
     },
     {
       "id": "B35",
       "priority": "P1",
       "scope": "core",
       "title": "Lint globale e controlli statici",
-      "status": "Gate CI fallito",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "1700 segnalazioni: soprattutto E701/E702, import inutilizzati e ridefinizioni fixture; non sono 1700 vulnerabilità confermate. La CI esegue ruff come gate.",
       "evidence": "pyproject.toml [tool.ruff]; .github/workflows/ci.yml:19-20",
-      "acceptance": "Lint verde con correzioni mirate e nessuna disabilitazione indiscriminata; nuova regressione dopo modifiche."
+      "acceptance": "Lint verde con correzioni mirate e nessuna disabilitazione indiscriminata; nuova regressione dopo modifiche.",
+      "r327_update": "Ruff 0.17.8 clean. No rules or per-file exclusions added. Strict check required on ordinary CI runs."
     },
     {
       "id": "B36",
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Validazione release e piattaforme",
-      "status": "Da completare",
+      "status": "Parziale, vedere r327_update",
       "finding": "CI definisce build su Ubuntu, non una matrice reale EL9/EL10/Debian, client APT/DNF/OCI e cluster. Le unità/test mocked non costituiscono certificazione reale.",
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
-      "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili."
+      "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
+      "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete."
     },
     {
       "id": "B37",
@@ -410,10 +431,11 @@
       "priority": "P2",
       "scope": "release",
       "title": "Materiale della release",
-      "status": "Aperto esplicito",
+      "status": "Verificato nel perimetro indicato in r327_update",
       "finding": "LICENSE è un avviso con link e dichiara esplicitamente che il testo completo va incluso prima della release pubblica.",
       "evidence": "LICENSE; .github/workflows/ci.yml",
-      "acceptance": "Includere nella distribuzione il testo di licenza richiesto dal progetto e verificarne presenza nel sorgente e negli artefatti."
+      "acceptance": "Includere nella distribuzione il testo di licenza richiesto dal progetto e verificarne presenza nel sorgente e negli artefatti.",
+      "r327_update": "Full EUPL-1.2 text in source, sdist and installed wheel. Dockerfile and native package stage also copy it."
     },
     {
       "id": "B39",
@@ -1195,10 +1217,11 @@
   "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
   "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 42.3,
+  "completion_estimate_percent": 59.2,
   "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r319_update": "B10 OCI Range partial and B37 Kubernetes image tags; 55 selected tests passed; B08-B10 remain open",
-  "revision": "0.1.0-r325"
+  "revision": "0.1.0-r327",
+  "r327_note": "Gli elementi r327_update descrivono le nuove prove. Le verifiche di base e local_probes sono risultati storici r301. I limiti dei test sono in docs/validation/r327/RESULTS.md."
 }

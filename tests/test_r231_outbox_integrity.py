@@ -4,7 +4,6 @@ import pytest
 from sqlalchemy import select
 from packsphere.db import OutboxEvent
 from packsphere.outbox import dispatch_batch, _retry_delay
-from test_outbox import factory
 
 
 @pytest.mark.parametrize(

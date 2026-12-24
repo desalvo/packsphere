@@ -1,5 +1,5 @@
 import base64
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 from test_core import auth
 
 

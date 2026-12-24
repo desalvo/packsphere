@@ -64,7 +64,8 @@ def _validated_configuration(path):
 
 
 MAX_SECRETS_BYTES = 256 * 1024
-SECRET_ENVELOPE = "packsphere-secrets-aes256gcm-v1"
+ENVELOPE_FORMAT = "packsphere-secrets-aes256gcm-v1"
+SECRET_ENVELOPE = ENVELOPE_FORMAT  # Compatibility alias for the public format identifier.
 SECRET_AAD = b"PackSphere recovery encrypted secrets v1"
 
 
@@ -580,7 +581,10 @@ def restore_postgres_bundle(
         raise ValueError("PostgreSQL source and destination URLs are required")
     if not source.database or not target.database:
         raise ValueError("Named source and destination databases are required")
-    identity = lambda url: (url.host or "localhost", url.port or 5432, url.database)
+
+    def identity(url):
+        return (url.host or "localhost", url.port or 5432, url.database)
+
     if identity(source) == identity(target):
         raise ValueError("Refusing to restore onto source database")
     root = Path(target_root).absolute()

@@ -1,6 +1,9 @@
 from datetime import timedelta
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from packsphere.app import create_app
+from packsphere.config import Settings
 from packsphere.db import Base, GlobalJob, ServerOption
 from packsphere.jobqueue import enqueue, claim, finish, renew, recover_expired, utcnow
 
@@ -37,11 +40,6 @@ def test_exhausted_leases_dead_end(tmp_path):
         db.commit()
         assert recover_expired(db) == 1
         assert job.status == "failed" and job.last_error
-
-
-from fastapi.testclient import TestClient
-from packsphere.app import create_app
-from packsphere.config import Settings
 
 
 def test_admin_retry_endpoint(tmp_path):

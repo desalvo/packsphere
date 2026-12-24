@@ -1,0 +1,21 @@
+{
+    "hosts": 1,
+    "instances": 2,
+    "jobs_completed": 2,
+    "jobs_preserved": 2,
+    "lease_seconds": 8,
+    "old_writer_session_fenced": true,
+    "physical_fencing_tested": false,
+    "postgresql": "16.2",
+    "primary_stop": "immediate",
+    "promotion": "manual",
+    "replication": "remote_apply",
+    "result": "pass",
+    "stale_actions_denied": [
+        "renew",
+        "finish",
+        "publish"
+    ],
+    "stop_to_promoted_seconds": 0.877,
+    "transport": "loopback TCP"
+}

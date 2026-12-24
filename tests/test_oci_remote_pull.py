@@ -9,7 +9,10 @@ from packsphere import oci_remote_pull as remote
 def make_graph():
     layer = b"example-layer"
     config = b'{"architecture":"amd64","os":"linux"}'
-    digest = lambda x: "sha256:" + hashlib.sha256(x).hexdigest()
+
+    def digest(x):
+        return "sha256:" + hashlib.sha256(x).hexdigest()
+
     manifest = json.dumps(
         {
             "schemaVersion": 2,

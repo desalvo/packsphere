@@ -24,7 +24,7 @@ spec:
             fsGroup: 10001
           containers:
             - name: storage-metering
-              image: ghcr.io/desalvo/packsphere:0.1.0-r326
+              image: ghcr.io/desalvo/packsphere:0.1.0-r327
               command: ["packsphere-storage-metering-worker", "--once", "--limit", "1000"]
               envFrom: [{secretRef: {name: packsphere-env}}]
               env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}]

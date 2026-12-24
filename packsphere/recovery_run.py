@@ -51,7 +51,10 @@ def _files_inventory(root):
                     digest.update(block)
                 after = os.fstat(fd)
                 path_info = path.lstat()
-                identity = lambda x: (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+
+                def identity(x):
+                    return (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+
                 if (
                     identity(before) != identity(after)
                     or identity(after) != identity(path_info)
@@ -133,14 +136,17 @@ def _verify_checkpoint(root, certified):
             payload = stream.read(1048577)
         after = os.fstat(fd)
         path_info = checkpoint.lstat()
-        identity = lambda item: (
-            item.st_dev,
-            item.st_ino,
-            item.st_size,
-            item.st_mtime_ns,
-            item.st_ctime_ns,
-            item.st_nlink,
-        )
+
+        def identity(item):
+            return (
+                item.st_dev,
+                item.st_ino,
+                item.st_size,
+                item.st_mtime_ns,
+                item.st_ctime_ns,
+                item.st_nlink,
+            )
+
         if (
             len(payload) != info.st_size
             or identity(info) != identity(after)

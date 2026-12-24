@@ -28,38 +28,97 @@ jobs:
         run: python scripts/build_manuals.py --check
       - name: Ruff baseline non-regression (temporary)
         run: python scripts/ruff_regression_gate.py
-      - name: Ruff clean gate for tags and releases
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Require clean Ruff on every change
         run: ruff check .
       - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-${{ github.run_id }}
+          POSTGRES_DB: packsphere_test
+        ports: ['5446:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d packsphere_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: '127.0.0.1'
+      PGUSER: postgres
+      PGPORT: '5446'
+      PGPASSWORD: local-test-${{ github.run_id }}
+      PACKSPHERE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5446/packsphere_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -e '.[dev,s3]'
+      - name: Test migrations, admission, worker recovery and metering
+        run: >-
+          python -m pytest -q tests/test_postgres_release.py tests/test_quota_postgres.py
+          tests/test_publish_metering_recovery.py tests/test_storage_integration.py
+      - name: Prove lease recovery on a disposable synchronous PostgreSQL pair
+        run: |
+          sudo apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-16
+          PATH="/usr/lib/postgresql/16/bin:$PATH" python tests/lab/postgres_failover.py --run
+      - name: Restore PostgreSQL, POSIX and S3 into isolated targets
+        run: |
+          set -euo pipefail
+          createdb packsphere_restore
+          export PACKSPHERE_TEST_RESTORE_URL=postgresql+psycopg://postgres@127.0.0.1:5446/packsphere_restore
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 'https://garagehq.deuxfleurs.fr/_releases/v2.1.0/x86_64-unknown-linux-musl/garage' -o garage
+          echo '543b0414d1464ab855ebe9b843938a5e5361fd24436891ce3dff9e03d02839d8  garage' | sha256sum -c
+          chmod 700 garage
+          export PATH="$RUNNER_TEMP:$PATH"
+          cd "$GITHUB_WORKSPACE"
+          bash tests/lab/garage.sh python -m pytest -q -s tests/test_live_recovery.py
   packages:
-    needs: quality
+    needs: [quality, postgres]
     strategy:
       matrix:
         include:
-          - {os: ubuntu-latest, format: deb}
-          - {os: ubuntu-latest, format: rpm}
+          - {os: ubuntu-24.04, format: deb}
+          - {os: ubuntu-24.04, format: rpm}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: sudo apt-get update && sudo apt-get install -y ruby ruby-dev build-essential rpm
+      - run: sudo apt-get update && sudo apt-get install -y ruby ruby-dev build-essential rpm python3-venv
       - run: python -m pip install build
       - run: python -m build
       - run: sudo gem install --no-document fpm
       - name: Build OS package
-        run: bash packaging/build.sh '${{ matrix.format }}'
+        run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/build.sh '${{ matrix.format }}'
+      - name: Install package and verify API and CLI outside the source checkout
+        run: |
+          if [ '${{ matrix.format }}' = deb ]; then
+            sudo dpkg -i dist/*.deb
+          else
+            # The build runner is Ubuntu. A native RPM-family host is a separate acceptance gate.
+            sudo rpm --nodeps -i dist/*.rpm
+          fi
+          bash packaging/smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: packsphere-${{ matrix.format }}
           path: dist/*.${{ matrix.format }}
   docker:
-    needs: quality
+    needs: [quality, postgres]
     runs-on: ubuntu-latest
     permissions: {contents: read, packages: write}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Compose including optional profiles
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+          export PACKSPHERE_JWT_SECRET="$(openssl rand -hex 32)"
+          export PACKSPHERE_BOOTSTRAP_PASSWORD="$(openssl rand -hex 16)"
+          docker compose --profile '*' config --services | grep -Fx mirror
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         if: startsWith(github.ref, 'refs/tags/')
@@ -74,7 +133,19 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          load: ${{ !startsWith(github.ref, 'refs/tags/') }}
           push: ${{ startsWith(github.ref, 'refs/tags/') }}
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.version.outputs.release }}
             ghcr.io/${{ github.repository }}:latest
+
+      - name: Check packaged toolchain in the built image
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          docker run --rm --entrypoint sh ghcr.io/${{ github.repository }}:${{ steps.version.outputs.release }} -ec '
+            for tool in pg_dump pg_restore rsync scp gpg dpkg-scanpackages rpm createrepo_c packsphere; do
+              command -v "$tool"
+            done
+            test -s /opt/packsphere/LICENSE
+            python -c "import boto3, packsphere"
+          '

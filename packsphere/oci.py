@@ -19,7 +19,7 @@ from .writer_fencing import coordinated_writer_lock, WriterFenceBusy
 from pathlib import Path
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
+from .download_metering import download_response
 from urllib.parse import quote
 
 NAME = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
@@ -77,6 +77,7 @@ def router(
     fencing_resource=None,
     max_bytes_provider=None,
     blob_meter=None,
+    blob_publication=None,
     download_meter=None,
 ):
     if (fencing_engine is None) != (fencing_resource is None):
@@ -233,6 +234,18 @@ def router(
             yield
         else:
             with publication_journal(tenant, project, digest[7:], size, operation_key):
+                yield
+
+    @contextmanager
+    def publishing(tenant, project, digest, size, operation_key, target, publisher):
+        if blob_publication is not None:
+            with blob_publication(tenant, project, digest[7:], size, operation_key, target, publisher):
+                yield
+        else:
+            with (
+                track_blob(tenant, project, digest, size, operation_key),
+                admit(tenant, target.parents[2], target, size),
+            ):
                 yield
 
     def blob_path(folder: Path, digest: str):
@@ -606,7 +619,7 @@ def router(
         authorization: str | None = Header(default=None),
     ):
         tenant, folder = coordinates(slug, project)
-        authorize(slug, authorization, publish=True, project=project)
+        publisher = authorize(slug, authorization, publish=True, project=project)
         upload_session(folder, upload_id)
         url = f"/v2/{slug}/{project}/blobs/uploads/{upload_id}"
         with upload_lock(folder, upload_id) as part:
@@ -673,9 +686,8 @@ def router(
             target.parent.mkdir(parents=True, exist_ok=True)
             with tenant_quota_lock(tenant):
                 enforce_blob_quota(tenant, target, size)
-                with (
-                    track_blob(tenant, project, digest, size, "oci-resumable:" + upload_id),
-                    admit(tenant, folder, target, size),
+                with publishing(
+                    tenant, project, digest, size, "oci-resumable:" + upload_id, target, publisher
                 ):
                     if target.is_symlink():
                         raise HTTPException(503, "Unsafe blob target")
@@ -704,7 +716,7 @@ def router(
     ):
         """OCI cross-request-free monolithic upload (POST ?digest=sha256:...)."""
         tenant, folder = coordinates(slug, project)
-        authorize(slug, authorization, publish=True, project=project)
+        publisher = authorize(slug, authorization, publish=True, project=project)
         if digest is None or not DIGEST.fullmatch(digest):
             raise HTTPException(400, "Only monolithic uploads with sha256 digest are supported")
         target = blob_path(folder, digest)
@@ -728,9 +740,8 @@ def router(
                 raise HTTPException(400, "Blob digest mismatch")
             with tenant_quota_lock(tenant):
                 enforce_blob_quota(tenant, target, total)
-                with (
-                    track_blob(tenant, project, digest, total, "oci-monolithic:" + uuid.uuid4().hex),
-                    admit(tenant, folder, target, total),
+                with publishing(
+                    tenant, project, digest, total, "oci-monolithic:" + uuid.uuid4().hex, target, publisher
                 ):
                     if target.is_symlink():
                         raise HTTPException(503, "Unsafe blob target")
@@ -764,48 +775,10 @@ def router(
             "Cache-Control": "public, max-age=31536000, immutable",
             "Accept-Ranges": "bytes",
         }
-        start, end, status = 0, size - 1, 200
-        range_header = request.headers.get("range")
-        if range_header:
-            match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header.strip())
-            if not match or not any(match.groups()):
-                return Response(status_code=416, headers={**headers, "Content-Range": f"bytes */{size}"})
-            left, right = match.groups()
-            if left:
-                start = int(left)
-                end = min(int(right), size - 1) if right else size - 1
-            else:
-                count = int(right)
-                start = max(0, size - count)
-            if size == 0 or start >= size or end < start or (not left and int(right) == 0):
-                return Response(status_code=416, headers={**headers, "Content-Range": f"bytes */{size}"})
-            status = 206
-            headers["Content-Range"] = f"bytes {start}-{end}/{size}"
-        length = max(0, end - start + 1)
-        headers["Content-Length"] = str(length)
-        if request.method == "HEAD":
-            return Response(status_code=status, headers=headers)
+        def account(quantity):
+            download_meter(tenant, project, digest, quantity)
 
-        def counted_chunks():
-            transferred = 0
-            try:
-                with p.open("rb") as stream:
-                    stream.seek(start)
-                    remaining = length
-                    while remaining:
-                        chunk = stream.read(min(1024 * 1024, remaining))
-                        if not chunk:
-                            break
-                        transferred += len(chunk)
-                        remaining -= len(chunk)
-                        yield chunk
-            finally:
-                if transferred and download_meter is not None:
-                    download_meter(tenant, project, digest, transferred)
-
-        return StreamingResponse(
-            counted_chunks(), status_code=status, media_type="application/octet-stream", headers=headers
-        )
+        return download_response(request, p, size, account if download_meter is not None else None, headers=headers)
 
     def manifest_file(folder: Path, reference: str):
         if not (DIGEST.fullmatch(reference) or REF.fullmatch(reference)):

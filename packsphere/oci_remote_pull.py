@@ -15,7 +15,9 @@ import shutil
 import ctypes
 import tempfile
 from urllib.parse import quote, urlsplit
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import build_opener, HTTPRedirectHandler
+
+from .http_request import http_request
 
 from .oci_mirror_import import ImportErrorOCI, _DIGEST, _MEDIA, _TAG, plan_oci_import
 
@@ -110,7 +112,7 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
         try:
             if destination is not None:
                 handle = open(destination, "xb")
-            with opener.open(Request(target, headers=headers), timeout=timeout) as response:
+            with opener.open(http_request(target, headers=headers), timeout=timeout) as response:
                 status = getattr(response, "status", 200)
                 if not 200 <= status < 300:
                     raise PullError("Registry request failed")

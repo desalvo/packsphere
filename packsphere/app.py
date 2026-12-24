@@ -12,10 +12,10 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from . import VERSION, REVISION, CREATOR
@@ -52,8 +52,11 @@ from .oci import router as oci_router
 from .github_oidc import verify_github_token, authorized_claims
 from .repositories import publish, resolve, PublishError, SAFE, rollback, resolve_generation
 from .billing import quote, RATE_CARDS
-from .oci_metering_key import oci_upload_key
-from .oci_storage_inventory import blob_bytes as oci_blob_bytes
+from .publish_metering import PublishMeter
+from .download_metering import DownloadMetering, download_response, ledger_meter
+from .storage_accounting import storage_breakdown, upload_events
+from .reservations import lock_user, lock_tenant, reserve, transition, ReservationError
+from .oci_publication import publish_blob
 from .usage_metering import record as meter_usage
 from .invoice_drafts import draft as billing_draft
 from .billing_draft_store import (
@@ -125,6 +128,8 @@ class MembershipNew(BaseModel):
 
 
 def create_app(settings=None):
+    from .readiness import Readiness
+
     settings = settings or Settings()
     if len(settings.jwt_secret) < 32:
         raise RuntimeError("PACKSPHERE_JWT_SECRET must contain at least 32 characters")
@@ -143,33 +148,56 @@ def create_app(settings=None):
         if recovery_fence_resource is not None
         else {}
     )
-    artifact_store = make_store(settings, **recovery_fence_kwargs)
+    # The two upload routes hold one fence across staging, the journal commit,
+    # storage publication, metadata commit and cleanup. Avoid nesting a second
+    # pool checkout in the store while writers are waiting for DB connections.
+    artifact_store = make_store(settings)
 
-    def prepare_publication(db, tenant_id: int, name: str, sha: str, size: int):
-        """Durably journal a POSIX artifact before moving staged bytes into place.
+    @contextmanager
+    def artifact_writer(db):
+        from .writer_fencing import coordinated_writer_lock, WriterFenceBusy
 
-        A commit releases advisory locks: caller MUST re-lock, re-check name and
-        quota, and only then publish. Non-POSIX stores are not journalled yet.
-        """
-        if settings.storage_backend.lower() not in ("local", "posix", "nfs", "cephfs"):
-            return None
-        intent = begin_publication(db, tenant_id, "artifact:" + uuid.uuid4().hex, sha, size)
-        publication_id = intent.id
-        db.commit()
-        db.execute(
-            text("SELECT pg_advisory_xact_lock(:namespace, :tenant)"), {"namespace": 62842, "tenant": tenant_id}
-        ) if db.bind.dialect.name == "postgresql" else None
-        if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant_id, Artifact.name == name)):
-            raise HTTPException(409, "Artifact already exists")
-        return publication_id
+        if recovery_fence_resource is None:
+            yield lambda: None
+            return
+        try:
+            with coordinated_writer_lock(engine, recovery_fence_resource) as verify:
+                try:
+                    yield verify
+                except BaseException:
+                    db.rollback()
+                    raise
+        except WriterFenceBusy as exc:
+            raise HTTPException(503, "Artifact publication unavailable during recovery") from exc
 
-    def ensure_tenant_capacity(db, tenant):
-        """Repeat admission after journal commit; include POSIX OCI blobs."""
-
-        used = db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant.id)) or 0
-        root = store / "oci" / str(tenant.id)
-        used += oci_blob_bytes(root)
-        return used
+    def admit_artifact(db, tenant_id, uploader_id, name, sha, size):
+        """Keep user and tenant locks from admission through storage and metadata commit."""
+        publication_id = None
+        if settings.storage_backend.lower() in ("local", "posix", "nfs", "cephfs"):
+            intent = begin_publication(db, tenant_id, "artifact:" + uuid.uuid4().hex, sha, size)
+            publication_id = intent.id
+            db.commit()  # Never persist an admitted reservation across this lock boundary.
+        try:
+            if size:
+                reservation = reserve(
+                    db, tenant_id, uploader_id, size, "file-upload:" + uuid.uuid4().hex, storage_root=store
+                )
+            else:
+                # The CI route supports zero-byte artifacts.
+                lock_user(db, uploader_id)
+                lock_tenant(db, tenant_id)
+                reservation = None
+            if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant_id, Artifact.name == name)):
+                raise HTTPException(409, "Artifact already exists")
+        except (ReservationError, HTTPException) as exc:
+            db.rollback()
+            if publication_id:
+                publication_state(db, tenant_id, publication_id, "failed")
+                db.commit()
+            if isinstance(exc, ReservationError):
+                raise HTTPException(413, str(exc)) from exc
+            raise
+        return publication_id, reservation
 
     @asynccontextmanager
     async def lifespan(app):
@@ -200,19 +228,6 @@ def create_app(settings=None):
         }
         return {k: (row.value if (row := db.get(ServerOption, k)) else v) for k, v in defaults.items()}
 
-    def fits_quota(user, tenant, used, size, db):
-        # A user's direct uploads count toward their own quota. Shared workspace
-        # storage remains additionally constrained by the tenant quota.
-        if tenant.quota_bytes is not None and used + size > tenant.quota_bytes:
-            return False
-        if user and user.quota_bytes is not None:
-            user_used = (
-                db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.uploader_id == user.id)) or 0
-            )
-            if user_used + size > user.quota_bytes:
-                return False
-        return True
-
     app = FastAPI(title="PackSphere", version=f"{VERSION}-r{REVISION}", lifespan=lifespan)
 
     # Record administrative mutations and authentication failures. Never record bodies,
@@ -229,9 +244,8 @@ def create_app(settings=None):
             and not route_path.startswith("/api/admin/audit")
         )
         status = 500
-        import uuid
-
-        audit_request_id = str(uuid.uuid4())
+        # Reserve eight characters for ":outcome" in audit_records.request_id VARCHAR(36).
+        audit_request_id = secrets.token_hex(14)
         # Write a durable security intent before high-risk mutation dispatch.
         # Reject the operation if the audit database is unavailable.
         if audit_service.requires_durable_preflight(request.method, route_path):
@@ -263,8 +277,9 @@ def create_app(settings=None):
                     if auth.startswith("Bearer "):
                         try:
                             actor_id = int(decode_token(settings.jwt_secret, auth[7:])["sub"])
-                        except Exception:
-                            pass
+                        except (jwt.PyJWTError, KeyError, TypeError, ValueError, OverflowError):
+                            # Unauthenticated or malformed tokens have no attributable actor.
+                            actor_id = None
                     route = request.scope.get("route")
                     safe_path = getattr(route, "path", None) or route_path
                     if safe_path == route_path:
@@ -988,6 +1003,14 @@ def create_app(settings=None):
         require_admin(user)
         return {"backup_ids": cleanup_backups(settings, SessionLocal, dry_run=dry_run), "dry_run": dry_run}
 
+    readiness = Readiness(engine, store, artifact_store)
+
+    @app.get("/readyz")
+    async def ready():
+        if not await readiness.ready():
+            raise HTTPException(503, "Dependencies unavailable", headers={"Cache-Control": "no-store"})
+        return {"status": "ready"}
+
     @app.get("/healthz")
     def health():
         return {"status": "ok", "version": VERSION, "revision": REVISION}
@@ -1167,7 +1190,8 @@ def create_app(settings=None):
     ):
         if not user.is_admin:
             raise HTTPException(403, "Administrator required")
-        target = db.get(User, user_id)
+        lock_user(db, user_id)
+        target = db.get(User, user_id, populate_existing=True)
         if not target:
             raise HTTPException(404, "User not found")
         if update.quota_bytes is not None and update.quota_bytes < 0:
@@ -1194,11 +1218,9 @@ def create_app(settings=None):
     def reserve_storage(
         slug: str, data: ReservationNew, user: User = Depends(current_user), db: Session = Depends(db_dep)
     ):
-        from .reservations import reserve, ReservationError
-
         tenant = access(db, slug, user, True)
         try:
-            entry = reserve(db, tenant.id, user.id, data.bytes, data.key, data.ttl_seconds)
+            entry = reserve(db, tenant.id, user.id, data.bytes, data.key, data.ttl_seconds, storage_root=store)
             audit_service.append_in_business_transaction(
                 db,
                 actor_id=user.id,
@@ -1237,8 +1259,6 @@ def create_app(settings=None):
     def commit_storage_reservation(
         slug: str, rid: str, user: User = Depends(current_user), db: Session = Depends(db_dep)
     ):
-        from .reservations import transition, ReservationError
-
         tenant = access(db, slug, user, True)
         try:
             row = transition(db, rid, tenant.id, "committed")
@@ -1261,8 +1281,6 @@ def create_app(settings=None):
     def cancel_storage_reservation(
         slug: str, rid: str, user: User = Depends(current_user), db: Session = Depends(db_dep)
     ):
-        from .reservations import transition, ReservationError
-
         tenant = access(db, slug, user, True)
         try:
             row = transition(db, rid, tenant.id, "cancelled")
@@ -1551,7 +1569,7 @@ def create_app(settings=None):
         db.commit()
         return {"revoked": True}
 
-    def authenticate_service_token(
+    def service_principal(
         slug: str, authorization: str | None, db: Session, need_publish: bool = False, need_upload: bool = False
     ):
         if not authorization or not authorization.startswith("Bearer ps_"):
@@ -1570,7 +1588,10 @@ def create_app(settings=None):
             raise HTTPException(403, "Publish permission required")
         if need_upload and row.scope not in ("upload", "publish"):
             raise HTTPException(403, "Upload permission required")
-        return tenant
+        return tenant, row.creator_id
+
+    def authenticate_service_token(slug, authorization, db, need_publish=False):
+        return service_principal(slug, authorization, db, need_publish=need_publish)[0]
 
     @app.post("/api/ci/{slug}/artifacts/{name}", status_code=201)
     async def ci_upload(
@@ -1581,84 +1602,67 @@ def create_app(settings=None):
         authorization: str | None = Header(default=None),
         db: Session = Depends(db_dep),
     ):
-        tenant = authenticate_service_token(slug, authorization, db, need_upload=True)
+        tenant, uploader_id = service_principal(slug, authorization, db, need_upload=True)
         if not name or name in (".", "..") or "/" in name or "\\" in name or len(name) > 250:
             raise HTTPException(422, "Invalid artifact name")
         if visibility not in ("public", "private"):
             raise HTTPException(422, "Invalid visibility")
         if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant.id, Artifact.name == name)):
             raise HTTPException(409, "Artifact already exists")
-        # Serialize quota admission and artifact-name allocation per tenant.
-        # Keep this PostgreSQL transaction-scoped advisory lock until the
-        # metadata commit after the upload has been persisted.
-        if db.bind.dialect.name == "postgresql":
-            db.execute(
-                text("SELECT pg_advisory_xact_lock(:namespace, :tenant)"), {"namespace": 62842, "tenant": tenant.id}
-            )
-            if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant.id, Artifact.name == name)):
-                raise HTTPException(409, "Artifact already exists")
-        used = db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant.id)) or 0
-        oci_root = store / "oci" / str(tenant.id)
-        used += oci_blob_bytes(oci_root)
-        target = store / str(tenant.id)
-        target.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=target, prefix=".incoming-")
-        size = 0
-        digest = hashlib.sha256()
-        try:
-            with os.fdopen(fd, "wb") as output:
-                while chunk := await file.read(1024 * 1024):
-                    size += len(chunk)
-                    if size > limits(db)["max_upload_bytes"] or (
-                        tenant.quota_bytes is not None and used + size > tenant.quota_bytes
-                    ):
-                        raise HTTPException(413, "Upload or quota exceeded")
-                    output.write(chunk)
-                    digest.update(chunk)
-                output.flush()
-                os.fsync(output.fileno())
-            sha = digest.hexdigest()
-            destination = target / sha
-            publication_id = prepare_publication(db, tenant.id, name, sha, size)
-            if tenant.quota_bytes is not None and ensure_tenant_capacity(db, tenant) + size > tenant.quota_bytes:
-                raise HTTPException(413, "Tenant quota exceeded")
-            artifact_store.put(tenant.id, sha, Path(tmp))
-            if os.path.exists(tmp):
-                os.unlink(tmp)
-            item = Artifact(tenant_id=tenant.id, name=name, sha256=sha, size=size, visibility=visibility)
-            db.add(item)
-            db.flush()
-            db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
-            meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
-            if publication_id:
-                publication_state(db, tenant.id, publication_id, "stored")
-                publication_state(db, tenant.id, publication_id, "committed")
-            audit_service.append_in_business_transaction(
-                db,
-                actor_id=None,
-                tenant_id=tenant.id,
-                action="ci.artifact.upload",
-                resource="/api/ci/{slug}/artifacts/{name}",
-                method="POST",
-                status_code=201,
-            )
-            db.commit()
-            return {"name": name, "sha256": sha, "size": size, "visibility": visibility}
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
+        with artifact_writer(db) as verify_fence:
+            target = store / str(tenant.id)
+            target.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=target, prefix=".incoming-")
+            size = 0
+            digest = hashlib.sha256()
+            try:
+                with os.fdopen(fd, "wb") as output:
+                    while chunk := await file.read(1024 * 1024):
+                        size += len(chunk)
+                        if size > limits(db)["max_upload_bytes"]:
+                            raise HTTPException(413, "Upload exceeds server limit")
+                        output.write(chunk)
+                        digest.update(chunk)
+                    output.flush()
+                    os.fsync(output.fileno())
+                sha = digest.hexdigest()
+                publication_id, reservation = admit_artifact(db, tenant.id, uploader_id, name, sha, size)
+                verify_fence()
+                artifact_store.put(tenant.id, sha, Path(tmp))
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+                item = Artifact(
+                    tenant_id=tenant.id, name=name, sha256=sha, size=size, visibility=visibility, uploader_id=uploader_id
+                )
+                db.add(item)
+                db.flush()
+                db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
+                meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
+                if reservation:
+                    transition(db, reservation.id, tenant.id, "committed")
+                if publication_id:
+                    publication_state(db, tenant.id, publication_id, "stored")
+                    publication_state(db, tenant.id, publication_id, "committed")
+                audit_service.append_in_business_transaction(
+                    db,
+                    actor_id=uploader_id,
+                    tenant_id=tenant.id,
+                    action="ci.artifact.upload",
+                    resource="/api/ci/{slug}/artifacts/{name}",
+                    method="POST",
+                    status_code=201,
+                )
+                verify_fence()
+                db.commit()
+                return {"name": name, "sha256": sha, "size": size, "visibility": visibility}
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
 
     def account_repository_publish(db: Session, tenant_id: int, result: dict):
-        """Record a successful generation once; retries of the same generation are idempotent.
-
-        Storage publication precedes this DB transaction. A DB outage leaves a
-        reconciliation gap, explicitly tracked in B12 (not a full closure).
-        """
-        generation = result.get("generation") if isinstance(result, dict) else None
-        if not isinstance(generation, str) or not re.fullmatch(r"[a-f0-9]{32}", generation):
-            return
+        """PublishMeter commits this pair and removes the durable intent atomically."""
+        generation = result["generation"]
         meter_usage(db, tenant_id, f"repository-publish:{tenant_id}:{generation}", "publish_jobs", 1)
-        db.commit()
 
     @app.post("/api/ci/{slug}/publish", status_code=201)
     def ci_publish(
@@ -1692,9 +1696,9 @@ def create_app(settings=None):
                     data.distribution,
                     paths,
                     data.gpg_fingerprint,
+                    meter=PublishMeter(db, tenant.id, lambda result: account_repository_publish(db, tenant.id, result)),
                     **recovery_fence_kwargs,
                 )
-                account_repository_publish(db, tenant.id, result)
                 return result
         except (PublishError, StorageError) as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -1775,11 +1779,14 @@ def create_app(settings=None):
                     for a in data.get("access", [])
                 ):
                     raise HTTPException(403, "Insufficient OCI scope")
-                return True
+                subject = data.get("sub")
+                if not isinstance(subject, str) or not re.fullmatch(r"[1-9][0-9]{0,9}", subject):
+                    raise HTTPException(401, "Invalid OCI publisher")
+                return int(subject)
             except jwt.PyJWTError:
                 raise HTTPException(401, "Invalid OCI Bearer token") from None
         with SessionLocal() as session:
-            return authenticate_service_token(slug, authorization, session, need_publish=publish)
+            return service_principal(slug, authorization, session, need_publish=publish)[1]
 
     @app.exception_handler(HTTPException)
     async def registry_auth_challenge(request: Request, exc: HTTPException):
@@ -1800,80 +1807,17 @@ def create_app(settings=None):
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=headers)
 
     @contextmanager
-    def oci_quota_admission(tenant, folder, target, size):
-        """Reserve capacity across generic artifacts and POSIX OCI publications.
-
-        The OCI per-tenant filesystem lock is held by the caller, and the
-        database tenant advisory lock serializes cross-format admissions.
-        """
-        from .reservations import reserve, transition, ReservationError
-        import uuid as _uuid
-
-        with SessionLocal() as session:
-            try:
-                artifact_used = (
-                    session.scalar(
-                        select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant.id)
-                    )
-                    or 0
-                )
-                # OCI blob bytes are owned by the repository; temporary uploads
-                # and manifests are not counted as committed blob payload.
-                oci_home = store / "oci" / str(tenant.id)
-                oci_used = oci_blob_bytes(oci_home)
-                row = reserve(
-                    session,
-                    tenant.id,
-                    None,
-                    max(size, 1),
-                    "oci:" + _uuid.uuid4().hex,
-                    used_bytes=artifact_used + oci_used,
-                )
+    def oci_publication(tenant, project, digest, size, key, target, uploader_id):
+        # OCI blobs remain POSIX-backed even when generic artifacts use S3.
+        try:
+            with publish_blob(SessionLocal, store, tenant.id, project, digest, size, key, target, uploader_id):
                 yield
-                transition(session, row.id, tenant.id, "committed")
-                session.commit()
-            except ReservationError as exc:
-                session.rollback()
-                raise HTTPException(413, str(exc)) from exc
-            except BaseException:
-                session.rollback()
-                raise
-
-    @contextmanager
-    def oci_publication_journal(tenant, project: str, digest: str, size: int, key: str):
-        """Durably prepare OCI writes, recording completion after POSIX rename.
-
-        The intent is deliberately left prepared on failures so it can be
-        investigated without unsafe automatic deletion of a published blob.
-        """
-        if settings.storage_backend.lower() not in ("local", "posix", "nfs", "cephfs"):
-            yield
-            return
-        with SessionLocal() as journal_db:
-            intent = begin_publication(journal_db, tenant.id, key, digest, size, repository=project)
-            operation_id = intent.id
-            if intent.state == "committed":
-                journal_db.rollback()
-                yield
-                return
-            if intent.state not in ("prepared",):
-                raise HTTPException(409, "OCI publication journal has conflicting state")
-            journal_db.commit()  # The write MUST happen after durable prepare.
-        yield
-        with SessionLocal() as journal_db:
-            publication_state(journal_db, tenant.id, operation_id, "stored")
-            publication_state(journal_db, tenant.id, operation_id, "committed")
-            journal_db.commit()
+        except ReservationError as exc:
+            raise HTTPException(413, str(exc)) from exc
 
     def _current_upload_limit():
         with SessionLocal() as limit_db:
             return limits(limit_db)["max_upload_bytes"]
-
-    def oci_blob_meter(tenant, project: str, digest: str, size: int):
-        # Digest-scoped idempotency: pushing an existing blob never double-bills.
-        # POSIX commit precedes DB commit; recovery of this crash window is B09 pending.
-        with SessionLocal.begin() as meter_db:
-            meter_usage(meter_db, tenant.id, oci_upload_key(tenant.id, project, digest[7:]), "upload_bytes", size)
 
     def oci_download_meter(tenant, project: str, digest: str, transferred: int):
         # Each request is a distinct transfer. OCI HEAD is excluded by the router.
@@ -1887,10 +1831,8 @@ def create_app(settings=None):
             oci_lookup,
             oci_authorize,
             settings.max_upload_bytes,
-            quota_admission=oci_quota_admission,
+            blob_publication=oci_publication,
             max_bytes_provider=lambda: _current_upload_limit(),
-            publication_journal=oci_publication_journal,
-            blob_meter=oci_blob_meter,
             download_meter=oci_download_meter,
             **recovery_fence_kwargs,
         )
@@ -1930,81 +1872,57 @@ def create_app(settings=None):
             raise HTTPException(422, "Invalid visibility")
         if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant.id, Artifact.name == name)):
             raise HTTPException(409, "Artifact already exists")
-        # Serialize quota admission and artifact-name allocation per tenant.
-        # Keep this PostgreSQL transaction-scoped advisory lock until the
-        # metadata commit after the upload has been persisted.
-        if db.bind.dialect.name == "postgresql":
-            db.execute(
-                text("SELECT pg_advisory_xact_lock(:namespace, :tenant)"), {"namespace": 62842, "tenant": tenant.id}
-            )
-            if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant.id, Artifact.name == name)):
-                raise HTTPException(409, "Artifact already exists")
-        # Upload is streamed into bounded staging before an atomic quota admission.
-        # PostgreSQL reservation locks cover concurrent API writers across pods.
-        from .reservations import reserve, transition, ReservationError
-
-        used = db.scalar(select(func.coalesce(func.sum(Artifact.size), 0)).where(Artifact.tenant_id == tenant.id)) or 0
-        oci_home = store / "oci" / str(tenant.id)
-        used += oci_blob_bytes(oci_home)
-        target = store / str(tenant.id)
-        target.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=target, prefix=".incoming-")
-        size = 0
-        digest = hashlib.sha256()
-        reservation = None
-        try:
-            with os.fdopen(fd, "wb") as output:
-                while chunk := await file.read(1024 * 1024):
-                    size += len(chunk)
-                    if size > limits(db)["max_upload_bytes"]:
-                        raise HTTPException(413, "Upload exceeds server limit")
-                    output.write(chunk)
-                    digest.update(chunk)
-                output.flush()
-                os.fsync(output.fileno())
-            if size == 0:
-                raise HTTPException(422, "Empty file")
-            # Exactly one admission and metadata commit while holding the tenant lock.
+        with artifact_writer(db) as verify_fence:
+            target = store / str(tenant.id)
+            target.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=target, prefix=".incoming-")
+            size = 0
+            digest = hashlib.sha256()
             try:
-                reservation = reserve(db, tenant.id, user.id, size, "file-upload:" + uuid.uuid4().hex, used_bytes=used)
-            except ReservationError as exc:
-                raise HTTPException(413, str(exc)) from exc
-            if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant.id, Artifact.name == name)):
-                raise HTTPException(409, "Artifact already exists")
-            sha = digest.hexdigest()
-            publication_id = prepare_publication(db, tenant.id, name, sha, size)
-            used = ensure_tenant_capacity(db, tenant)
-            if tenant.quota_bytes is not None and used + size > tenant.quota_bytes:
-                raise HTTPException(413, "Tenant quota exceeded")
-            artifact_store.put(tenant.id, sha, Path(tmp))
-            item = Artifact(
-                tenant_id=tenant.id, name=name, sha256=sha, size=size, visibility=visibility, uploader_id=user.id
-            )
-            db.add(item)
-            db.flush()
-            db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
-            meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
-            transition(db, reservation.id, tenant.id, "committed")
-            if publication_id:
-                publication_state(db, tenant.id, publication_id, "stored")
-                publication_state(db, tenant.id, publication_id, "committed")
-            audit_service.append_in_business_transaction(
-                db,
-                actor_id=user.id,
-                tenant_id=tenant.id,
-                action="tenant.artifact.upload",
-                resource="/api/tenants/{slug}/artifacts/{name}",
-                method="POST",
-                status_code=201,
-            )
-            db.commit()
-            return {"name": name, "sha256": sha, "size": size, "visibility": visibility}
-        except Exception:
-            db.rollback()
-            raise
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
+                with os.fdopen(fd, "wb") as output:
+                    while chunk := await file.read(1024 * 1024):
+                        size += len(chunk)
+                        if size > limits(db)["max_upload_bytes"]:
+                            raise HTTPException(413, "Upload exceeds server limit")
+                        output.write(chunk)
+                        digest.update(chunk)
+                    output.flush()
+                    os.fsync(output.fileno())
+                if size == 0:
+                    raise HTTPException(422, "Empty file")
+                sha = digest.hexdigest()
+                publication_id, reservation = admit_artifact(db, tenant.id, user.id, name, sha, size)
+                verify_fence()
+                artifact_store.put(tenant.id, sha, Path(tmp))
+                item = Artifact(
+                    tenant_id=tenant.id, name=name, sha256=sha, size=size, visibility=visibility, uploader_id=user.id
+                )
+                db.add(item)
+                db.flush()
+                db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
+                meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
+                transition(db, reservation.id, tenant.id, "committed")
+                if publication_id:
+                    publication_state(db, tenant.id, publication_id, "stored")
+                    publication_state(db, tenant.id, publication_id, "committed")
+                audit_service.append_in_business_transaction(
+                    db,
+                    actor_id=user.id,
+                    tenant_id=tenant.id,
+                    action="tenant.artifact.upload",
+                    resource="/api/tenants/{slug}/artifacts/{name}",
+                    method="POST",
+                    status_code=201,
+                )
+                verify_fence()
+                db.commit()
+                return {"name": name, "sha256": sha, "size": size, "visibility": visibility}
+            except Exception:
+                db.rollback()
+                raise
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
 
     @app.get("/api/tenants/{slug}/artifacts")
     def list_artifacts(slug: str, user: User = Depends(current_user), db: Session = Depends(db_dep)):
@@ -2031,67 +1949,15 @@ def create_app(settings=None):
         if item.visibility != "public":
             person = current_user(authorization, db)
             access(db, slug, person)
-        # Single-range requests only: reject malformed and multi-range syntax rather
-        # than silently serving the entire file or overcounting its transfer.
-        total = item.size
-        raw_range = request.headers.get("range")
-        first, last = 0, total - 1
-        if raw_range:
-            match = re.fullmatch(r"bytes=(\d*)-(\d*)", raw_range.strip())
-            if not match or (not match.group(1) and not match.group(2)):
-                raise HTTPException(416, "Unsupported byte range", headers={"Content-Range": f"bytes */{total}"})
-            left, right = match.groups()
-            if left:
-                first = int(left)
-                last = min(int(right), total - 1) if right else total - 1
-                if first >= total or last < first:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{total}"})
-            else:
-                suffix = int(right)
-                if suffix == 0 or total == 0:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{total}"})
-                first = max(0, total - suffix)
-        length = max(0, last - first + 1)
-        response_headers = {"Accept-Ranges": "bytes", "Content-Length": str(length)}
-        if raw_range:
-            response_headers["Content-Range"] = f"bytes {first}-{last}/{total}"
-        if request.method == "HEAD":
-            return Response(
-                status_code=206 if raw_range else 200, headers=response_headers, media_type="application/octet-stream"
-            )
-        transfer_key = "artifact-download:" + uuid.uuid4().hex
-        tenant_id = tenant.id
-
-        def content():
-            transferred = 0
-            with artifact_store.materialize(tenant_id, item.sha256) as path:
-                with path.open("rb") as stream:
-                    stream.seek(first)
-                    remaining = length
-                    try:
-                        while remaining:
-                            chunk = stream.read(min(1024 * 1024, remaining))
-                            if not chunk:
-                                break
-                            remaining -= len(chunk)
-                            # Count yielded bytes, not the full artifact size. An interrupted
-                            # stream is accounted for in the finalizer below.
-                            transferred += len(chunk)
-                            yield chunk
-                    finally:
-                        if transferred:
-                            with SessionLocal.begin() as metering_db:
-                                meter_usage(metering_db, tenant_id, transfer_key, "download_bytes", transferred)
-
-        # Each transfer has a distinct key; no event is written for an empty body.
-        # Accounting after yield is best-effort: network delivery cannot be proven here.
         from urllib.parse import quote
 
-        return StreamingResponse(
-            content(),
-            media_type="application/octet-stream",
-            status_code=206 if raw_range else 200,
-            headers={**response_headers, "Content-Disposition": "attachment; filename*=UTF-8''" + quote(name)},
+        tenant_id, digest = tenant.id, item.sha256
+        return download_response(
+            request,
+            lambda: artifact_store.materialize(tenant_id, digest),
+            item.size,
+            ledger_meter(SessionLocal, tenant_id, "artifact-download"),
+            headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(name)},
         )
 
     @app.post("/api/tenants/{slug}/publish", status_code=201)
@@ -2126,69 +1992,20 @@ def create_app(settings=None):
                     data.distribution,
                     paths,
                     data.gpg_fingerprint,
+                    meter=PublishMeter(db, tenant.id, lambda result: account_repository_publish(db, tenant.id, result)),
                     **recovery_fence_kwargs,
                 )
-                account_repository_publish(db, tenant.id, result)
                 return result
         except (PublishError, StorageError) as exc:
             raise HTTPException(422, str(exc)) from exc
 
     def metered_repository_file(target, tenant_id: int, request: Request, *, immutable=False, extra_headers=None):
-        """Stream repository bytes with bounded Range and best-effort emitted-byte metering.
-
-        HEAD and rejected ranges do not record consumption. DB sessions are
-        independent of the request session because generators run afterwards.
-        """
-        size = target.stat().st_size
-        raw = request.headers.get("range")
-        first, last = 0, size - 1
-        if raw:
-            match = re.fullmatch(r"bytes=(\d*)-(\d*)", raw.strip())
-            if not match or not any(match.groups()):
-                raise HTTPException(416, "Unsupported byte range", headers={"Content-Range": f"bytes */{size}"})
-            a, b = match.groups()
-            if a:
-                first = int(a)
-                last = min(int(b), size - 1) if b else size - 1
-                if first >= size or last < first:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{size}"})
-            else:
-                suffix = int(b)
-                if not suffix or not size:
-                    raise HTTPException(416, "Unsatisfiable byte range", headers={"Content-Range": f"bytes */{size}"})
-                first = max(0, size - suffix)
-        length = max(0, last - first + 1)
-        headers = {"Accept-Ranges": "bytes", "Content-Length": str(length)}
-        if extra_headers:
-            headers.update(extra_headers)
+        headers = dict(extra_headers or {})
         if immutable:
             headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        if raw:
-            headers["Content-Range"] = f"bytes {first}-{last}/{size}"
-        status = 206 if raw else 200
-        if request.method == "HEAD":
-            return Response(status_code=status, headers=headers, media_type="application/octet-stream")
-        event_key = "repo-download:" + uuid.uuid4().hex
-
-        def chunks():
-            transferred = 0
-            with target.open("rb") as stream:
-                stream.seek(first)
-                remaining = length
-                try:
-                    while remaining:
-                        chunk = stream.read(min(1024 * 1024, remaining))
-                        if not chunk:
-                            break
-                        transferred += len(chunk)
-                        remaining -= len(chunk)
-                        yield chunk
-                finally:
-                    if transferred:
-                        with SessionLocal.begin() as meter_db:
-                            meter_usage(meter_db, tenant_id, event_key, "download_bytes", transferred)
-
-        return StreamingResponse(chunks(), status_code=status, headers=headers, media_type="application/octet-stream")
+        return download_response(
+            request, target, target.stat().st_size, ledger_meter(SessionLocal, tenant_id, "repo-download"), headers=headers
+        )
 
     @app.api_route(
         "/repositories/{slug}/{project}/{kind}/{channel}/{distribution}/{path:path}", methods=["GET", "HEAD"]
@@ -2225,7 +2042,10 @@ def create_app(settings=None):
     ):
         tenant = access(db, slug, user, True)
         try:
-            return rollback(store, tenant.id, project, kind, channel, distribution, generation)
+            return rollback(
+                store, tenant.id, project, kind, channel, distribution, generation,
+                meter=PublishMeter(db, tenant.id), **recovery_fence_kwargs,
+            )
         except PublishError as exc:
             raise HTTPException(422, str(exc)) from exc
 
@@ -2257,7 +2077,8 @@ def create_app(settings=None):
         tenant = access(db, slug, user)
         if limit < 1 or limit > 200:
             raise HTTPException(422, "Limit must be 1..200")
-        rows = db.scalars(select(Usage).where(Usage.tenant_id == tenant.id).order_by(Usage.id.desc()).limit(limit))
+        history = upload_events(tenant.id)
+        rows = db.execute(select(history).order_by(history.c.created_at.desc(), history.c.id.desc()).limit(limit))
         return [
             {"id": a.id, "kind": a.kind, "bytes": a.bytes, "reference": a.reference, "created_at": a.created_at}
             for a in rows
@@ -2301,6 +2122,11 @@ def create_app(settings=None):
         tenant = access(db, slug, user, write=True)
         if not (1 <= len(data.event_key) <= 143) or not re.fullmatch(r"[A-Za-z0-9_.:-]+", data.event_key):
             raise HTTPException(422, "Invalid event key")
+        if data.event_key.startswith((
+            "oci-upload:", "oci-upload-v2:", "artifact-upload:", "repository-publish:", "storage-hour:",
+            "artifact-download:", "oci-download:", "repo-download:", "dav-download:",
+        )):
+            raise HTTPException(422, "Server-managed event key")
         if data.kind not in ("upload_bytes", "download_bytes", "storage_byte_hours", "publish_jobs"):
             raise HTTPException(422, "Unsupported metric")
         if (
@@ -2760,26 +2586,24 @@ def create_app(settings=None):
     @app.get("/api/tenants/{slug}/usage")
     def usage(slug: str, user: User = Depends(current_user), db: Session = Depends(db_dep)):
         tenant = access(db, slug, user)
-        stored = ensure_tenant_capacity(db, tenant)
-        uploads = (
-            db.scalar(
-                select(func.coalesce(func.sum(Usage.bytes), 0)).where(
-                    Usage.tenant_id == tenant.id, Usage.kind == "upload_bytes"
-                )
-            )
-            or 0
-        )
+        lock_tenant(db, tenant.id)
+        breakdown = storage_breakdown(db, store, tenant.id)
+        history = upload_events(tenant.id)
+        uploads = db.scalar(select(func.sum(history.c.bytes)).where(history.c.kind == "upload_bytes")) or 0
         ledger_totals = db.execute(
             select(LedgerEvent.kind, func.sum(LedgerEvent.quantity))
             .where(LedgerEvent.tenant_id == tenant.id)
             .group_by(LedgerEvent.kind)
         ).all()
         return {
-            "storage_bytes": stored,
-            "upload_bytes": uploads,
+            "storage_bytes": sum(breakdown.values()),
+            "storage_breakdown": breakdown,
+            "upload_bytes": int(uploads),
             "quota_bytes": tenant.quota_bytes,
             "billing_enabled": False,
             "ledger_totals": {kind: int(total) for kind, total in ledger_totals},
         }
 
+    # Last installed = outermost application middleware, after audit buffering.
+    app.add_middleware(DownloadMetering)
     return app

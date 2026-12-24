@@ -1,14 +1,14 @@
 {
   "model_id": "global_scope_weighted_v1",
-  "as_of_revision": "0.1.0-r325",
-  "assessment_date": "2026-10-23",
-  "estimate_percent": 44.2,
+  "as_of_revision": "0.1.0-r327",
+  "assessment_date": "2026-12-24",
+  "estimate_percent": 59.2,
   "estimate_interval_percent": [
-    36.1,
-    52.3
+    51.7,
+    66.6
   ],
   "raw_points": {
-    "earned": 85.82,
+    "earned": 114.85,
     "total": 194
   },
   "method": {
@@ -254,8 +254,8 @@
       "title": "Compose e servizio mirror",
       "scope": "core",
       "weight": 2,
-      "completion": 0.5,
-      "basis": "Corretto staticamente; Compose runtime da validare",
+      "completion": 1,
+      "basis": "Compose 2.26.1 validates all profiles and lists mirror and storage-metering.",
       "acceptance": "docker/podman compose config valida il file; il profilo mirror crea il servizio corretto."
     },
     {
@@ -263,8 +263,8 @@
       "title": "Prerequisiti immagine container",
       "scope": "core",
       "weight": 3,
-      "completion": 0.4,
-      "basis": "Mitigato; build immagine da collaudare",
+      "completion": 0.55,
+      "basis": "Image includes the client tools and license. A container executable probe has been added to CI.",
       "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job."
     },
     {
@@ -272,8 +272,8 @@
       "title": "Pacchetti DEB/RPM funzionanti",
       "scope": "core",
       "weight": 3,
-      "completion": 0.4,
-      "basis": "Corretto staticamente; installazione da collaudare",
+      "completion": 0.6,
+      "basis": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso."
     },
     {
@@ -308,8 +308,8 @@
       "title": "Quote utente coerenti fra protocolli e tenant",
       "scope": "core",
       "weight": 4,
-      "completion": 0.4,
-      "basis": "Global user reservations across tenants counted, PostgreSQL per-user advisory lock added; OCI/CI ownership and live concurrency tests remain",
+      "completion": 1,
+      "basis": "PostgreSQL 16.2 serializes cross-tenant user admission. Concurrent file and OCI requests plus CI boundary tested. Legacy uploads without evidence remain tenant-only.",
       "acceptance": "Proprietario dei consumi definito e verificato per file/CI/OCI; test PostgreSQL concorrenti cross-tenant e ricalcolo sotto lock."
     },
     {
@@ -317,8 +317,8 @@
       "title": "Metering automatico degli upload",
       "scope": "core",
       "weight": 5,
-      "completion": 0.54,
-      "basis": "r315: verified journaled POSIX OCI blobs can recover missing ledger/outbox usage events with default dry-run and explicit apply; SHA, size, path and tenant validated; crash-gap is recoverable but not atomic, long OCI keys and S3 remain open.",
+      "completion": 0.9,
+      "basis": "Transactional file, CI and OCI ledger/outbox with upload ownership, replay and crash recovery. External S3 orphan reclamation remains separate.",
       "acceptance": "Upload file/CI/OCI producono eventi ledger e outbox idempotenti nella transazione corretta, senza doppio conteggio."
     },
     {
@@ -326,8 +326,8 @@
       "title": "Metering automatico dei download",
       "scope": "core",
       "weight": 5,
-      "completion": 0.53,
-      "basis": "r321: WebDAV artifact/repository streaming GET, bounded Range, HEAD exclusion and tenant metering; previous file, OCI and snapshot paths remain; disconnect socket proof and mirror pending.",
+      "completion": 0.85,
+      "basis": "ASGI send success counted for files, DAV, OCI, mirrors and snapshots with Range, HEAD and interrupted-send tests. Client receipt and process death before settlement are outside this boundary.",
       "acceptance": "Conteggio del trasferimento reale, richieste Range/HEAD e trasferimenti interrotti, idempotenza e isolamento tenant testati.",
       "r322_evidence": "Mirror tenant/API and APT/RPM service download paths use metered repository streamer with Range/HEAD; local targeted regression. Socket delivery and remaining protocols not verified."
     },
@@ -336,8 +336,8 @@
       "title": "Campionamento storage byte-hours",
       "scope": "core",
       "weight": 4,
-      "completion": 0.8,
-      "basis": "r325: managed current-hour sampler, stable tenant watermark and pagination, replay validation of ledger/outbox, partial-run recovery, worker lifecycle and opt-in Compose/Kubernetes/systemd deployment; 42 targeted local tests. Approximate observations, not exact byte-hour integration; live PG/S3/deployment validation pending.",
+      "completion": 0.95,
+      "basis": "Opt-in integrated UTC hours persist cursor and carry. Replays tested on PostgreSQL. Append-only tracked growth, no historical backfill or external mutations.",
       "acceptance": "Campionamento persistente temporale per tenant, ripresa dopo crash e assenza di doppio conteggio."
     },
     {
@@ -345,8 +345,8 @@
       "title": "Metering automatico publish_jobs",
       "scope": "core",
       "weight": 3,
-      "completion": 0.35,
-      "basis": "r306 successful repository CI and tenant publish invokes generation-keyed ledger/outbox; crash gap and live backend not reconciled",
+      "completion": 0.9,
+      "basis": "Durable intent under repository lock. Interrupted activation, retry, rollback and PostgreSQL settlement tested. Native signed package publication remains to validate.",
       "acceptance": "Un job effettivo produce un solo evento di pubblicazione con politica esplicita per fallimenti e retry."
     },
     {
@@ -354,8 +354,8 @@
       "title": "Statistiche e contabilizzazione storage unificate",
       "scope": "core",
       "weight": 3,
-      "completion": 0.64,
-      "basis": "r310: cross-tenant outbox mismatch and invalid delivery states detected; idempotent writes reject missing/tampered outbox. Physical reconciliation remains open. r311: validation before manual dead-letter requeue and outgoing usage verification; PostgreSQL and physical reconciliation remain outstanding.",
+      "completion": 0.85,
+      "basis": "Shared logical file and OCI inventory for usage, quotas and timing. Physical backend billing and untracked object drift remain open.",
       "acceptance": "Statistiche, quote, ledger e dashboard concordano sulle famiglie di oggetti incluse e sulla deduplicazione."
     },
     {
@@ -363,8 +363,8 @@
       "title": "Audit globale delle operazioni",
       "scope": "core",
       "weight": 5,
-      "completion": 0.3,
-      "basis": "Parziale",
+      "completion": 0.5,
+      "basis": "PostgreSQL intent/outcome correlation fits VARCHAR(36). HTTP and transactional OCI audit tests cover part of the mutation matrix.",
       "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
     },
     {
@@ -372,8 +372,8 @@
       "title": "Copertura completa del writer fencing cooperativo",
       "scope": "core",
       "weight": 5,
-      "completion": 0.25,
-      "basis": "Parziale",
+      "completion": 0.5,
+      "basis": "File and CI guards extend across staging, publication and DB commit. POSIX directory fsync and PostgreSQL blocked-write test. Other writer paths require review.",
       "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
     },
     {
@@ -390,8 +390,8 @@
       "title": "Drill DR distribuito completo",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.1,
-      "basis": "Da collaudare e integrare",
+      "completion": 0.6,
+      "basis": "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open.",
       "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO."
     },
     {
@@ -399,8 +399,8 @@
       "title": "HA e failover multinodo",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.1,
-      "basis": "Da collaudare e integrare",
+      "completion": 0.4,
+      "basis": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
       "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti."
     },
     {
@@ -480,8 +480,8 @@
       "title": "Migrazioni DB gestite",
       "scope": "core",
       "weight": 4,
-      "completion": 0.35,
-      "basis": "Parziale",
+      "completion": 0.8,
+      "basis": "Read-only default plan, transaction lock, migration hashes and rollback tested on PostgreSQL from r326. Older source versions require separate paths.",
       "acceptance": "Upgrade riproducibile da revisioni supportate, schema versionato, backup e test su PostgreSQL reale."
     },
     {
@@ -489,8 +489,8 @@
       "title": "Contratto coda e schema PostgreSQL",
       "scope": "core",
       "weight": 3,
-      "completion": 0.6,
-      "basis": "Schema, migrazione e confini testati localmente; PostgreSQL reale da verificare",
+      "completion": 1,
+      "basis": "Applied 0010 from smaller columns on PostgreSQL. Accepted exact kind and payload maxima, rejected both overflows before commit.",
       "acceptance": "Limiti condivisi fra validatore, schema e migrazioni; test PostgreSQL sui confini e rifiuti prima del commit."
     },
     {
@@ -498,8 +498,8 @@
       "title": "Concorrenza globale delle operazioni costose",
       "scope": "core",
       "weight": 4,
-      "completion": 0.25,
-      "basis": "Parziale",
+      "completion": 0.35,
+      "basis": "Concurrent PostgreSQL claimants and stale-token checks passed. Global admission coverage for all expensive paths is pending.",
       "acceptance": "Definire il perimetro del limite; tutte le operazioni incluse passano da admission coerente, con stato e cancellazione/timeout documentati."
     },
     {
@@ -516,8 +516,8 @@
       "title": "Download report mirror dalla GUI",
       "scope": "core",
       "weight": 1,
-      "completion": 0.75,
-      "basis": "r306 authenticated fetch+Blob UI implementation; API and static regressions passed; browser manual acceptance pending",
+      "completion": 1,
+      "basis": "Chromium 158 and Playwright verified login, reload, authenticated mirror report download, safe JSON, error handling and locale change.",
       "acceptance": "Download via fetch autenticata e Blob o meccanismo equivalente, verificato con sessione UI ordinaria."
     },
     {
@@ -534,8 +534,8 @@
       "title": "Readiness e osservabilità operativa",
       "scope": "core",
       "weight": 3,
-      "completion": 0.35,
-      "basis": "Parziale",
+      "completion": 0.7,
+      "basis": "Separate liveness and bounded readiness with database, disk and S3. Missing dependency and timeout regressions passed. Broader metrics remain open.",
       "acceptance": "Separare liveness/readiness, verificare dipendenze con timeout e rendere osservabili code, outbox, spazio, backup e failure."
     },
     {
@@ -543,8 +543,8 @@
       "title": "Documentazione e manuali completi",
       "scope": "core",
       "weight": 3,
-      "completion": 0.3,
-      "basis": "Difetto statico confermato",
+      "completion": 0.9,
+      "basis": "Twelve manuals regenerated. Localized sources, shared chapters, missing chapter failure and PDF heading checks. Independent content review still needed.",
       "acceptance": "Resolver sorgenti corretto per lingua, nessuna omissione silenziosa, manifest capitoli verificato e stato corrente consolidato."
     },
     {
@@ -552,8 +552,8 @@
       "title": "Lint globale e controlli statici",
       "scope": "core",
       "weight": 3,
-      "completion": 0,
-      "basis": "Gate CI fallito",
+      "completion": 1,
+      "basis": "Ruff 0.17.8 clean. No rules or per-file exclusions added. Strict check required on ordinary CI runs.",
       "acceptance": "Lint verde con correzioni mirate e nessuna disabilitazione indiscriminata; nuova regressione dopo modifiche."
     },
     {
@@ -561,8 +561,8 @@
       "title": "Validazione release e piattaforme",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.1,
-      "basis": "Da completare",
+      "completion": 0.25,
+      "basis": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili."
     },
     {
@@ -579,8 +579,8 @@
       "title": "Materiale della release",
       "scope": "release",
       "weight": 2,
-      "completion": 0.1,
-      "basis": "Aperto esplicito",
+      "completion": 1,
+      "basis": "Full EUPL-1.2 text in source, sdist and installed wheel. Dockerfile and native package stage also copy it.",
       "acceptance": "Includere nella distribuzione il testo di licenza richiesto dal progetto e verificarne presenza nel sorgente e negli artefatti."
     },
     {
@@ -612,9 +612,9 @@
     }
   ],
   "verification": {
-    "full_suite_latest": "r301 1471 passed, coverage 77.66%; not rerun on r305",
-    "ruff_latest": "r301 1700 findings; not confirmed resolved",
-    "real_world_tests": "DR/HA/PG/S3/container installations unverified",
+    "full_suite_latest": "See docs/validation/r327/RESULTS.md and the CI run of the commit being evaluated.",
+    "ruff_latest": "r327 Ruff 0.17.8 zero findings",
+    "real_world_tests": "PostgreSQL 16.2, Garage 2.1, Chromium 158, Compose 2.26.1, single host",
     "r315": "10 targeted tests passed; no full suite, Ruff, real PG/S3/HA/DR testing",
     "r325": "42 selected local tests passed; changed-module Ruff passed; global Ruff 1767 findings; no full-suite or live PG/S3/HA/DR run."
   },
@@ -626,5 +626,6 @@
   "r320_note": "B10 +0.40 weighted planning points (5*(0.45-0.37)); ledger API fixes do not score extra. Historical weighting retained.",
   "r321_note": "B10 WebDAV downloads metered with Range/HEAD regression. Socket delivery and mirror remain open; selective tests only.",
   "r322_note": "B10 mirror path GET/HEAD/Range metering verified locally; real socket delivery unverified.",
-  "r325_note": "B11 +1.00 weighted point (4*(0.80-0.55)), weights and denominator unchanged; local managed sampling workflow implemented, infrastructure/exact temporal accounting not certified."
+  "r325_note": "B11 +1.00 weighted point (4*(0.80-0.55)), weights and denominator unchanged; local managed sampling workflow implemented, infrastructure/exact temporal accounting not certified.",
+  "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features."
 }

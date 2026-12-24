@@ -1,0 +1,95 @@
+"""B31 live browser smoke. Install Playwright, then run
+
+    python -m playwright install chromium --only-shell
+    python -m pytest -q tests/browser_mirror_report.py
+
+For a system Chromium, set PACKSPHERE_TEST_CHROMIUM to the browser executable.
+No external server, existing credentials, worker or remote mirror is used.
+"""
+
+import json
+import os
+import secrets
+import socket
+import threading
+import time
+
+from playwright.sync_api import expect, sync_playwright
+import pytest
+import uvicorn
+
+from packsphere.app import create_app
+from packsphere.config import Settings
+from packsphere.mirror_job_reports import write_report
+
+
+@pytest.fixture
+def local_server(tmp_path):
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'db.sqlite'}",
+        storage_root=str(tmp_path / "store"),
+        storage_backend="local",
+        backup_path=str(tmp_path / "backup"),
+        bootstrap_user="admin",
+        bootstrap_password=secrets.token_urlsafe(24),
+        jwt_secret=secrets.token_urlsafe(48),
+    )
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        url = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config(create_app(settings), log_level="error"))
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 15
+            while not server.started and worker.is_alive() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            assert server.started
+            yield url, settings
+        finally:
+            server.should_exit = True
+            worker.join(timeout=10)
+
+
+def test_authenticated_mirror_download(local_server):
+    url, settings = local_server
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.getenv("PACKSPHERE_TEST_CHROMIUM"))
+        try:
+            page = browser.new_page(accept_downloads=True)
+            page.set_default_timeout(12000)
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(url)
+            page.locator('#loginForm [name="username"]').fill(settings.bootstrap_user)
+            page.locator('#loginForm [name="password"]').fill(settings.bootstrap_password)
+            page.locator("#loginForm button").click()
+            page.locator("#mirrorConfig").fill(
+                json.dumps({"mirrors": [{"name": "sample", "protocol": "https", "url": "https://example.invalid/"}]})
+            )
+            page.locator("#mirrorSave").click()
+            page.locator("#mirrorList").get_by_role("button", name="Preview").click()
+            expect(page.locator("#mirrorJobs")).to_contain_text("#1")
+            # A fresh UI view must display existing jobs without a manual refresh.
+            page.reload()
+            button = page.get_by_role("button", name="Download report")
+            button.click()
+            expect(page.locator("#mirrorResult")).to_have_text("Report unavailable")
+            expect(button).to_be_enabled()
+            write_report(settings.storage_root, 1, {"status": "running", "files": 2, "secret": "excluded"})
+            page.locator("#language").click()
+            path = "/api/admin/mirrors/jobs/1/download"
+            with page.expect_response(url + path) as response, page.expect_download() as downloaded:
+                page.get_by_role("button", name="Scarica report").click()
+            assert response.value.status == 200
+            assert response.value.request.headers.get("authorization", "").startswith("Bearer ")
+            download = downloaded.value
+            assert download.suggested_filename == "mirror-job-1.json"
+            assert json.loads(download.path().read_bytes()) == {
+                "job_id": 1,
+                "progress": {"files": 2, "status": "running"},
+            }
+            assert page.url == url + "/"
+            assert not errors
+        finally:
+            browser.close()

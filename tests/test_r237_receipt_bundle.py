@@ -1,5 +1,5 @@
 import pytest
-from test_billing_receipts import db, draft
+from test_billing_receipts import draft
 from packsphere.billing_review import transition
 from packsphere.billing_receipts import record
 from packsphere import receipt_bundle

@@ -145,8 +145,9 @@ def main(argv=None):
     if args.tenant_id is not None and args.tenant_id <= 0:
         parser.error("tenant-id must be positive")
     settings = Settings()
-    if settings.storage_backend.lower() not in ("local", "posix", "nfs", "cephfs"):
-        parser.error("Journal recovery worker requires POSIX storage; S3 recovery is not supported")
+    backend = settings.storage_backend.lower()
+    if backend not in ("local", "posix", "nfs", "cephfs") and not (backend == "s3" and args.oci_only):
+        parser.error("POSIX recovery only. With S3 generic artifacts, use --oci-only for local OCI blobs.")
     logging.basicConfig(level=logging.INFO)
     engine = make_engine(settings)
     stop_event = threading.Event()

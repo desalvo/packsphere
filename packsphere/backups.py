@@ -19,6 +19,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from .db import BackupRecord
+from .http_request import NoRedirect, http_request
 
 NAME = re.compile(r"packsphere-db-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}\.(?:dump|sqlite3)\Z")
 
@@ -158,9 +159,10 @@ def dump_database(settings, destination):
         return "sqlite3"
     if url.get_backend_name() != "postgresql":
         raise RuntimeError("Unsupported database engine for consistent backup")
-    if shutil.which("pg_dump") is None:
+    pg_dump = shutil.which("pg_dump")
+    if not pg_dump or not os.path.isabs(pg_dump):
         raise RuntimeError("pg_dump must be installed in the backup worker image")
-    command = ["pg_dump", "--format=custom", "--no-owner", "--no-privileges", "--file", str(destination)]
+    command = [pg_dump, "--format=custom", "--no-owner", "--no-privileges", "--file", str(destination)]
     if url.host:
         command.extend(["--host", url.host])
     if url.port:
@@ -172,7 +174,9 @@ def dump_database(settings, destination):
     env = dict(os.environ)
     if url.password:
         env["PGPASSWORD"] = url.password
-    subprocess.run(command, check=True, env=env, timeout=3600, capture_output=True)
+    subprocess.run(  # noqa: S603 - resolved pg_dump with separate arguments and no shell
+        command, check=True, env=env, timeout=3600, capture_output=True
+    )
     return "dump"
 
 
@@ -252,6 +256,7 @@ def replicate_backup(settings, filename, *, transport=None):
         content = path.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
     results = []
+    opener = transport or urllib.request.build_opener(NoRedirect).open
     for peer in peers:
         parsed = urllib.parse.urlsplit(peer)
         if (
@@ -259,12 +264,13 @@ def replicate_backup(settings, filename, *, transport=None):
             or not parsed.hostname
             or parsed.username
             or parsed.password
+            or parsed.path not in ("", "/")
             or parsed.query
             or parsed.fragment
         ):
             raise ValueError("Backup peers require a bare HTTPS origin")
         url = peer.rstrip("/") + "/api/replication/backups/" + filename
-        request = urllib.request.Request(
+        request = http_request(
             url,
             data=content,
             method="PUT",
@@ -274,7 +280,6 @@ def replicate_backup(settings, filename, *, transport=None):
                 "Content-Type": "application/octet-stream",
             },
         )
-        opener = transport or urllib.request.urlopen
         with opener(request, timeout=120) as response:
             if response.status not in (200, 201):
                 raise RuntimeError("Backup replica rejected")

@@ -16,6 +16,8 @@ import re
 import urllib.request
 import urllib.error
 
+from .http_request import http_request
+
 _DIGEST = re.compile(r"^sha256:([0-9a-f]{64})$")
 _NAME = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
 _TAG = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$")
@@ -69,7 +71,10 @@ def _json(path, max_len=4 * 1024 * 1024):
                 break
             data.extend(chunk)
         after = os.fstat(fd)
-        fields = lambda v: (v.st_dev, v.st_ino, v.st_nlink, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
+
+        def fields(v):
+            return (v.st_dev, v.st_ino, v.st_nlink, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
+
         if len(data) > max_len or len(data) != before.st_size or fields(before) != fields(after):
             raise ImportErrorOCI("OCI JSON modified while reading")
         return _strict_json_bytes(bytes(data))
@@ -172,7 +177,7 @@ def plan_oci_import(layout: Path, tag="latest"):
         if depth > 8 or len(visited) > 1024:
             raise ImportErrorOCI("OCI graph too large")
         desc = _descriptor(desc)
-        path = _blob(layout, desc["digest"], desc["size"])
+        _blob(layout, desc["digest"], desc["size"])
         if desc["digest"] in visited:
             return
         visited.add(desc["digest"])
@@ -248,7 +253,10 @@ def import_layout(layout, base_url, tenant, project, tag="latest", token_file=No
                 break
             raw.extend(part)
         after = os.fstat(token_fd)
-        identity = lambda v: (v.st_dev, v.st_ino, v.st_nlink, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
+
+        def identity(v):
+            return (v.st_dev, v.st_ino, v.st_nlink, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
+
         if len(raw) > 4096 or len(raw) != before.st_size or identity(before) != identity(after):
             raise ImportErrorOCI("Registry token changed during read")
         try:
@@ -271,7 +279,7 @@ def import_layout(layout, base_url, tenant, project, tag="latest", token_file=No
         headers = {"Authorization": "Bearer " + token}
         if media:
             headers["Content-Type"] = media
-        req = urllib.request.Request(url, method=method, data=data, headers=headers)
+        req = http_request(url, method=method, data=data, headers=headers)
         with opener.open(req, timeout=timeout) as r:
             if r.status < 200 or r.status >= 300:
                 raise ImportErrorOCI("Registry rejected OCI import")

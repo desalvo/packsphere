@@ -70,10 +70,10 @@ def test_s3_fence_spans_upload(tmp_path):
     assert not state["active"] and state["checks"] == 2
 
 
-@pytest.mark.parametrize("cls,args", [(PosixStore, ("/tmp",)), (S3Store, ("bucket",))])
-def test_partial_fencing_configuration_refused(cls, args):
+@pytest.mark.parametrize("cls", [PosixStore, S3Store])
+def test_partial_fencing_configuration_refused(cls, tmp_path):
     with pytest.raises(ValueError, match="together"):
-        cls(*args, fencing_engine="db")
+        cls(tmp_path if cls is PosixStore else "bucket", fencing_engine="db")
 
 
 def test_posix_refuses_write_when_capture_busy(tmp_path):

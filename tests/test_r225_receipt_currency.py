@@ -1,6 +1,6 @@
 """Regression for mixed-currency manual receipts and preview non-locking."""
 
-from test_billing_batch import ready, entries
+from test_billing_batch import entries
 from packsphere.billing_receipts import record_batch, reconcile, preview_batch
 from sqlalchemy import event
 

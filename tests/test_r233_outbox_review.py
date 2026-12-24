@@ -3,7 +3,6 @@ from sqlalchemy import select
 from packsphere.db import OutboxEvent
 from packsphere.outbox import review_dead_letters
 from packsphere.outbox_cli import run_cli
-from test_r171_outbox_cli import sf
 
 
 def mark_dead(sf):

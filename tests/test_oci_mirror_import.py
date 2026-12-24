@@ -1,4 +1,5 @@
-import hashlib, json
+import hashlib
+import json
 import pytest
 from packsphere.oci_mirror_import import plan_oci_import, import_layout, ImportErrorOCI
 from packsphere.mirror_fencing import distributed_mirror_lock, mirror_lock_key, MirrorBusy

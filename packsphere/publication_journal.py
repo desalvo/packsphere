@@ -20,6 +20,8 @@ from sqlalchemy.orm import Session
 
 from .db import PublicationIntent, Artifact, make_engine, session_factory
 from .config import Settings
+from .oci_metering_key import oci_upload_key
+from .usage_metering import record
 
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 REPOSITORY = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*\Z")
@@ -250,6 +252,15 @@ def recover_verified_artifacts(
     }
 
 
+def finish_oci(session, intent):
+    """Finalize a verified blob and usage pair in the caller's single transaction."""
+    event_key = oci_upload_key(intent.tenant_id, intent.repository, intent.digest)
+    if intent.state == "prepared":
+        change_state(session, intent.tenant_id, intent.id, "stored")
+    change_state(session, intent.tenant_id, intent.id, "committed")
+    return record(session, intent.tenant_id, event_key, "upload_bytes", intent.size)
+
+
 def recover_verified_oci(
     session: Session,
     root: Path,
@@ -294,7 +305,7 @@ def recover_verified_oci(
             continue
         outcome = "repository_unknown"
         repo = intent.repository
-        if repo is not None and REPOSITORY.fullmatch(repo) and len(repo) <= 255:
+        if repo is not None and REPOSITORY.fullmatch(repo) and len(repo) <= 255 and SHA.fullmatch(intent.digest):
             base = Path(root) / "oci" / str(intent.tenant_id)
             folder = base.joinpath(*repo.split("/"))
             parent = folder / "blobs" / "sha256"
@@ -328,9 +339,7 @@ def recover_verified_oci(
                     finally:
                         os.close(fd)
         if outcome == "verified" and not dry_run:
-            if intent.state == "prepared":
-                change_state(session, intent.tenant_id, intent.id, "stored")
-            change_state(session, intent.tenant_id, intent.id, "committed")
+            finish_oci(session, intent)
         details.append(
             {
                 "id": intent.id,
@@ -355,16 +364,17 @@ def main(argv=None):
     p.add_argument("--tenant-id", type=int)
     p.add_argument("--age-seconds", type=int, default=3600)
     p.add_argument("--limit", type=int, default=1000)
-    p.add_argument("--apply-verified", action="store_true", help="Finalize only verified generic artifacts")
+    p.add_argument("--apply-verified", action="store_true", help="Finalize only verified artifacts or OCI blobs")
     p.add_argument("--dry-run", action="store_true", help="Preview verified recovery without mutation")
     p.add_argument("--oci", action="store_true", help="Recover verified OCI blobs using persisted repository identity")
     args = p.parse_args(argv)
     settings = Settings()
-    if settings.storage_backend.lower() not in ("local", "posix", "nfs", "cephfs"):
+    backend = settings.storage_backend.lower()
+    if backend not in ("local", "posix", "nfs", "cephfs") and not (backend == "s3" and args.oci):
         p.error("POSIX-only recovery report")
     factory = session_factory(make_engine(settings))
     with factory() as session:
-        if args.apply_verified or args.dry_run:
+        if args.apply_verified or args.dry_run or args.oci:
             report = (recover_verified_oci if args.oci else recover_verified_artifacts)(
                 session,
                 Path(settings.storage_root),

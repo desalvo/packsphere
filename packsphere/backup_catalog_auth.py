@@ -30,7 +30,10 @@ def read_regular(path: str | Path, limit: int) -> bytes:
                 raise ValueError("Input file too large")
             chunks.append(block)
         after = os.fstat(fd)
-        identity = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+        def identity(st):
+            return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
         if total != before.st_size or identity(before) != identity(after):
             raise ValueError("Input changed during reading")
         return b"".join(chunks)

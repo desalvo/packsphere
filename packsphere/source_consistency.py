@@ -41,7 +41,10 @@ def inventory(database_file, artifact_root, *, max_files=100000, max_bytes=100 *
                 break
             h.update(data)
         after = os.fstat(fd)
-        identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+
+        def identity(s):
+            return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+
         if identity(before) != identity(after):
             raise SourceConsistencyError(f"Source changed during witness: {label}")
         entries.append((label, before.st_size, h.hexdigest()))

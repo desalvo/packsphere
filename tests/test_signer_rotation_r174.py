@@ -44,9 +44,9 @@ def test_cli_end_to_end(tmp_path, capsys):
 def test_symlink_refused(tmp_path):
     f = tmp_path / "plan"
     f.write_text(json.dumps(create_plan({OLD}, {NEW})))
-    l = tmp_path / "link"
-    l.symlink_to(f)
-    assert main(["verify", str(l)]) == 2
+    link = tmp_path / "link"
+    link.symlink_to(f)
+    assert main(["verify", str(link)]) == 2
 
 
 def test_bad_digest_rejected(tmp_path):

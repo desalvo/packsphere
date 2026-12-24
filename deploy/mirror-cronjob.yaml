@@ -14,7 +14,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: mirror
-              image: desalvo/packsphere:0.1.0-r326
+              image: desalvo/packsphere:0.1.0-r327
               command: ["packsphere-mirror", "--config", "/etc/packsphere/mirrors.json", "--root", "/var/lib/packsphere/mirrors", "--once"]
               volumeMounts:
                 - name: config

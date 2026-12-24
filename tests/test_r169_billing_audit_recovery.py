@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy import select
 from packsphere.db import BillingReceiptEvidence, AuditRecord
 from packsphere.billing_receipts import record, record_batch
-from test_billing_receipts import db, draft
-from test_billing_batch import ready, entries
+from test_billing_receipts import draft
+from test_billing_batch import entries
 from packsphere.billing_review import transition
 
 

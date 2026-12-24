@@ -2,7 +2,6 @@
 
 import pytest
 from packsphere.mirror import MirrorError, run_mirror
-from test_mirror import server  # fixture
 
 
 def test_expired_lease_cleans_unpublished_snapshot(tmp_path, server):

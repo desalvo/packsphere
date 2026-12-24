@@ -18,9 +18,7 @@ from sqlalchemy import select
 
 from .config import Settings
 from .db import PublicationIntent, make_engine, session_factory
-from .publication_journal import REPOSITORY, SHA
-from .usage_metering import record
-from .oci_metering_key import oci_upload_key
+from .publication_journal import REPOSITORY, SHA, finish_oci
 
 
 def reconcile(session, storage_root: Path, *, tenant_id=None, age_seconds=3600, limit=1000, apply=False, now=None):
@@ -89,12 +87,11 @@ def reconcile(session, storage_root: Path, *, tenant_id=None, age_seconds=3600, 
                             condition = "verified" if sha.hexdigest() == intent.digest else "digest_mismatch"
                     finally:
                         os.close(fd)
-        key = oci_upload_key(intent.tenant_id, repo, intent.digest) if condition == "verified" else None
         posted = False
         if condition == "verified" and apply:
             # Both ledger and outbox are written in this same caller-owned transaction.
             # Existing validated usage records are idempotently left unchanged.
-            posted = record(session, intent.tenant_id, key, "upload_bytes", intent.size)
+            posted = finish_oci(session, intent)
         items.append(
             {
                 "id": intent.id,
@@ -122,8 +119,7 @@ def main(argv=None):
     parser.add_argument("--apply", action="store_true", help="Insert missing ledger/outbox usage events")
     args = parser.parse_args(argv)
     settings = Settings()
-    if settings.storage_backend.lower() not in ("local", "posix", "nfs", "cephfs"):
-        parser.error("POSIX-only accounting reconciliation")
+    # OCI still uses the POSIX root when the generic artifact backend is S3.
     factory = session_factory(make_engine(settings))
     with factory.begin() as session:
         result = reconcile(

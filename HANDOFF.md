@@ -1,4 +1,14 @@
-# PackSphere — portable AI-independent handoff (UAHP v1.0)
+# PackSphere · Portable handoff (UAHP v1.0)
+
+## r327 · 2026-12-24 · Current checkpoint
+
+r327 adds cross-protocol quotas, transactional usage and publication recovery, optional integrated storage, readiness, stricter transport and packaging checks, and PostgreSQL/Garage labs. Single-host gates passed. Full CI and multi-host qualification remain separate.
+
+**Product estimate 59.2%** (114.85/194, weighted model v1, previously 85.82/194). The planning estimate includes optional work. The release channel remains early. No tag, release or deployment. [Baseline CI 50356747081](https://github.com/desalvo/packsphere/actions/runs/50356747081) passed all four jobs at `2b1b776`. Check the quality workflow on the commit containing this checkpoint for the exact r327 regression and packaging results.
+
+Read [evidence and remaining gates](docs/validation/r327/RESULTS.md), [migration notes](docs/OPERATIONS_R327_EN.md), [quota rules](docs/QUOTA_ACCOUNTING_EN.md), [metering](docs/METERING.md) and [the lab protocol](tests/lab/README.md). Next validate loss of an independent node, network partition, fencing of direct clients and native signed client installs. Use isolated targets only. GitHub main is authoritative. Follow AGENTS.md and .handoff/PROTOCOL.md.
+
+### Earlier checkpoints
 
 Repository: [desalvo/packsphere](https://github.com/desalvo/packsphere) • authorized branch: `main`.
 

@@ -55,6 +55,14 @@ class PosixStore:
                 raise StorageError("Object location is a symlink")
             if not target.exists():
                 os.replace(source, target)
+                # The caller fsyncs staged contents. Persist the rename and,
+                # when the tenant is new, its parent entry before commit.
+                for directory in (target.parent, self.root):
+                    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+                    try:
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
             elif self._digest(target) != digest:
                 raise StorageError("Existing object integrity failure")
             assert_fence()

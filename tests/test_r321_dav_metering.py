@@ -22,9 +22,8 @@ def test_dav_download_range_and_metering(client):
     assert client.get(path, headers=dh).content == b"abcdefghij"
     assert client.get(path).status_code == 401
     assert client.get(path, headers={**dh, "Range": "bytes=0-0,2-2"}).status_code == 416
-    db_factory = client.app.state.SessionLocal if hasattr(client.app.state, "SessionLocal") else None
     # Query the API billing estimate, which uses the same ledger persisted by DAV.
     estimate = client.get("/api/tenants/davmeter/billing/estimate", headers=h)
-    if estimate.status_code == 200:
-        metrics = estimate.json().get("lines", [])
-        assert any(row.get("metric") == "download_bytes" and row.get("quantity") == 17 for row in metrics)
+    assert estimate.status_code == 200, estimate.text
+    metrics = estimate.json()["lines"]
+    assert any(row.get("metric") == "download_bytes" and row.get("quantity") == 17 for row in metrics)

@@ -1,3 +1,11 @@
+## PackSphere 0.1.0-r327 · 24 December 2026
+
+**Early channel.** Review [upgrade and readiness](docs/OPERATIONS_R327_EN.md), [quota attribution](docs/QUOTA_ACCOUNTING_EN.md), [metering and recovery](docs/METERING.md) and [validation evidence](docs/validation/r327/RESULTS.md). Use a verified database backup and stop writers before the PostgreSQL r326 upgrade. With PACKSPHERE_DATABASE_URL set, run `python scripts/migrate_postgres.py` to preview and add `--apply` to apply migrations 0011–0013 together. Check the plan again before restarting. The default storage sampler remains approximate. Integrated byte-hours require opt-in.
+
+**Compatibility.** Plain FTP is limited to anonymous access. Use FTPS or HTTPS for credentials. Grant HeadBucket for S3 readiness. Kubernetes admission uses /readyz and process liveness uses /healthz.
+
+**Validation boundary.** Single-host PostgreSQL promotion and a full application read after PostgreSQL, S3 and POSIX restore were exercised locally. Independent failure domains, physical fencing and target-platform installation still require verification. Earlier sections below are historical.
+
 ## r325 — Managed hourly storage accounting
 
 Restart-safe paginated current-hour sampler, ledger/outbox replay validation,
