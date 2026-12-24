@@ -1,4 +1,4 @@
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     storage_root: str = "./storage"
     jwt_secret: str = ""
     sandbox_webhook_secret: str = ""
-    stripe_test_key: str = ""
-    stripe_webhook_secret: str = ""
+    stripe_test_key: str = Field(default="", repr=False)
+    stripe_webhook_secret: str = Field(default="", repr=False)
     stripe_starter_price: str = ""
     stripe_team_price: str = ""
     bootstrap_user: str = "admin"

@@ -155,3 +155,16 @@ def test_native_registry_packages(config, tmp_path, postgres, kind):
         with pytest.raises(StorageError):
             reg.begin(True)
     assert not reg.state().pending
+
+
+def test_worker_legacy_default_and_unknown_backend():
+    from types import SimpleNamespace
+    from packsphere.registry_store import worker_checkout
+
+    with worker_checkout(SimpleNamespace(storage_backend="local"), write=True):
+        pass
+    with (
+        pytest.raises(StorageError, match="Unknown registry backend"),
+        worker_checkout(SimpleNamespace(registry_backend="unknown"), write=True),
+    ):
+        pytest.fail("Unknown registry reached a writer")

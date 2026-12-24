@@ -244,9 +244,12 @@ class Registry:
 @contextmanager
 def worker_checkout(settings, *, write=False, verify=None):
     """Cover both checkout and publication with the configured capture barrier."""
-    if settings is None or settings.registry_backend == "posix":
+    backend = getattr(settings, "registry_backend", "posix")
+    if backend == "posix":
         yield
         return
+    if backend != "s3":
+        raise StorageError("Unknown registry backend")
     from .db import make_engine
     from .storage import make_store
     from .writer_fencing import configured_writer

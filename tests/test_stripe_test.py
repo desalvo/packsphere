@@ -53,6 +53,7 @@ def exercise(tmp_path, url):
         stripe_starter_price="price_" + secrets.token_hex(12),
         stripe_team_price="price_" + secrets.token_hex(12),
     )
+    assert cfg.stripe_test_key not in repr(cfg) and cfg.stripe_webhook_secret not in repr(cfg)
     assert not configured(cfg.model_copy(update={"stripe_test_key": "sk_live_" + secrets.token_hex(24)}))
     with TestClient(create_app(cfg)) as client, patch("packsphere.stripe_test.HTTPSConnection") as connection:
         h = auth(client)

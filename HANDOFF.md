@@ -1,5 +1,13 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r331 · Keep the POSIX default on older workers and hide Stripe secrets in diagnostics
+
+[a74ca19](https://github.com/desalvo/packsphere/actions/runs/51664400464) required a correction for test_worker_lifecycle_r251, where legacy settings lacked registry_backend.
+
+21 focused tests passed, with five integration cases skipped locally. The previous run verified 48 database, six storage and 15 browser cases. Recheck all groups for the corrected source.
+
+Earlier entries are historical.
+
 ### r331 · Qualify S3 registry, opt-in Stripe test checkout and offline FatturaPA on r331
 
 Local checks on r331. Require all CI jobs. Last verified main [3f8cb2b](https://github.com/desalvo/packsphere/actions/runs/51655969463) passed 13/13.

@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "3f8cb2b630575dae75ad164b9263793e6b29141a",
+  "baseline_source_commit": "a74ca1993884242bb09a7bbd0b6e6468ed6a27c1",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Qualify S3 registry, opt-in Stripe test checkout and offline FatturaPA on r331",
+  "summary": "Keep the POSIX default on older workers and hide Stripe secrets in diagnostics",
   "progress_percent": 91.6,
   "progress_basis": "177.75 of 194 original v1 points. Verified signer rotation, seven process interruptions, read-only kernel mount and bilingual diagnostics. Historical physical HA, native S3 repositories and live commercial services retain their previous scores. RC acceptance uses virtual HA, hybrid storage and the commercial sandbox.",
-  "ci_status": "Local checks on r331. Require all CI jobs. Last verified main [3f8cb2b](https://github.com/desalvo/packsphere/actions/runs/51655969463) passed 13/13.",
+  "ci_status": "[a74ca19](https://github.com/desalvo/packsphere/actions/runs/51664400464) required a correction for test_worker_lifecycle_r251, where legacy settings lacked registry_backend.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -122,7 +122,9 @@
     "Local checks on r331. Require all CI jobs. Last verified main [3f8cb2b](https://github.com/desalvo/packsphere/actions/runs/51655969463) passed 13/13.",
     "Paid mode starts off. No live key, settlement, automatic billing or transmission to SdI. HTTP test doubles cover the Stripe boundary. Both XML examples passed local XSD 1.2.3 validation.",
     "Garage and PostgreSQL passed direct revocation, APT publication, OCI transfer, interrupted registry recovery and stale writer checks. RPM publication requires CI. The PostgreSQL suite passed 48 tests. Chromium verified the EN and IT switch. Verified 12 manuals.",
-    "Historical v1 stays at 177.75/194 pending the exact CI. Hardware remains optional. No physical operations, tag, release, deploy or real transactions."
+    "Historical v1 stays at 177.75/194 pending the exact CI. Hardware remains optional. No physical operations, tag, release, deploy or real transactions.",
+    "[a74ca19](https://github.com/desalvo/packsphere/actions/runs/51664400464) required a correction for test_worker_lifecycle_r251, where legacy settings lacked registry_backend.",
+    "21 focused tests passed, with five integration cases skipped locally. The previous run verified 48 database, six storage and 15 browser cases. Recheck all groups for the corrected source."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

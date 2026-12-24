@@ -337,7 +337,7 @@ def main(argv=None) -> None:
     if args.max_reclaim_mib is not None and not 1 <= args.max_reclaim_mib <= 1024**2:
         parser.error("max-reclaim-mib must be 1..1048576")
     settings = Settings()
-    if settings.storage_backend == "s3" and settings.registry_backend != "s3":
+    if settings.storage_backend == "s3" and getattr(settings, "registry_backend", "posix") != "s3":
         parser.error("S3-native OCI cleanup is not supported by this POSIX worker")
     logging.basicConfig(level=logging.INFO)
     stop = threading.Event()
