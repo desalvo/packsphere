@@ -174,5 +174,24 @@
       "Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts.",
       "Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment."
     ]
+  },
+  {
+    "id": "PS-12",
+    "title": "Validate the complete r330 product matrix and operations workflows locally",
+    "status": "done",
+    "evidence": [
+      "Local r330 suite passed 1766 tests at 79.39% coverage. All 17 skipped cases verified by exact test identifiers in dedicated runs. PostgreSQL 37, registry 5, Garage 2, restore 1, browser and DAV 12. Counts overlap.",
+      "70 HTTP mutations and six read namespaces blocked during capture. Audited exhaustion and direct failure review survived fault injection and concurrent requests. Both jobs preserved after PostgreSQL promotion. Garage cold recovery on one host recovered 2/2 and 4/4 acknowledged objects.",
+      "Source and wheel built. All 114 wheel files, 12 PDF manuals, Ruff and two Prometheus rules checked. New workflow requires 48 native phases and key retirement checks. Local signing agent unavailable.",
+      "Keep HA virtual, commerce in sandbox and the documented hybrid storage profile. No tag, release, deployment or live billing. Recheck exact run and preserve r329 evidence. See docs/PRODUCT_STATUS_R330.md."
+    ]
+  },
+  {
+    "id": "PS-13",
+    "title": "Qualify r330 in GitHub Actions and archive exact-source evidence",
+    "status": "pending",
+    "evidence": [
+      "Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329."
+    ]
   }
 ]

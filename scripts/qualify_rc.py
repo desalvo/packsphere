@@ -10,11 +10,16 @@ import runpy
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINES = {"327": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245", "328": "173bb6bfefc14676329a72a602eb115b48bb3dd3"}
+BASELINES = {
+    "327": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
+    "328": "173bb6bfefc14676329a72a602eb115b48bb3dd3",
+    "329": "b261f98049c2ce256f17a6aff7ca16327849cc67",
+}
 # Sorted pairs of case names and states from the reviewed Distribution 1.1.1 run 51602139079.
 OCI_CASES = "d802dbe84d7a90dcb0fb118022503f68ab602f773be6cc6038485882a1d572f5"
 HA = runpy.run_path(str(ROOT / "tests/lab/virtual/validate.py"))
 NATIVE = runpy.run_path(str(ROOT / "packaging/native_upgrade.py"))
+PRODUCT = runpy.run_path(str(ROOT / "scripts/product_acceptance.py"))
 GATES = runpy.run_path(str(ROOT / "packsphere/production_gates.py"))
 require = HA["check"]
 
@@ -110,6 +115,11 @@ def qualify(root, output, sha, run):
         "runtimes",
     )
     require(runtime["private_read_bytes"] == 18 and runtime["range_bytes"] == 4, "network data")
+    cases = {}
+    for group in PRODUCT["GROUPS"]:
+        folder = group if group in {"quality", "browser"} else "integration"
+        cases[group] = fetch("product-" + folder, "cases-" + group + ".json")
+    coverage = PRODUCT["verify"](cases)
     signed_inputs = {}
     for fmt in ("deb", "rpm"):
         folder = "packsphere-upgrade-" + fmt
@@ -142,12 +152,17 @@ def qualify(root, output, sha, run):
         run_id=run,
         package_sha256=packages,
         evidence_sha256={p.name: v for p, v in files.items()},
+        product_checks=coverage,
         commerce="sandbox",
         ha="virtual",
         production_authorized=False,
     )
     (output / "qualification.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"## PackSphere {release} · RC\n\nCommit `{sha}` · run {run} · {len(files)} verified reports")
+    print(
+        f"Product checks cover {coverage['objectives']} objectives. "
+        f"Reverified {coverage['deferred_verified']} deferred cases in dedicated jobs."
+    )
     for name, digest in packages.items():
         print(f"- `{name}` SHA-256 `{digest}`")
 

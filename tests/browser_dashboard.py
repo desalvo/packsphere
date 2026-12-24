@@ -325,3 +325,73 @@ def test_admin_subscription_sandbox(page):
     expect(sandbox).to_contain_text("Riconciliata")
     sandbox.locator("summary").click()
     expect(sandbox.locator("#sandboxEvents tbody tr")).to_have_count(7)
+
+
+def test_review_direct_failure_across_pages(page, local_server):
+    from packsphere.db import GlobalJob, make_engine, session_factory
+
+    _, settings = local_server
+    factory = session_factory(make_engine(settings))
+    with factory.begin() as db:
+        db.add(GlobalJob(kind="direct.publish", payload="{}", status="failed", last_error="Worker lease expired"))
+        db.add_all(GlobalJob(kind="backup", payload="{}", status="completed") for _ in range(26))
+    visit(page, "operations")
+    page.get_by_role("button", name="Older", exact=True).click()
+    expect(page.locator("#view")).to_contain_text("Lease expired")
+    expect(page.get_by_role("button", name="Retry", exact=True)).to_have_count(0)
+    page.get_by_role("button", name="Latest", exact=True).click()
+    page.locator("[name=jobStatus]").select_option("failed")
+    page.get_by_role("button", name="Filter", exact=True).click()
+    expect(page.get_by_role("button", name="Acknowledge", exact=True)).to_be_visible()
+    page.locator("#language").click()
+    expect(page.locator("#view")).to_contain_text("Prenotazione scaduta")
+    page.get_by_role("button", name="Prendi in carico").click()
+    expect(page.locator("#message")).to_have_text("Modifiche salvate")
+    page.locator("[name=jobStatus]").select_option("acknowledged")
+    page.get_by_role("button", name="Filtra", exact=True).click()
+    expect(page.locator("#view tbody")).not_to_have_count(0)
+    expect(page.locator("#view tr").filter(has_text="Pubblicazione diretta")).to_contain_text("Preso in carico")
+
+
+def test_navigation_and_error_catalog_in_both_languages(page):
+    routes = {
+        "overview": ("Overview", "Panoramica"),
+        "files": ("Files", "File"),
+        "repositories": ("Repositories", "Repository"),
+        "oci": ("OCI registry", "Registro OCI"),
+        "access": ("Members & quotas", "Membri e quote"),
+        "credentials": ("Credentials", "Credenziali"),
+        "billing": ("Accounting", "Contabilità"),
+        "account": ("My account", "Il mio profilo"),
+        "users": ("Users & limits", "Utenti e limiti"),
+        "operations": ("Health & jobs", "Stato e attività"),
+        "mirrors": ("Mirrors", "Mirror"),
+        "backups": ("Backup & recovery", "Backup e ripristino"),
+        "audit": ("Audit log", "Registro audit"),
+    }
+    diagnostics = []
+    for index, language in enumerate(("en", "it")):
+        if index:
+            page.locator("#language").click()
+            expect(page.locator("html")).to_have_attribute("lang", language)
+            page.reload()
+        expect(page.locator("nav a[href^='#']")).to_have_count(len(routes))
+        for route, labels in routes.items():
+            visit(page, route)
+            expect(page.locator("h1")).to_have_text(labels[index])
+            expect(page.locator("html")).to_have_attribute("lang", language)
+        visit(page, "operations")
+        messages = []
+        for code in (400, 403, 404, 409, 412, 413, 422, 429, 500, 503):
+            page.route(
+                "**/api/admin/metrics",
+                lambda route: route.fulfill(status=code, json={"detail": "private diagnostic"}),
+                times=1,
+            )
+            page.locator("#reload").click()
+            expect(page.locator("#message")).to_contain_text(f"(HTTP {code})")
+            messages.append(page.locator("#message").inner_text())
+            expect(page.locator("#activity")).to_be_hidden()
+        diagnostics.append(messages)
+    for en, it in zip(*diagnostics):
+        assert en != it and "private diagnostic" not in en + it

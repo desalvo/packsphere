@@ -110,7 +110,7 @@ def measure(db, store):
         result.update(dict(db.execute(select(col, func.count()).group_by(col)).all()))
         return result
 
-    jobs = counts(GlobalJob.status, ["queued", "running", "failed", "completed", "cancelled"])
+    jobs = counts(GlobalJob.status, ["queued", "running", "failed", "completed", "cancelled", "acknowledged"])
     jobs["expired"] = db.scalar(
         select(func.count(GlobalJob.id)).where(GlobalJob.status == "running", GlobalJob.lease_until <= lease_now(db))
     )
@@ -125,18 +125,15 @@ def measure(db, store):
     }
     usage = shutil.disk_usage(store)
     audit = {"unresolved": db.scalar(select(func.count()).select_from(missing_outcomes(db).subquery()))}
-    alerts = [
-        name
-        for name, active in {
-            "failed_jobs": jobs["failed"],
-            "expired_jobs": jobs["expired"],
-            "dead_letter": outbox["dead_letter"],
-            "low_space": usage.free * 10 < usage.total,
-            "failed_backups": backups["failed"],
-            "audit_incomplete": audit["unresolved"],
-        }.items()
-        if active
-    ]
+    indicators = {
+        "failed_jobs": jobs["failed"],
+        "expired_jobs": jobs["expired"],
+        "dead_letter": outbox["dead_letter"],
+        "low_space": usage.free * 10 < usage.total,
+        "failed_backups": backups["failed"],
+        "audit_incomplete": audit["unresolved"],
+    }
+    alerts = [name for name, active in indicators.items() if active]
     return {
         "jobs": jobs,
         "backups": backups,
@@ -144,6 +141,7 @@ def measure(db, store):
         "disk": {"total_bytes": usage.total, "free_bytes": usage.free},
         "audit": audit,
         "alerts": alerts,
+        "indicators": {key: bool(value) for key, value in indicators.items()},
     }
 
 
@@ -159,7 +157,7 @@ def install_operations(app, db_dep, current_user, require_admin, settings, facto
         values = measure(db, store)
         lines = []
         for group, keys in (
-            ("jobs", ("completed", "queued", "running", "failed", "cancelled", "expired")),
+            ("jobs", ("completed", "queued", "running", "failed", "cancelled", "acknowledged", "expired")),
             ("backups", ("ready", "failed")),
             ("outbox", ("dead_letter", "pending")),
             ("audit", ("unresolved",)),
@@ -168,6 +166,9 @@ def install_operations(app, db_dep, current_user, require_admin, settings, facto
             for key in keys:
                 name = f"packsphere_{group}_{key}"
                 lines.extend([f"# TYPE {name} gauge", f"{name} {values[group][key]}"])
+        lines.append("# TYPE packsphere_alert_active gauge")
+        for key, active in values["indicators"].items():
+            lines.append(f'packsphere_alert_active{{alert="{key}"}} {int(active)}')
         return Response("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
 
     @app.get("/api/admin/backups/{backup_id}/verify")
@@ -186,6 +187,30 @@ def install_operations(app, db_dep, current_user, require_admin, settings, facto
             if row.sha256 != digest or size != row.size:
                 raise HTTPException(409, "Backup integrity verification failed")
             return {"verified": True, "size": size, "sha256": digest}
+
+    @app.post("/api/admin/jobs/{job_id}/acknowledge")
+    def acknowledge(job_id: int, user: User = Depends(current_user), db: Session = Depends(db_dep)):
+        """Clear an investigated direct failure without replaying it or claiming success."""
+        require_admin(user)
+        result = db.execute(
+            update(GlobalJob)
+            .where(GlobalJob.id == job_id, GlobalJob.kind.like("direct.%"), GlobalJob.status == "failed")
+            .values(status="acknowledged")
+        )
+        if not result.rowcount:
+            if db.get(GlobalJob, job_id) is None:
+                raise HTTPException(404, "Job not found")
+            raise HTTPException(409, "Only failed direct operations may be acknowledged")
+        append_in_business_transaction(
+            db,
+            actor_id=user.id,
+            action="admin.job.acknowledge",
+            resource=f"/api/admin/jobs/{job_id}/acknowledge",
+            method="POST",
+            status_code=200,
+        )
+        db.commit()
+        return {"id": job_id, "status": "acknowledged"}
 
     @app.post("/api/admin/jobs/{job_id}/cancel")
     def cancel(job_id: int, user: User = Depends(current_user), db: Session = Depends(db_dep)):

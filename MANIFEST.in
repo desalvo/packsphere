@@ -1,4 +1,4 @@
 include BUILD_INFO VERSION REVISION RELEASE_CHANNEL LICENSE
 include scripts/migrate_postgres.py
 recursive-include migrations *.sql
-include docs/OPERATIONS_R327_*.md docs/METERING.md docs/QUOTA_ACCOUNTING_*.md
+include docs/OPERATIONS_R*_*.md docs/METERING.md docs/QUOTA_ACCOUNTING_*.md

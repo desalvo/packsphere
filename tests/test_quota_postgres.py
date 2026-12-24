@@ -183,4 +183,128 @@ def test_registered_mutations_and_metered_reads_block_during_capture(postgres, t
             assert client.get("/healthz").status_code == 200
         assert client.get("/api/info").status_code == 200
         assert client.get("/snapshots/probe").status_code == 404
+        # Exercise every mutation without credentials outside the capture window.
+        # Check each unique request pair, not just aggregate record counts.
+        with Session(postgres) as db:
+            cursor = db.scalar(select(func.max(AuditRecord.id))) or 0
+            for method, path in sorted(matrix):
+                result = client.request(method, re.sub(r"\{[^}]+\}", "probe", path), follow_redirects=False)
+                assert 400 <= result.status_code < 500, (method, path, result.status_code)
+                records = db.scalars(select(AuditRecord).where(AuditRecord.id > cursor).order_by(AuditRecord.id)).all()
+                outcomes = [r for r in records if r.request_id.endswith(":outcome")]
+                assert len(outcomes) == 1, (method, path)
+                outcome = outcomes[0]
+                assert outcome.method == method and outcome.status_code == result.status_code
+                if requires_durable_preflight(method, path):
+                    intents = [r for r in records if r.action == "security.preflight"]
+                    assert len(intents) == 1 and intents[0].request_id == outcome.request_id[:-8] + ":intent"
+                    assert intents[0].id < outcome.id
+                cursor = records[-1].id
         print(f"Capture excluded {len(matrix)} HTTP mutations and six read namespaces")
+
+
+def test_one_acknowledgement_across_api_replicas(postgres, tmp_path):
+    from packsphere.db import GlobalJob
+
+    settings = Settings(
+        database_url=postgres.url.render_as_string(hide_password=False),
+        storage_root=str(tmp_path),
+        bootstrap_user="admin",
+        bootstrap_password=TEST_PASSWORD,
+        jwt_secret=SECRET,
+    )
+    with TestClient(create_app(settings)) as first, TestClient(create_app(settings)) as second:
+        admin = auth(first)
+        with Session(postgres) as db, db.begin():
+            job = GlobalJob(kind="direct.verify", status="failed", payload="{}", attempts=1)
+            db.add(job)
+            db.flush()
+            path = f"/api/admin/jobs/{job.id}/acknowledge"
+        barrier = Barrier(2, timeout=10)
+
+        def acknowledge(client):
+            barrier.wait()
+            return client.post(path, headers=admin).status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(acknowledge, [first, second])) == [200, 409]
+        with Session(postgres) as db:
+            assert db.scalars(select(GlobalJob)).one().status == "acknowledged"
+            assert db.scalars(select(AuditRecord).filter_by(action="admin.job.acknowledge")).one().resource == path
+            events = db.scalars(select(AuditRecord).filter_by(action="admin.post")).all()
+            assert {row.status_code for row in events} >= {200, 409}
+
+
+def test_postgres_oci_reachability_and_grace(postgres, tmp_path):
+    from test_oci_lifecycle import exercise_tag_gc, prepare_repo
+
+    settings = Settings(
+        database_url=postgres.url.render_as_string(hide_password=False),
+        storage_root=str(tmp_path / "storage"),
+        bootstrap_user="admin",
+        bootstrap_password=TEST_PASSWORD,
+        jwt_secret=SECRET,
+    )
+    with TestClient(create_app(settings)) as client:
+        exercise_tag_gc(client, prepare_repo(client, tmp_path, postgres))
+
+
+def test_postgres_non_fiscal_closeout_after_reconnect(postgres):
+    from packsphere.billing_review import transition
+    from packsphere.billing_receipts import record
+    from packsphere.billing_closeout import closeout, verify_closeout
+    from test_billing_closeout_r160 import draft
+
+    with Session(postgres) as db:
+        db.add(User(id=1, username="tester", password_hash="disabled"))
+        db.flush()
+        db.add_all([Tenant(id=1, slug="alpha", owner_id=1), Tenant(id=2, slug="beta", owner_id=1)])
+        db.commit()
+        first = draft(db, 1, "primary")
+        draft(db, 1, "second")
+        draft(db, 2, "independent")
+        transition(db, 1, first, action="reviewed", actor_id=1, expected_sha256="0" * 64)
+        record(db, 1, first, actor_id=1, reference="sandbox-receipt", amount_minor=100)
+        before = closeout(db, 1, page_size=1)
+    postgres.dispose()
+    with Session(postgres) as db:
+        result = closeout(db, 1, page_size=3)
+        assert before == result and verify_closeout(result)
+        assert result["count"] == 2 and result["summary"]["recorded_minor"] == 100
+        assert closeout(db, 2)["summary"]["recorded_minor"] == 0
+        assert not result["fiscal_invoice"] and not result["verified_payment"]
+
+
+def test_queue_transitions_require_durable_audit(postgres, monkeypatch):
+    from packsphere import jobqueue as queue
+    from packsphere.db import GlobalJob
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("audit sink offline")
+
+    with Session(postgres) as db:
+        exhausted = queue.enqueue(db, "backup", {})
+        pending = queue.enqueue(db, "backup", {})
+        db.get(GlobalJob, exhausted).attempts = queue.MAX_ATTEMPTS
+        db.commit()
+        with monkeypatch.context() as patch:
+            patch.setattr(queue, "append_in_business_transaction", unavailable)
+            with pytest.raises(RuntimeError, match="audit sink offline"):
+                queue.claim(db)
+        assert db.get(GlobalJob, exhausted).status == "queued"
+        job = queue.claim(db)
+        assert job.id == pending and db.get(GlobalJob, exhausted).status == "failed"
+        token = job.lease_token
+        with monkeypatch.context() as patch:
+            patch.setattr(queue, "append_in_business_transaction", unavailable)
+            with pytest.raises(RuntimeError, match="audit sink offline"):
+                queue.finish(db, pending, token=token)
+        assert db.get(GlobalJob, pending).status == "running"
+        assert queue.finish(db, pending, token=token)
+        assert not queue.finish(db, pending, token=token)
+        events = db.scalars(select(AuditRecord).where(AuditRecord.action.like("queue.%")).order_by(AuditRecord.id))
+        assert [(row.action, row.resource) for row in events] == [
+            ("queue.exhausted", f"/queue/{exhausted}/attempt/{queue.MAX_ATTEMPTS}"),
+            ("queue.claim", f"/queue/{pending}/attempt/1"),
+            ("queue.completed", f"/queue/{pending}/attempt/1"),
+        ]

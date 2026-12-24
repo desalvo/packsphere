@@ -64,4 +64,4 @@ ignore = ["S104"]
 "tests/*" = ["S101", "S105", "S106"]
 
 [tool.setuptools.package-data]
-packsphere = ["static/*"]
+packsphere = ["static/*", "REVISION", "BUILD_INFO"]

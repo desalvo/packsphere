@@ -27,6 +27,12 @@ function when(s) {
   return isNaN(date)?'—':date.toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'});
 }
 const states = {
+  acknowledged:['Acknowledged','Preso in carico'],
+  'direct.publish':['Direct publication','Pubblicazione diretta'], 'direct.rollback':['Direct rollback','Ripristino diretto'],
+  'direct.backup':['Direct backup','Backup diretto'], 'direct.verify':['Backup verification','Verifica backup'],
+  'Worker lease expired':['Lease expired','Prenotazione scaduta'],
+  'Maximum attempts reached before claim':['Attempt limit reached','Limite tentativi raggiunto'],
+  'Direct operation failed or lease lost':['Failure or lost lease','Errore o prenotazione persa'],
   owner:['Owner','Proprietario'], maintainer:['Maintainer','Gestore'], publisher:['Publisher','Editore'],
   reader:['Reader','Lettore'], admin:['Administrator','Amministratore'], user:['User','Utente'],
   active:['Active','Attivo'], disabled:['Disabled','Disabilitato'], deleted:['Deleted','Eliminato'],
@@ -125,6 +131,7 @@ function httpError(status,detail) {
     412:t('The file has changed. Refresh first.','Il file è cambiato. Aggiorna prima di procedere.'),
     413:t('Upload limit or quota exceeded','Limite di caricamento o quota superati'),
     422:t('Check the supplied values and permissions','Controlla i valori inseriti e le autorizzazioni'),
+    429:t('Too many requests. Wait before retrying.','Troppe richieste. Attendi prima di riprovare.'),
     503:t('Service or dependency unavailable','Servizio o dipendenza non disponibile')
   };
   const hints={
@@ -198,6 +205,7 @@ async function mutate(path,method,json,confirmText,headers) {
   await changed();
 }
 function logout() {
+  jobStatus=''; jobBefore=null;
   token='';
   sessionStorage.removeItem('ps_token');
   me=null;
@@ -858,14 +866,29 @@ async function readiness() {
   const [health,ready]=await Promise.all(['/healthz','/readyz'].map(path=>api(path).catch(()=>({status:'unavailable'}))));
   return row('API',badge(health.status),t('Dependencies','Dipendenze'),badge(ready.status));
 }
+let jobStatus='', jobBefore=null;
 async function operations() {
-  const [m,jobs,status]=await Promise.all([api('/api/admin/metrics'),api('/api/admin/jobs'),readiness()]);
+  const params=query({status:jobStatus,before:jobBefore,limit:26});
+  const [m,page,status]=await Promise.all([api('/api/admin/metrics'),api('/api/admin/jobs?'+params),readiness()]);
+  const jobs=page.slice(0,25);
+  function showJobs(filter,before=null) {
+    jobStatus=filter;
+    jobBefore=before;
+    return render();
+  }
+  const filters=row(select('jobStatus',stateLabel(),[['',t('All','Tutti')],'queued','running','failed','acknowledged','completed','cancelled'],jobStatus),
+    btn(t('Filter','Filtra'),()=>showJobs(document.querySelector('[name=jobStatus]').value)),
+    jobBefore?btn(t('Latest','Più recenti'),()=>showJobs(jobStatus)):'',
+    page.length>25?btn(t('Older','Precedenti'),()=>showJobs(jobStatus,jobs.at(-1).id)):'');
   const rows=jobs.map(j=>{
     const path='/api/admin/jobs/'+j.id;
     const retry=btn(t('Retry','Riprova'),()=>mutate(path+'/retry','POST',undefined,t('Retry job','Riprovare attività')+' #'+j.id+'?'));
     const stop=btn(cancel(),()=>mutate(path+'/cancel','POST',undefined,t('Cancel job','Annullare attività')+' #'+j.id+'?'),'danger');
-    return ['#'+j.id,esc(word(j.kind)),badge(j.status),num(j.attempts),esc(j.last_error||'—'),
-      j.status==='failed'?retry:j.status==='queued'?stop:''];
+    const ack=btn(t('Acknowledge','Prendi in carico'),()=>mutate(path+'/acknowledge','POST',undefined,
+      t('Checked the outcome? Acknowledge without repeating job','Esito verificato? Prendere in carico senza ripetere l’attività')+' #'+j.id+'?'));
+    const diagnostic=j.last_error?(Object.hasOwn(states,j.last_error)?word(j.last_error):t('Inspect server logs','Controlla i log del server')):'—';
+    return ['#'+j.id,esc(word(j.kind)),badge(j.status),num(j.attempts),esc(diagnostic),
+      j.status==='failed'?(j.kind.startsWith('direct.')?ack:retry):j.status==='queued'?stop:''];
   });
   const alerts=m.alerts.length?hint(t('Active alerts','Avvisi attivi')+' · '+m.alerts.map(key=>esc(word(key))).join(', ')):'';
   return panel(t('Service readiness','Disponibilità servizio'),status+alerts)+
@@ -875,7 +898,7 @@ async function operations() {
       [t('Messages pending','Messaggi in attesa'),num(m.outbox.pending)],[t('Undelivered messages','Messaggi non recapitati'),num(m.outbox.dead_letter)],
       [t('Unconfirmed audit operations','Operazioni audit non confermate'),num(m.audit.unresolved)],
       [t('Ready backups','Backup disponibili'),num(m.backups.ready)],[t('Failed backups','Backup falliti'),num(m.backups.failed)]]))+
-    panel(t('Job queue','Coda attività'),table(['ID',t('Job','Attività'),stateLabel(),t('Attempts','Tentativi'),t('Diagnostic code','Codice diagnostico'),''],rows)+
+    panel(t('Job queue','Coda attività'),filters+table(['ID',t('Job','Attività'),stateLabel(),t('Attempts','Tentativi'),t('Diagnostic code','Codice diagnostico'),''],rows)+
     row(btn(t('Clear expired reservations','Pulisci prenotazioni scadute'),()=>mutate('/api/admin/reservations/cleanup','POST',undefined,
       t('Clear expired reservations?','Pulire le prenotazioni scadute?')))));
 }

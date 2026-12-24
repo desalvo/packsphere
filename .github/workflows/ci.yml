@@ -41,7 +41,17 @@ jobs:
         run: python scripts/ruff_regression_gate.py
       - name: Require clean Ruff on every change
         run: ruff check .
-      - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70
+      - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70 --junitxml="$RUNNER_TEMP/quality.xml"
+      - name: Record passing tests for quality
+        run: |
+          python -O scripts/product_acceptance.py quality "$RUNNER_TEMP/cases" "$RUNNER_TEMP/quality.xml"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: product-quality
+          path: ${{ runner.temp }}/cases/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
   postgres:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -75,7 +85,7 @@ jobs:
         run: >-
           python -m pytest -q tests/test_postgres_release.py tests/test_quota_postgres.py
           tests/test_publish_metering_recovery.py tests/test_storage_integration.py
-          tests/test_file_lifecycle.py tests/test_worker_capture.py tests/test_commercial_sandbox.py
+          tests/test_file_lifecycle.py tests/test_worker_capture.py tests/test_commercial_sandbox.py --junitxml="$RUNNER_TEMP/database.xml"
       - name: Verify the registry with a pinned ORAS client and a 129 MiB HTTPS transfer
         run: |
           set -euo pipefail
@@ -89,7 +99,7 @@ jobs:
           sudo apt-get install -y skopeo
           export PACKSPHERE_TEST_SKOPEO=/usr/bin/skopeo
           export PACKSPHERE_TEST_CRANE="$RUNNER_TEMP/crane"
-          PACKSPHERE_TEST_ORAS="$RUNNER_TEMP/oras" PACKSPHERE_TEST_LARGE_LAYER=1 python -m pytest -q tests/test_oci_oras.py tests/test_oci_tls_transfer.py
+          PACKSPHERE_TEST_ORAS="$RUNNER_TEMP/oras" PACKSPHERE_TEST_LARGE_LAYER=1 python -m pytest -q tests/test_oci_oras.py tests/test_oci_tls_transfer.py --junitxml="$RUNNER_TEMP/registry.xml"
       - name: Prove lease recovery on a disposable synchronous PostgreSQL pair
         run: |
           sudo apt-get update
@@ -106,13 +116,26 @@ jobs:
           chmod 700 garage
           export PATH="$RUNNER_TEMP:$PATH"
           cd "$GITHUB_WORKSPACE"
-          bash tests/lab/garage.sh --check-rotation python -m pytest -q tests/test_file_lifecycle.py -k shared_digest
-          bash tests/lab/garage.sh python -m pytest -q -s tests/test_live_recovery.py
+          bash tests/lab/garage.sh --check-rotation python -m pytest -q tests/test_file_lifecycle.py -k shared_digest --junitxml="$RUNNER_TEMP/storage.xml"
+          bash tests/lab/garage.sh python -m pytest -q -s tests/test_live_recovery.py --junitxml="$RUNNER_TEMP/restore.xml"
           PATH="/usr/lib/postgresql/16/bin:$PATH" python tests/lab/site_recovery.py --run --output "$RUNNER_TEMP/dr-evidence"
       - uses: actions/upload-artifact@v4
         with:
           name: site-recovery
           path: ${{ runner.temp }}/dr-evidence/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Record passing tests for integration
+        run: |
+          python -O scripts/product_acceptance.py database "$RUNNER_TEMP/cases" "$RUNNER_TEMP/database.xml"
+          python -O scripts/product_acceptance.py registry "$RUNNER_TEMP/cases" "$RUNNER_TEMP/registry.xml"
+          python -O scripts/product_acceptance.py storage "$RUNNER_TEMP/cases" "$RUNNER_TEMP/storage.xml"
+          python -O scripts/product_acceptance.py restore "$RUNNER_TEMP/cases" "$RUNNER_TEMP/restore.xml"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: product-integration
+          path: ${{ runner.temp }}/cases/*.json
           overwrite: true
           if-no-files-found: error
           retention-days: 30
@@ -183,7 +206,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y apt-utils
+          sudo apt-get install -y apt-utils rclone
+          curl -fsSL --retry 3 'https://github.com/prometheus/prometheus/releases/download/v2.53.3/prometheus-2.53.3.linux-amd64.tar.gz' -o "$RUNNER_TEMP/prometheus.tgz"
+          echo "ebe549477a699c464a0cef0d8d55c0cc9972a1b301fc910b5f260cfc3e08f6a3  $RUNNER_TEMP/prometheus.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/prometheus.tgz" -C "$RUNNER_TEMP" --strip-components=1 prometheus-2.53.3.linux-amd64/promtool
+          "$RUNNER_TEMP/promtool" check rules monitoring/prometheus-rules.yaml
           export PACKSPHERE_TEST_CHROMIUM="$(command -v google-chrome)"
           test -x "$PACKSPHERE_TEST_CHROMIUM"
           mkdir -p "$RUNNER_TEMP/fixture/DEBIAN"
@@ -192,8 +219,18 @@ jobs:
             > "$RUNNER_TEMP/fixture/DEBIAN/control"
           export PACKSPHERE_TEST_DEB="$RUNNER_TEMP/fixture.deb"
           dpkg-deb --build --root-owner-group "$RUNNER_TEMP/fixture" "$PACKSPHERE_TEST_DEB"
-          python -m pytest -q tests/browser_dashboard.py
-          python -m pytest -q tests/browser_mirror_report.py
+          python -m pytest -q tests/browser_dashboard.py --junitxml="$RUNNER_TEMP/dashboard.xml"
+          python -m pytest -q tests/browser_mirror_report.py --junitxml="$RUNNER_TEMP/mirror.xml"
+      - name: Record passing tests for browser
+        run: |
+          python -O scripts/product_acceptance.py browser "$RUNNER_TEMP/cases" "$RUNNER_TEMP/dashboard.xml" "$RUNNER_TEMP/mirror.xml"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: product-browser
+          path: ${{ runner.temp }}/cases/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
   packages:
     needs: [quality, postgres, browser]
     strategy:
@@ -212,6 +249,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ruby ruby-dev build-essential rpm python3-venv apt-utils createrepo-c zstd
       - run: python -m pip install build
       - run: python -m build
+      - run: python -O scripts/check_wheel.py dist
       - run: sudo gem install --no-document fpm
       - name: Build OS package
         run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/build.sh '${{ matrix.format }}'
@@ -232,7 +270,7 @@ jobs:
       - name: Verify native signed upgrade, rollback and re-upgrade
         run: |
           set -euo pipefail
-          for revision in 327 328; do
+          for revision in 327 328 329; do
             PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/check-upgrade.sh '${{ matrix.format }}' "$revision"
           done
       - uses: actions/upload-artifact@v4

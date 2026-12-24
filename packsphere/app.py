@@ -12,7 +12,7 @@ import tempfile
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Request
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Request, Query
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.concurrency import run_in_threadpool
@@ -1384,12 +1384,24 @@ def create_app(settings=None):
         }
 
     @app.get("/api/admin/jobs")
-    def list_global_jobs(user: User = Depends(current_user), db: Session = Depends(db_dep)):
-        if not user.is_admin:
-            raise HTTPException(403, "Administrator required")
+    def list_global_jobs(
+        before: int | None = Query(None, gt=0, le=9223372036854775807),
+        status: str | None = None,
+        limit: int = Query(100, ge=1, le=100),
+        user: User = Depends(current_user),
+        db: Session = Depends(db_dep),
+    ):
+        require_admin(user)
+        statement = select(GlobalJob).order_by(GlobalJob.id.desc())
+        if before is not None:
+            statement = statement.where(GlobalJob.id < before)
+        if status is not None:
+            if status not in {"queued", "running", "completed", "failed", "cancelled", "acknowledged"}:
+                raise HTTPException(422, "Unknown job state")
+            statement = statement.where(GlobalJob.status == status)
         return [
             {"id": j.id, "kind": j.kind, "status": j.status, "attempts": j.attempts or 0, "last_error": j.last_error}
-            for j in db.scalars(select(GlobalJob).order_by(GlobalJob.id.desc()).limit(100))
+            for j in db.scalars(statement.limit(limit))
         ]
 
     @app.post("/api/admin/jobs/{job_id}/retry")

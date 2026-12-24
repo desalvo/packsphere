@@ -2,11 +2,11 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r329",
+  "revision": "r330",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 85.7,
-  "earned_points": 166.3,
+  "completion_estimate_percent": 91.1,
+  "earned_points": 176.65,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -385,5 +385,20 @@
     "reports": "docs/validation/r329/RESULTS.md",
     "channel": "rc",
     "production_authorized": false
-  }
+  },
+  "r330_changes": [
+    "B14",
+    "B15",
+    "B21",
+    "B22",
+    "B23",
+    "B25",
+    "B27",
+    "B29",
+    "B30",
+    "B32",
+    "B33"
+  ],
+  "r330_status": "docs/PRODUCT_STATUS_R330.md",
+  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
 }

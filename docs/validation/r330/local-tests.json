@@ -1,0 +1,14 @@
+{
+  "scope": "Local working tree, not GitHub qualification",
+  "objectives": 65,
+  "deferred_verified": 17,
+  "passed_by_group": {
+    "quality": 1766,
+    "database": 37,
+    "registry": 5,
+    "storage": 2,
+    "restore": 1,
+    "browser": 12
+  },
+  "matrix_sha256": "e31003378591e025e24944f865bad431f8ef1e00cfe688a20b4d2761381e1680"
+}

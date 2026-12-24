@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "ca95f7cc7ad4953504be4ed05dd1c929f13482d0",
+  "baseline_source_commit": "b261f98049c2ce256f17a6aff7ca16327849cc67",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Archive the verified PackSphere 0.1.0 r329 release candidate",
-  "progress_percent": 85.7,
-  "progress_basis": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
-  "ci_status": "ca95f7c https://github.com/desalvo/packsphere/actions/runs/51614273500 All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts. Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment. Check RC qualification on any later commit.",
+  "summary": "Validate the r330 product matrix and harden job review, audit, monitoring and upgrades",
+  "progress_percent": 91.1,
+  "progress_basis": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification.",
+  "ci_status": "Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -101,7 +101,11 @@
     "ca95f7c https://github.com/desalvo/packsphere/actions/runs/51614273500",
     "All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches.",
     "Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts.",
-    "Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment."
+    "Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment.",
+    "Local r330 suite passed 1766 tests at 79.39% coverage. All 17 skipped cases verified by exact test identifiers in dedicated runs. PostgreSQL 37, registry 5, Garage 2, restore 1, browser and DAV 12. Counts overlap.",
+    "70 HTTP mutations and six read namespaces blocked during capture. Audited exhaustion and direct failure review survived fault injection and concurrent requests. Both jobs preserved after PostgreSQL promotion. Garage cold recovery on one host recovered 2/2 and 4/4 acknowledged objects.",
+    "Source and wheel built. All 114 wheel files, 12 PDF manuals, Ruff and two Prometheus rules checked. New workflow requires 48 native phases and key retirement checks. Local signing agent unavailable.",
+    "Keep HA virtual, commerce in sandbox and the documented hybrid storage profile. No tag, release, deployment or live billing. Recheck exact run and preserve r329 evidence. See docs/PRODUCT_STATUS_R330.md."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -160,7 +164,14 @@
     "docs/validation/r329/qualification/packsphere-upgrade-rpm-r328.json",
     "docs/validation/r329/qualification/qualification.json",
     "docs/validation/r329/qualification/runtime.json",
-    "docs/validation/r329/qualification/site-recovery.json"
+    "docs/validation/r329/qualification/site-recovery.json",
+    "docs/PRODUCT_STATUS_R330.md",
+    "docs/PRODUCT_ACCEPTANCE.json",
+    "docs/OPERATIONS_R330_EN.md",
+    "docs/OPERATIONS_R330_IT.md",
+    "docs/validation/r330/local-tests.json",
+    "docs/validation/r330/postgres-failover.json",
+    "docs/validation/r330/site-recovery.json"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

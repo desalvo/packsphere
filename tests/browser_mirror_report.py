@@ -116,3 +116,65 @@ def test_authenticated_mirror_download(local_server):
             assert not errors
         finally:
             browser.close()
+
+
+def test_real_webdav_oci_client(local_server):
+    """Use a separate DAV process with a scoped, revocable credential over TCP."""
+    import hashlib
+    from pathlib import Path
+    import subprocess
+    import httpx
+    import shutil
+
+    rclone = shutil.which("rclone")
+    assert rclone
+
+    url, settings = local_server
+    login = httpx.post(
+        trust_env=False,
+        url=url + "/api/login",
+        json={"username": settings.bootstrap_user, "password": settings.bootstrap_password},
+    )
+    headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    tokens = url + "/api/me/dav-tokens"
+    token = httpx.post(
+        tokens, trust_env=False, headers=headers, json={"tenants": ["default"], "projects": ["project"]}
+    ).json()
+    payload = secrets.token_bytes(80)
+    digest = hashlib.sha256(payload).hexdigest()
+    root = Path(settings.storage_root) / "oci" / "1"
+    for name in ("project/blobs/sha256/" + digest, "project/uploads/private", "excluded/tags/latest"):
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(payload)
+    password = (
+        subprocess.run(  # noqa: S603 - fixed tool, credential passed through stdin
+            [rclone, "obscure", "-"], input=token["token"].encode(), capture_output=True, check=True
+        )
+        .stdout.decode()
+        .strip()
+    )
+    env = dict(
+        PATH=os.environ["PATH"],
+        RCLONE_CONFIG="/dev/null",
+        RCLONE_CONFIG_LAB_TYPE="webdav",
+        RCLONE_CONFIG_LAB_URL=url + "/dav/default/oci/",
+        RCLONE_CONFIG_LAB_VENDOR="other",
+        RCLONE_CONFIG_LAB_USER=settings.bootstrap_user,
+        RCLONE_CONFIG_LAB_PASS=password,
+    )
+
+    def invoke(*args):
+        return subprocess.run(  # noqa: S603 - fixed tool and local fixture arguments
+            [rclone, "--retries", "1", "--low-level-retries", "1", *args], env=env, capture_output=True, timeout=20
+        )
+
+    path = "project/blobs/sha256/" + digest
+    listing = invoke("lsf", "--recursive", "--files-only", "lab:")
+    assert listing.returncode == 0, listing.stderr
+    assert listing.stdout.decode().splitlines() == [path]
+    assert invoke("cat", "lab:" + path).stdout == payload
+    assert invoke("deletefile", "lab:" + path).returncode != 0
+    assert invoke("cat", "lab:" + path).stdout == payload
+    assert httpx.delete(tokens + "/" + str(token["id"]), trust_env=False, headers=headers).status_code == 200
+    assert invoke("cat", "lab:" + path).returncode != 0

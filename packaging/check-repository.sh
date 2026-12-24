@@ -146,3 +146,24 @@ else
             -w /lab rockylinux/rockylinux:10.2@sha256:827d37bc128288ccf160ee318bb3cb92d591164cb217e92f8bc61e3982ae1834 bash rocky-client.sh
     fi
 fi
+
+# Exercise signer overlap and retirement against real, isolated public key stores.
+# The separate replacement key is generated after the signed repository probe.
+if [[ -z "$previous" ]]; then
+    gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key \
+        'PackSphere replacement <rotation@example.invalid>' rsa2048 sign 1d
+    next="$(gpg --batch --list-keys --with-colons rotation@example.invalid | awk -F: '$1=="fpr" && !n++ {print $10}')"
+    [[ -n "$next" && "$next" != "$fingerprint" ]]
+    gpg --batch --armor --export "$next" > "$work/public/replacement.asc"
+    "$interpreter" -I -m packsphere.signer_rotation prepare --current "$fingerprint" --replacement "$next" --output "$work/rotation.json"
+    "$interpreter" -I -m packsphere.signer_rotation verify "$work/rotation.json"
+    export PACKSPHERE_REPOSITORY_SIGNERS_ACTIVE="$fingerprint,$next"
+    "$interpreter" -I -m packsphere.trust_check --format "$format"
+    export PACKSPHERE_REPOSITORY_SIGNERS_ACTIVE="$next" PACKSPHERE_REPOSITORY_SIGNERS_RETIRED="$fingerprint"
+    if "$interpreter" -I -m packsphere.trust_check --format "$format"; then
+        echo "Retired key accepted" >&2
+        exit 1
+    fi
+    mv "$work/public/lab.asc" "$work/retired.asc"
+    "$interpreter" -I -m packsphere.trust_check --format "$format"
+fi

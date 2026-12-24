@@ -1,4 +1,8 @@
-# PackSphere 0.1.0-r329 · 24 dicembre 2026
+# PackSphere 0.1.0-r330 · RC
+
+La [valutazione della r330](docs/PRODUCT_STATUS_R330.md) riporta 176,65 punti su 194 (91,1%). Le verifiche locali coprono 65 obiettivi, compresi i 17 casi rinviati alle suite dedicate. La [guida operativa](docs/OPERATIONS_R330_IT.md) descrive la gestione degli errori. Prima di accettare la candidata controllare la CI sul commit esatto. L’ultima qualificazione archiviata riguarda la r329.
+
+## PackSphere 0.1.0-r329 · 24 dicembre 2026
 
 I 13 job di [GitHub Actions](https://github.com/desalvo/packsphere/actions/runs/51614273500) sono passati sul commit [ca95f7c](https://github.com/desalvo/packsphere/commit/ca95f7cc7ad4953504be4ed05dd1c929f13482d0). La verifica indipendente ha riprodotto i 12 rapporti e confermato i digest dei tre pacchetti. Le firme APT e DNF valgono per il laboratorio. Nessuna pubblicazione o attivazione in produzione. [Rapporto RC](docs/validation/r329/RESULTS.md)
 

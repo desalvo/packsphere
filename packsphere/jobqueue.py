@@ -170,6 +170,7 @@ def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
             abandoned.lease_until = None
             abandoned.finished_at = admission_now
             abandoned.last_error = "Maximum attempts reached before claim"
+            job_event(db, abandoned, "exhausted", 503)
         db.flush()
         stmt = select(GlobalJob).where(GlobalJob.status == "queued").order_by(GlobalJob.id).limit(1)
         if db.bind.dialect.name == "postgresql":

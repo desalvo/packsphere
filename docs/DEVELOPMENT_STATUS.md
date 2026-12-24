@@ -1,3 +1,7 @@
+## PackSphere 0.1.0-r330 · RC
+
+The [r330 product assessment](PRODUCT_STATUS_R330.md) records 176.65 of 194 planning points (91.1%). Local checks covered all 65 objectives, including all 17 deferred cases. Read the [operations guide](OPERATIONS_R330_EN.md) for job review and alerts. Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.
+
 ## PackSphere 0.1.0-r329 · RC
 
 All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts. [Reports](validation/r329/RESULTS.md)

@@ -1,5 +1,19 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r330 · Validate the r330 product matrix and harden job review, audit, monitoring and upgrades
+
+The [r330 product assessment](docs/PRODUCT_STATUS_R330.md) records 176.65 of 194 planning points (91.1%). Local checks covered all 65 objectives, including all 17 deferred cases. Read the [operations guide](docs/OPERATIONS_R330_EN.md) for job review and alerts. Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.
+
+Local r330 suite passed 1766 tests at 79.39% coverage. All 17 skipped cases verified by exact test identifiers in dedicated runs. PostgreSQL 37, registry 5, Garage 2, restore 1, browser and DAV 12. Counts overlap.
+
+70 HTTP mutations and six read namespaces blocked during capture. Audited exhaustion and direct failure review survived fault injection and concurrent requests. Both jobs preserved after PostgreSQL promotion. Garage cold recovery on one host recovered 2/2 and 4/4 acknowledged objects.
+
+Source and wheel built. All 114 wheel files, 12 PDF manuals, Ruff and two Prometheus rules checked. New workflow requires 48 native phases and key retirement checks. Local signing agent unavailable.
+
+Keep HA virtual, commerce in sandbox and the documented hybrid storage profile. No tag, release, deployment or live billing. Recheck exact run and preserve r329 evidence. See docs/PRODUCT_STATUS_R330.md.
+
+Baseline [b261f98](https://github.com/desalvo/packsphere/commit/b261f98049c2ce256f17a6aff7ca16327849cc67). Earlier entries below are historical.
+
 ### r329 · Archive the verified PackSphere 0.1.0 r329 release candidate
 
 [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) — All 13 jobs passed including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. Both VM scenarios finished both jobs exactly once. Cold restores recovered 2/2 and 4/4 acknowledged objects in 2.3481 and 3.2826 seconds on one runner. The OCI suite passed 73 cases with six conditional skips. All 32 APT and DNF steps passed from r327 and r328. Private data and byte counts survived Docker, Podman and Kubernetes restarts. Local replay with the original CI artifacts reproduced all reports and confirmed the package hashes. [RC evidence](docs/validation/r329/RESULTS.md). The global v1 estimate remains 85.7%. Commercial sandbox only. No publication or deployment.

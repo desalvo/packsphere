@@ -1,0 +1,19 @@
+groups:
+  - name: packsphere
+    rules:
+      - alert: PackSphereOperationNeedsReview
+        expr: packsphere_alert_active == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'PackSphere {{ $labels.instance }} · {{ $labels.alert }}'
+          description: 'Open Health & jobs and check the audit log before retrying an operation.'
+      - alert: PackSphereMetricsUnavailable
+        expr: up{job="packsphere"} == 0 or absent(up{job="packsphere"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'PackSphere monitoring unavailable'
+          description: 'Check the target, TLS and authentication of the metrics collector.'

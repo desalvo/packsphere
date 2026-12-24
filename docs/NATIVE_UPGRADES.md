@@ -1,3 +1,9 @@
+## r330 · RC
+
+CI adds [r329](https://github.com/desalvo/packsphere/commit/b261f98049c2ce256f17a6aff7ca16327849cc67) to r327 and r328. Each starting release runs four phases on four clients. Compare the candidate package hashes across all three baselines. Both package jobs verify the installed public trust store during overlap and after retirement with disposable keys.
+
+La CI verifica 48 passaggi sui quattro sistemi partendo da tre revisioni. Richiede gli stessi pacchetti candidati in ogni prova e controlla che una chiave ritirata sia rifiutata. Consultare il risultato del commit scelto prima di installare.
+
 ## r329 · RC
 
 The same candidate is tested from both [r327](https://github.com/desalvo/packsphere/commit/4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245) and [r328](https://github.com/desalvo/packsphere/commit/173bb6bfefc14676329a72a602eb115b48bb3dd3). Verify both reports per format. Each signed publication must yield one ledger event and one outbox record even after replay.

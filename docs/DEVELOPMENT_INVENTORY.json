@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "revision": "r329",
+  "revision": "r330",
   "updated": "2026-12-24",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
@@ -10,7 +10,8 @@
       "state": "implemented_locally_verified",
       "implementation": "security.py; app.py",
       "evidence": "test_core.py",
-      "remaining_limits": "Non include SSO generico, revoca anticipata delle sessioni o intero lifecycle utenti; B41."
+      "remaining_limits": "Non include SSO generico, revoca anticipata delle sessioni o intero lifecycle utenti; B41.",
+      "r330_evidence": "Live Chromium sign-in and protected pages, expiry tests and r329 runtime restarts."
     },
     {
       "id": "C02",
@@ -18,7 +19,8 @@
       "state": "implemented_locally_verified",
       "implementation": "app.py",
       "evidence": "test_core.py; test_credentials.py",
-      "remaining_limits": "Non chiude gestione utenti/tenant; quota illimitata e lifecycle aperti B07/B22/B41."
+      "remaining_limits": "Non chiude gestione utenti/tenant; quota illimitata e lifecycle aperti B07/B22/B41.",
+      "r330_evidence": "Account creation, membership and role changes in Chromium, access revocation across sessions."
     },
     {
       "id": "C03",
@@ -26,7 +28,8 @@
       "state": "implemented_locally_verified",
       "implementation": "app.py; webdav.py",
       "evidence": "test_credentials.py",
-      "remaining_limits": "Il controllo read sulle scritture CI resta difettoso: B01. Non dichiarare completata tutta l’autorizzazione."
+      "remaining_limits": "Il controllo read sulle scritture CI resta difettoso: B01. Non dichiarare completata tutta l’autorizzazione.",
+      "r330_evidence": "Scoped DAV revocation with a real client and Chromium credential lifecycle."
     },
     {
       "id": "C04",
@@ -34,7 +37,8 @@
       "state": "implemented_locally_verified",
       "implementation": "github_oidc.py",
       "evidence": "test_github_oidc.py",
-      "remaining_limits": "Trust e token verificati nei test; integrazione live con GitHub da collaudare."
+      "remaining_limits": "Trust e token verificati nei test; integrazione live con GitHub da collaudare.",
+      "r330_evidence": "Local policy boundary only. API exchange tests exercise repository, tenant and scope checks with controlled identity claims. No production issuer credentials."
     },
     {
       "id": "C05",
@@ -42,7 +46,8 @@
       "state": "implemented_locally_verified",
       "implementation": "app.py",
       "evidence": "test_core.py; test_limits_queue.py",
-      "remaining_limits": "Non chiude limite runtime OCI, metering o permessi CI: B01/B06/B09."
+      "remaining_limits": "Non chiude limite runtime OCI, metering o permessi CI: B01/B06/B09.",
+      "r330_evidence": "HTTP uploads with cross-tenant concurrent PostgreSQL limits and digest validation."
     },
     {
       "id": "C06",
@@ -50,7 +55,8 @@
       "state": "implemented_locally_verified",
       "implementation": "app.py",
       "evidence": "test_core.py",
-      "remaining_limits": "B10 parziale r305: metering dello streaming /files con ledger/outbox; DAV/OCI/repository, Range/HEAD e accuratezza in caso di disconnessione da completare."
+      "remaining_limits": "B10 parziale r305: metering dello streaming /files con ledger/outbox; DAV/OCI/repository, Range/HEAD e accuratezza in caso di disconnessione da completare.",
+      "r330_evidence": "Browser role checks and r329 private network downloads across container restarts."
     },
     {
       "id": "C07",
@@ -58,7 +64,8 @@
       "state": "implemented_locally_verified",
       "implementation": "storage.py",
       "evidence": "test_storage_backends.py",
-      "remaining_limits": "S3 testato tramite contratti locali; provider reale non collaudato. OCI/repository restano POSIX: B19."
+      "remaining_limits": "S3 testato tramite contratti locali; provider reale non collaudato. OCI/repository restano POSIX: B19.",
+      "r330_evidence": "PostgreSQL lifecycle and r329 Garage shared object restore and retry."
     },
     {
       "id": "C08",
@@ -66,7 +73,8 @@
       "state": "implemented_locally_verified",
       "implementation": "reservations.py; reservation_worker.py",
       "evidence": "test_reservations.py; test_reservation_worker.py",
-      "remaining_limits": "Quote cross-protocollo/utente da completare B08; validazione concorrenza reale separata."
+      "remaining_limits": "Quote cross-protocollo/utente da completare B08; validazione concorrenza reale separata.",
+      "r330_evidence": "Concurrent reservation admission across tenants with PostgreSQL."
     },
     {
       "id": "C09",
@@ -74,7 +82,8 @@
       "state": "implemented_locally_verified",
       "implementation": "repositories.py",
       "evidence": "test_repository_signing.py; test_repository_manifest_hardening.py",
-      "remaining_limits": "Primitive testate localmente; tool nel container, fencing rollback e client APT/DNF reali ancora aperti B03/B15/B36."
+      "remaining_limits": "Primitive testate localmente; tool nel container, fencing rollback e client APT/DNF reali ancora aperti B03/B15/B36.",
+      "r330_evidence": "r329 signed APT and RPM clients, publication replay on PostgreSQL."
     },
     {
       "id": "C10",
@@ -82,7 +91,8 @@
       "state": "implemented_locally_verified",
       "implementation": "trust_check.py; signer_rotation.py",
       "evidence": "Suite globale r301 e moduli dedicati",
-      "remaining_limits": "Non distribuisce chiavi private né certifica il ciclo operativo di firma."
+      "remaining_limits": "Non distribuisce chiavi private né certifica il ciclo operativo di firma.",
+      "r330_evidence": "Rotation plan verified with two public fingerprints. The local GnuPG agent was unavailable. Await signed installation jobs for overlap and retirement."
     },
     {
       "id": "C11",
@@ -90,7 +100,8 @@
       "state": "implemented_locally_verified",
       "implementation": "oci.py",
       "evidence": "test_oci.py",
-      "remaining_limits": "Non è conformità OCI completa: limiti runtime, GC e interoperabilità B06/B20/B21."
+      "remaining_limits": "Non è conformità OCI completa: limiti runtime, GC e interoperabilità B06/B20/B21.",
+      "r330_evidence": "r329 official registry run and private transfers. PostgreSQL OCI graph lifecycle."
     },
     {
       "id": "C12",
@@ -98,7 +109,8 @@
       "state": "implemented_locally_verified",
       "implementation": "oci.py; app.py",
       "evidence": "test_oci.py",
-      "remaining_limits": "Policy pubblica/privata testata; non chiude bug delle credenziali CI B01 né configurazione realm B37."
+      "remaining_limits": "Policy pubblica/privata testata; non chiude bug delle credenziali CI B01 né configurazione realm B37.",
+      "r330_evidence": "ORAS, crane and Skopeo exercised HTTPS scope and private transfers on r330."
     },
     {
       "id": "C13",
@@ -106,7 +118,8 @@
       "state": "implemented_locally_verified",
       "implementation": "oci_layout_verify.py; oci_mirror_import.py",
       "evidence": "test_oci_mirror_import.py",
-      "remaining_limits": "Blob limitati a 128 MiB; negoziazione auth e grandi layer sono B25/B26."
+      "remaining_limits": "Blob limitati a 128 MiB; negoziazione auth e grandi layer sono B25/B26.",
+      "r330_evidence": "Verified loopback HTTPS import with a pinned layout and 129 MiB layer."
     },
     {
       "id": "C14",
@@ -114,7 +127,8 @@
       "state": "implemented_locally_verified",
       "implementation": "mirror.py; mirror_job_reports.py; mirror_reconcile.py",
       "evidence": "test_mirror.py; test_mirror_incremental.py; test_mirror_reconcile_r89.py",
-      "remaining_limits": "Suite locale; Compose, eseguibili esterni e collaudi live aperti B02/B03/B36."
+      "remaining_limits": "Suite locale; Compose, eseguibili esterni e collaudi live aperti B02/B03/B36.",
+      "r330_evidence": "HTTP mirror fixture, snapshot reconciliation, authenticated Chromium diagnostic download."
     },
     {
       "id": "C15",
@@ -122,7 +136,8 @@
       "state": "implemented_locally_verified",
       "implementation": "jobqueue.py; queue_worker.py",
       "evidence": "test_job_fencing.py; test_job_recovery.py",
-      "remaining_limits": "Contratto payload PostgreSQL e concorrenza globale B28/B29; HA non certificata B18."
+      "remaining_limits": "Contratto payload PostgreSQL e concorrenza globale B28/B29; HA non certificata B18.",
+      "r330_evidence": "PostgreSQL failover preserved both jobs, rejected stale leases and rebuilt a standby."
     },
     {
       "id": "C16",
@@ -130,7 +145,8 @@
       "state": "implemented_locally_verified",
       "implementation": "outbox.py; outbox_cli.py; app.py",
       "evidence": "test_ledger.py; test_outbox.py; test_outbox_retries.py",
-      "remaining_limits": "r304: ledger/outbox automatici per upload file e CI con test locali; mancano upload OCI, download, storage byte-hours, publish jobs e prove reali B09-B12."
+      "remaining_limits": "r304: ledger/outbox automatici per upload file e CI con test locali; mancano upload OCI, download, storage byte-hours, publish jobs e prove reali B09-B12.",
+      "r330_evidence": "PostgreSQL usage replay, transactional outbox and retry under fencing."
     },
     {
       "id": "C17",
@@ -138,7 +154,8 @@
       "state": "implemented_locally_verified",
       "implementation": "billing.py; invoice_drafts.py; billing_review.py",
       "evidence": "test_billing.py; test_billing_review.py; test_billing_draft_store.py",
-      "remaining_limits": "Non crea abbonamenti, addebiti o fatture fiscali B39/B40."
+      "remaining_limits": "Non crea abbonamenti, addebiti o fatture fiscali B39/B40.",
+      "r330_evidence": "PostgreSQL review and non-fiscal drafts, independent tenants and browser accounting workflow."
     },
     {
       "id": "C18",
@@ -146,7 +163,8 @@
       "state": "implemented_locally_verified",
       "implementation": "billing_receipts.py; billing_portfolio.py; billing_closeout.py",
       "evidence": "test_billing_receipts.py; test_billing_portfolio.py; test_billing_closeout_r160.py",
-      "remaining_limits": "Evidenze amministrative; nessuna conferma di incasso bancario o documento fiscale B39/B40."
+      "remaining_limits": "Evidenze amministrative; nessuna conferma di incasso bancario o documento fiscale B39/B40.",
+      "r330_evidence": "PostgreSQL receipt, closeout after reconnect, tenant isolation and integrity verification."
     },
     {
       "id": "C19",
@@ -154,7 +172,8 @@
       "state": "implemented_locally_verified",
       "implementation": "audit.py; audit_cli.py; audit_evidence.py",
       "evidence": "test_audit.py; test_r236_audit_bundle.py",
-      "remaining_limits": "Non chiude copertura transazionale globale e mutazioni OCI/worker B14."
+      "remaining_limits": "Non chiude copertura transazionale globale e mutazioni OCI/worker B14.",
+      "r330_evidence": "PostgreSQL mutation audit, two concurrent acknowledgements and browser CSV export."
     },
     {
       "id": "C20",
@@ -162,7 +181,8 @@
       "state": "implemented_locally_verified",
       "implementation": "backups.py; postgres_online_backup.py; backup_worker.py",
       "evidence": "test_backups.py; test_r156_postgres_online_backup.py; test_r276_backup_publication_durability.py",
-      "remaining_limits": "Backup database non è backup dell’intero sistema; prove provider/PG reali e DR separati B17."
+      "remaining_limits": "Backup database non è backup dell’intero sistema; prove provider/PG reali e DR separati B17.",
+      "r330_evidence": "r330 cold restores, PostgreSQL promotion and live browser backup verification."
     },
     {
       "id": "C21",
@@ -170,7 +190,8 @@
       "state": "implemented_locally_verified",
       "implementation": "offline_bundle.py; artifact_snapshot.py",
       "evidence": "test_offline_bundle.py; test_artifact_snapshot.py",
-      "remaining_limits": "Freeze esterno necessario; nessuna attivazione automatica segreti/Kubernetes B16/B17."
+      "remaining_limits": "Freeze esterno necessario; nessuna attivazione automatica segreti/Kubernetes B16/B17.",
+      "r330_evidence": "r329 recovery of database and POSIX tree with isolated targets and offline bundle tests."
     },
     {
       "id": "C22",
@@ -178,7 +199,8 @@
       "state": "implemented_locally_verified",
       "implementation": "s3_recovery.py; s3_bucket_configuration.py",
       "evidence": "Suite globale r301; test dedicati S3 con client simulati",
-      "remaining_limits": "Contratti verificati localmente; restore e coerenza distribuita reali aperti B17."
+      "remaining_limits": "Contratti verificati localmente; restore e coerenza distribuita reali aperti B17.",
+      "r330_evidence": "r330 PostgreSQL and Garage recovery plus bucket verification tests."
     },
     {
       "id": "C23",
@@ -186,7 +208,8 @@
       "state": "implemented_locally_verified",
       "implementation": "recovery_run.py; recovery_readiness.py; recovery_pg_evidence.py",
       "evidence": "test_recovery_run_r97.py; test_recovery_run_r98.py; test_r300_postgres_recovery_driver.py",
-      "remaining_limits": "Non attiva il server e non garantisce atomicità PostgreSQL/POSIX/S3 B17."
+      "remaining_limits": "Non attiva il server e non garantisce atomicità PostgreSQL/POSIX/S3 B17.",
+      "r330_evidence": "r330 alternate and rebuilt site recovery, checkpoint and readiness checks."
     },
     {
       "id": "C24",
@@ -194,14 +217,15 @@
       "state": "implemented_locally_verified",
       "implementation": "recovery_benchmark.py",
       "evidence": "test_r301_recovery_benchmark.py: 30 test, coverage 92.51%",
-      "remaining_limits": "Misura solo il rehearsal locale, non RPO/RTO di produzione B17."
+      "remaining_limits": "Misura solo il rehearsal locale, non RPO/RTO di produzione B17.",
+      "r330_evidence": "End-to-end offline staging and benchmark history tests with real temporary storage."
     }
   ],
   "total": 24,
-  "product_completion_percent": 85.7,
-  "percentage_reason": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
+  "product_completion_percent": 91.1,
+  "percentage_reason": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "version": "0.1.0-r329",
+  "version": "0.1.0-r330",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -220,5 +244,6 @@
     "reports": "docs/validation/r329/RESULTS.md",
     "channel": "rc",
     "production_authorized": false
-  }
+  },
+  "r330_note": "176.65 of 194 original v1 points. Weighted engineering estimate based on r330 lab results and retained r329 integration evidence. Physical HA, native repository S3 and real commerce retain their historical scores. This is separate from candidate qualification."
 }

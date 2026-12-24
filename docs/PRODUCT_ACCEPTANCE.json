@@ -1,0 +1,293 @@
+{
+  "C01": [
+    "quality/test_core",
+    "browser/browser_dashboard"
+  ],
+  "C02": [
+    "quality/test_core",
+    "quality/test_credentials",
+    "browser/browser_dashboard",
+    "quality/test_access_r328"
+  ],
+  "C03": [
+    "quality/test_credentials",
+    "browser/browser_dashboard",
+    "quality/test_webdav",
+    "browser/browser_mirror_report"
+  ],
+  "C04": [
+    "quality/test_github_oidc",
+    "quality/test_r175_oidc_policy"
+  ],
+  "C05": [
+    "quality/test_core",
+    "quality/test_limits_queue",
+    "database/test_quota_postgres"
+  ],
+  "C06": [
+    "quality/test_core",
+    "browser/browser_dashboard",
+    "quality/test_metered_download_boundary"
+  ],
+  "C07": [
+    "quality/test_storage_backends",
+    "restore/test_live_recovery",
+    "storage/test_file_lifecycle"
+  ],
+  "C08": [
+    "quality/test_reservations",
+    "quality/test_reservation_worker",
+    "database/test_quota_postgres"
+  ],
+  "C09": [
+    "quality/test_repository_signing",
+    "quality/test_repository_manifest_hardening",
+    "browser/browser_dashboard",
+    "database/test_publish_metering_recovery"
+  ],
+  "C10": [
+    "quality/test_r179_trust_check",
+    "quality/test_signer_rotation_r174"
+  ],
+  "C11": [
+    "quality/test_oci",
+    "registry/test_oci_oras"
+  ],
+  "C12": [
+    "quality/test_oci",
+    "registry/test_oci_oras",
+    "quality/test_oci_auth"
+  ],
+  "C13": [
+    "quality/test_oci_mirror_import",
+    "registry/test_oci_tls_transfer"
+  ],
+  "C14": [
+    "quality/test_mirror",
+    "quality/test_mirror_incremental",
+    "quality/test_mirror_reconcile_r89",
+    "browser/browser_mirror_report"
+  ],
+  "C15": [
+    "quality/test_job_fencing",
+    "quality/test_job_recovery",
+    "database/test_postgres_release"
+  ],
+  "C16": [
+    "quality/test_ledger",
+    "quality/test_outbox",
+    "quality/test_outbox_retries",
+    "database/test_worker_capture",
+    "database/test_quota_postgres"
+  ],
+  "C17": [
+    "quality/test_billing",
+    "quality/test_billing_review",
+    "quality/test_billing_draft_store",
+    "database/test_quota_postgres",
+    "browser/browser_dashboard"
+  ],
+  "C18": [
+    "quality/test_billing_receipts",
+    "quality/test_billing_portfolio",
+    "quality/test_billing_closeout_r160",
+    "database/test_quota_postgres"
+  ],
+  "C19": [
+    "quality/test_audit",
+    "quality/test_r236_audit_bundle",
+    "database/test_quota_postgres",
+    "browser/browser_dashboard"
+  ],
+  "C20": [
+    "quality/test_backups",
+    "quality/test_r156_postgres_online_backup",
+    "quality/test_r276_backup_publication_durability",
+    "restore/test_live_recovery"
+  ],
+  "C21": [
+    "quality/test_offline_bundle",
+    "quality/test_artifact_snapshot",
+    "restore/test_live_recovery"
+  ],
+  "C22": [
+    "quality/test_s3_bucket_configuration_r112",
+    "quality/test_s3_full_bucket_r104",
+    "restore/test_live_recovery"
+  ],
+  "C23": [
+    "quality/test_recovery_run_r97",
+    "quality/test_recovery_run_r98",
+    "quality/test_r300_postgres_recovery_driver",
+    "restore/test_live_recovery"
+  ],
+  "C24": [
+    "quality/test_r301_recovery_benchmark",
+    "quality/test_r301_benchmark_manuals"
+  ],
+  "B01": [
+    "quality/test_r302_security_deployment",
+    "quality/test_credentials"
+  ],
+  "B02": [
+    "quality/test_r302_security_deployment",
+    "quality/test_wizard"
+  ],
+  "B03": [
+    "quality/test_release_contract",
+    "quality/test_wizard"
+  ],
+  "B04": [
+    "quality/test_native_upgrade",
+    "quality/test_r302_security_deployment"
+  ],
+  "B05": [
+    "quality/test_r326_release_gate",
+    "quality/test_release_contract"
+  ],
+  "B06": [
+    "quality/test_r302_security_deployment",
+    "quality/test_oci"
+  ],
+  "B07": [
+    "quality/test_r302_security_deployment",
+    "quality/test_access_r328"
+  ],
+  "B08": [
+    "database/test_quota_postgres"
+  ],
+  "B09": [
+    "quality/test_r304_upload_metering",
+    "quality/test_r314_oci_metering",
+    "database/test_quota_postgres"
+  ],
+  "B10": [
+    "quality/test_metered_download_boundary",
+    "quality/test_r321_dav_metering",
+    "quality/test_r322_mirror_download_metering"
+  ],
+  "B11": [
+    "database/test_storage_integration",
+    "quality/test_r325_storage_service"
+  ],
+  "B12": [
+    "database/test_publish_metering_recovery"
+  ],
+  "B13": [
+    "quality/test_r308_usage_reconciliation",
+    "quality/test_r311_accounting_replay",
+    "database/test_storage_integration"
+  ],
+  "B14": [
+    "database/test_quota_postgres",
+    "quality/test_operations_r328",
+    "quality/test_r267_atomic_queue"
+  ],
+  "B15": [
+    "database/test_quota_postgres",
+    "database/test_worker_capture",
+    "quality/test_r295_repository_oci_fencing",
+    "quality/test_r297_oci_replica_writer_fencing"
+  ],
+  "B16": [
+    "quality/test_ha_acceptance",
+    "database/test_worker_capture"
+  ],
+  "B17": [
+    "restore/test_live_recovery",
+    "quality/test_qualify_rc"
+  ],
+  "B18": [
+    "quality/test_ha_wizard",
+    "database/test_postgres_release"
+  ],
+  "B19": [
+    "restore/test_live_recovery",
+    "storage/test_file_lifecycle",
+    "quality/test_storage_backends"
+  ],
+  "B20": [
+    "registry/test_oci_oras",
+    "quality/test_qualify_rc"
+  ],
+  "B21": [
+    "quality/test_oci_lifecycle",
+    "database/test_quota_postgres"
+  ],
+  "B22": [
+    "database/test_file_lifecycle",
+    "storage/test_file_lifecycle"
+  ],
+  "B23": [
+    "quality/test_access_r328",
+    "browser/browser_mirror_report"
+  ],
+  "B24": [
+    "quality/test_access_r328"
+  ],
+  "B25": [
+    "registry/test_oci_tls_transfer",
+    "quality/test_oci_auth"
+  ],
+  "B26": [
+    "registry/test_oci_tls_transfer"
+  ],
+  "B27": [
+    "database/test_postgres_release",
+    "database/test_publish_metering_recovery"
+  ],
+  "B28": [
+    "quality/test_r303_contracts",
+    "database/test_postgres_release"
+  ],
+  "B29": [
+    "quality/test_operations_r328",
+    "database/test_quota_postgres"
+  ],
+  "B30": [
+    "browser/browser_dashboard",
+    "browser/browser_mirror_report"
+  ],
+  "B31": [
+    "browser/browser_mirror_report"
+  ],
+  "B32": [
+    "browser/browser_dashboard"
+  ],
+  "B33": [
+    "quality/test_operations_r328",
+    "browser/browser_dashboard"
+  ],
+  "B34": [
+    "quality/test_r301_benchmark_manuals",
+    "quality/test_r326_release_gate"
+  ],
+  "B35": [
+    "quality/test_product_acceptance"
+  ],
+  "B36": [
+    "quality/test_native_upgrade",
+    "quality/test_qualify_rc"
+  ],
+  "B37": [
+    "quality/test_r303_contracts",
+    "quality/test_wizard_tls",
+    "registry/test_oci_oras"
+  ],
+  "B38": [
+    "quality/test_qualify_rc",
+    "quality/test_release_contract"
+  ],
+  "B39": [
+    "database/test_commercial_sandbox",
+    "browser/browser_dashboard"
+  ],
+  "B40": [
+    "database/test_commercial_sandbox",
+    "database/test_quota_postgres"
+  ],
+  "B41": [
+    "quality/test_access_r328",
+    "browser/browser_dashboard"
+  ]
+}

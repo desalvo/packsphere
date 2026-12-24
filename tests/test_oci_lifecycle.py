@@ -22,6 +22,10 @@ DIGEST = "sha256:" + hashlib.sha256(PAYLOAD).hexdigest()
 
 @pytest.fixture
 def repo(client, tmp_path):
+    return prepare_repo(client, tmp_path, create_engine(f"sqlite:///{tmp_path / 'test.db'}"))
+
+
+def prepare_repo(client, tmp_path, engine):
     admin = auth(client)
     assert client.post("/api/tenants", headers=admin, json={"slug": "pool"}).status_code == 201
     token = client.post(
@@ -30,7 +34,7 @@ def repo(client, tmp_path):
         json={"scope": "publish", "label": "pub", "lifetime_minutes": 15},
     ).json()["token"]
     writer = {"Authorization": "Bearer " + token}
-    db = sessionmaker(bind=create_engine(f"sqlite:///{tmp_path / 'test.db'}"))
+    db = sessionmaker(bind=engine)
     with db() as session:
         tid = session.scalar(select(Tenant.id).filter_by(slug="pool"))
     sample_integrated(db, tmp_path / "storage")
@@ -61,6 +65,10 @@ def manifest(client, writer, tag, **extra):
 
 
 def test_tag_subject_index_and_gc(client, repo):
+    exercise_tag_gc(client, repo)
+
+
+def exercise_tag_gc(client, repo):
     admin, writer, folder, _ = repo
     config = folder / "blobs/sha256" / DIGEST[7:]
     os.utime(config, (1, 1))

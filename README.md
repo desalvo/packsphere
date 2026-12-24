@@ -1,4 +1,8 @@
-# PackSphere 0.1.0-r329
+# PackSphere 0.1.0-r330 · RC
+
+The [r330 product assessment](docs/PRODUCT_STATUS_R330.md) records 176.65 of 194 planning points (91.1%). Local checks covered all 65 objectives, including all 17 deferred cases. Read the [operations guide](docs/OPERATIONS_R330_EN.md) for job review and alerts. Local r330 validation passed. Require the exact GitHub Actions run before accepting the new candidate. The last archived qualification covers r329.
+
+## PackSphere 0.1.0-r329
 
 All 13 jobs passed on [ca95f7c](https://github.com/desalvo/packsphere/actions/runs/51614273500) including RC qualification. 1758 general tests passed at 79.36% coverage. The 13 environment-specific cases ran in the dedicated jobs. The three Gitleaks scans returned no matches. [RC evidence](docs/validation/r329/RESULTS.md)
 
