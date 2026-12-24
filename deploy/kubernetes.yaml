@@ -23,13 +23,18 @@ spec:
   template:
     metadata: {labels: {app: packsphere}}
     spec:
+      # The packsphere Service would otherwise inject PACKSPHERE_PORT=tcp://... .
+      enableServiceLinks: false
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
       containers:
         - name: packsphere
           image: ghcr.io/desalvo/packsphere:0.1.0-r329
           imagePullPolicy: IfNotPresent
           envFrom: [{secretRef: {name: packsphere-env}}]
-          env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}, {name: PACKSPHERE_HOST, value: 0.0.0.0}]
+          env:
+            - {name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}
+            - {name: PACKSPHERE_HOST, value: 0.0.0.0}
+            - {name: PACKSPHERE_PORT, value: "8000"}
           ports: [{containerPort: 8000}]
           readinessProbe: {httpGet: {path: /readyz, port: 8000}, initialDelaySeconds: 3, timeoutSeconds: 4}
           livenessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 10}

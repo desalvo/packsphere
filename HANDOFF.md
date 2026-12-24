@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r329 · Isolate the Kubernetes API port from Service environment variables
+
+[3720e19](https://github.com/desalvo/packsphere/actions/runs/51610762562) — CI passed 1757 general tests at 79.36% coverage plus the environment-specific cases, virtual HA, both cold restores, OCI clients, Chromium and all 32 native steps. Independent downloads matched the package digests from both baselines. Rocky Linux 9.9 and 10.2, Debian 13 and Ubuntu 24.04 passed. Docker and Podman preserved data and usage on restart. The Kubernetes API entered CrashLoopBackOff while five workers ran. The launcher fails on a Service link URL in PACKSPHERE_PORT. Disable service links for that pod and declare the numerical port explicitly. Both the checked-in manifest and the generated setup are covered by 23 focused checks. The isolated runtime job now starts alongside the other tests and creates the Service first. Require the exact RC qualification run with the replacement pod before accepting any build.
+
+Check [RC qualification](docs/RC.md) on any later commit. Earlier records below are historical.
+
 ### r329 · Check the native rollback schema and SFTP against the installed revision
 
 [525a133](https://github.com/desalvo/packsphere/actions/runs/51610009497) — Both virtual HA scenarios, HA evidence, PostgreSQL, Chromium and both OCI jobs passed. The two cold restores recovered 2/2 and 4/4 objects in 3.2178 and 2.7505 seconds. The 73 applicable Distribution cases and six conditional skips matched the reviewed matrix. The old package probe expected every baseline to predate both SFTP and the sandbox. Inspection of 173bb6b shows both in r328. Retain the r327 absence checks and require both for r328 and r329, including rollback. Check the RC channel in the installed application. Sixteen local verification tests passed. The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision.

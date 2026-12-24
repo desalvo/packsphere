@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "525a1330c542c4c773578f2415a974216f0044fa",
+  "baseline_source_commit": "3720e19d529e1a924c987ce8cc846727279ed482",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Check the native rollback schema and SFTP against the installed revision",
+  "summary": "Isolate the Kubernetes API port from Service environment variables",
   "progress_percent": 85.7,
   "progress_basis": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
-  "ci_status": "525a133 https://github.com/desalvo/packsphere/actions/runs/51610009497 Both virtual HA scenarios, HA evidence, PostgreSQL, Chromium and both OCI jobs passed. The two cold restores recovered 2/2 and 4/4 objects in 3.2178 and 2.7505 seconds. The 73 applicable Distribution cases and six conditional skips matched the reviewed matrix. The old package probe expected every baseline to predate both SFTP and the sandbox. Inspection of 173bb6b shows both in r328. Retain the r327 absence checks and require both for r328 and r329, including rollback. Check the RC channel in the installed application. Sixteen local verification tests passed. The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision. Check RC qualification on any later commit.",
+  "ci_status": "3720e19 https://github.com/desalvo/packsphere/actions/runs/51610762562 CI passed 1757 general tests at 79.36% coverage plus the environment-specific cases, virtual HA, both cold restores, OCI clients, Chromium and all 32 native steps. Independent downloads matched the package digests from both baselines. Rocky Linux 9.9 and 10.2, Debian 13 and Ubuntu 24.04 passed. Docker and Podman preserved data and usage on restart. The Kubernetes API entered CrashLoopBackOff while five workers ran. The launcher fails on a Service link URL in PACKSPHERE_PORT. Disable service links for that pod and declare the numerical port explicitly. Both the checked-in manifest and the generated setup are covered by 23 focused checks. The isolated runtime job now starts alongside the other tests and creates the Service first. Require the exact RC qualification run with the replacement pod before accepting any build. Check RC qualification on any later commit.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -89,7 +89,11 @@
     "525a133 https://github.com/desalvo/packsphere/actions/runs/51610009497",
     "Both virtual HA scenarios, HA evidence, PostgreSQL, Chromium and both OCI jobs passed. The two cold restores recovered 2/2 and 4/4 objects in 3.2178 and 2.7505 seconds. The 73 applicable Distribution cases and six conditional skips matched the reviewed matrix.",
     "The old package probe expected every baseline to predate both SFTP and the sandbox. Inspection of 173bb6b shows both in r328. Retain the r327 absence checks and require both for r328 and r329, including rollback. Check the RC channel in the installed application. Sixteen local verification tests passed.",
-    "The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision."
+    "The previous run is not used to qualify the candidate. Verify all four clients, both baselines, container restarts and the final digest report on this revision.",
+    "3720e19 https://github.com/desalvo/packsphere/actions/runs/51610762562",
+    "CI passed 1757 general tests at 79.36% coverage plus the environment-specific cases, virtual HA, both cold restores, OCI clients, Chromium and all 32 native steps. Independent downloads matched the package digests from both baselines. Rocky Linux 9.9 and 10.2, Debian 13 and Ubuntu 24.04 passed.",
+    "Docker and Podman preserved data and usage on restart. The Kubernetes API entered CrashLoopBackOff while five workers ran. The launcher fails on a Service link URL in PACKSPHERE_PORT. Disable service links for that pod and declare the numerical port explicitly. Both the checked-in manifest and the generated setup are covered by 23 focused checks.",
+    "The isolated runtime job now starts alongside the other tests and creates the Service first. Require the exact RC qualification run with the replacement pod before accepting any build."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

@@ -296,8 +296,19 @@ jobs:
             test -s /opt/packsphere/LICENSE
             python -c "import boto3, packsphere, paramiko"
           '
+  runtime:
+    name: Container restarts and Kubernetes persistence
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build a local image for all three runtimes
+        run: docker build --tag "ghcr.io/desalvo/packsphere:$(cat VERSION)-r$(cat REVISION)" .
       - name: Verify the same image on Docker, Podman and disposable Kubernetes
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           if ! command -v podman >/dev/null; then
@@ -310,7 +321,6 @@ jobs:
           fi
           bash tests/lab/runtime.sh
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: runtime
           path: ${{ runner.temp }}/runtime.json
@@ -319,7 +329,7 @@ jobs:
           retention-days: 30
   qualification:
     name: RC qualification
-    needs: [quality, postgres, oci, oci-clients, browser, packages, docker, virtual-ha]
+    needs: [quality, postgres, oci, oci-clients, browser, packages, docker, runtime, virtual-ha]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -331,6 +341,7 @@ jobs:
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@v4
         with:
+          pattern: "!*.dockerbuild"
           path: ${{ runner.temp }}/evidence
       - name: Verify this commit, reports and package digests
         run: |

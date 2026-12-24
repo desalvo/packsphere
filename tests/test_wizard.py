@@ -103,3 +103,22 @@ def test_kustomize_nginx_and_no_ingress(tmp_path):
         else:
             annotations = yaml.safe_load((k / "ingress-packsphere.yaml").read_text())["metadata"]["annotations"]
             assert annotations["nginx.ingress.kubernetes.io/proxy-body-size"] == "2048m"
+
+
+def test_kubernetes_service_cannot_replace_the_api_port(tmp_path):
+    from pathlib import Path
+    import yaml
+
+    _wizard(tmp_path, "kubernetes")
+    for path in (Path(__file__).resolve().parents[1] / "deploy/kubernetes.yaml", tmp_path / "deployment.yaml"):
+        objects = [d for d in yaml.safe_load_all(path.read_text()) if d]
+        api = next(d for d in objects if d["kind"] == "Deployment" and d["metadata"]["name"] == "packsphere")
+        service = next(d for d in objects if d["kind"] == "Service" and d["metadata"]["name"] == "packsphere")
+        pod = api["spec"]["template"]["spec"]
+        container = pod["containers"][0]
+        assert pod["enableServiceLinks"] is False
+        env = {item["name"]: item["value"] for item in container["env"]}
+        assert env["PACKSPHERE_PORT"] == str(service["spec"]["ports"][0]["targetPort"])
+        port = int(env["PACKSPHERE_PORT"])
+        assert port == container["ports"][0]["containerPort"] == container["readinessProbe"]["httpGet"]["port"]
+        assert port == container["livenessProbe"]["httpGet"]["port"]

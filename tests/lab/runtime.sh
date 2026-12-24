@@ -14,6 +14,9 @@ cleanup() {
   if [[ -n "$forward" ]]; then kill "$forward"; fi
   if [[ -s "$KUBECONFIG" ]]; then
     kubectl --context "kind-$name" -n packsphere get pods,pvc
+    # Restrict failure diagnostics to exception classes and known fixed messages.
+    kubectl --context "kind-$name" -n packsphere logs deployment/packsphere --tail=80 2>/dev/null |
+      grep -Eo '^[A-Za-z0-9._]+(Error|Exception):|Read-only file system|Permission denied|Connection refused|No route to host|could not translate host name|invalid literal for int|address already in use' | sort -u
     kind delete cluster --name "$name"
   fi
   docker rm -f "$name-pg" "$name-docker" >/dev/null 2>&1
@@ -57,6 +60,8 @@ docker run --rm --network kind --env-file "$work/env" "$image" python -c \
   'from packsphere.db import Base,make_engine; from packsphere.config import Settings; Base.metadata.create_all(make_engine(Settings()))'
 kubectl create namespace packsphere
 kubectl -n packsphere create secret generic packsphere-env --from-env-file="$work/env"
+# Force a Service-first startup even on a new cluster, as in an existing namespace.
+kubectl -n packsphere create service clusterip packsphere --tcp=80:8000
 kubectl apply -f deploy/kubernetes.yaml
 for file in deploy/*-cronjob.yaml; do kubectl apply --dry-run=server -f "$file" >/dev/null; done
 k=(kubectl -n packsphere)
@@ -72,6 +77,7 @@ probe() {
   forward=
 }
 uid() { "${k[@]}" get pod -l app=packsphere -o jsonpath='{.items[0].metadata.uid}'; }
+"${k[@]}" exec deployment/packsphere -- python -c 'import os,sys; sys.exit(os.environ.get("PACKSPHERE_PORT") != "8000")'
 old=$(uid)
 probe seed
 "${k[@]}" rollout restart deployment/packsphere
