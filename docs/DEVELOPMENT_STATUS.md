@@ -1,5 +1,17 @@
 ## r328 · 24 December 2026
 
+### r328 · Isolated acceptance on [`049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319)
+
+All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments. **Product estimate 85.0%**. 164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives. The early channel and the virtual HA decision are unchanged. See [the verified reports](validation/r328/qualification/evidence.json).
+
+| Objective | Result |
+| --- | --- |
+| [B17 · Disaster recovery](SITE_RECOVERY.md) | Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. |
+| [B20 · Registry](OCI_LIFECYCLE.md) | OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. |
+| [B36 · Native upgrades](NATIVE_UPGRADES.md) | APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. |
+
+The evidence covers an isolated lab. Production recovery objectives, provider-specific controls and release signing are separate. The following entries describe earlier checkpoints.
+
 ### r328 · Site recovery, OCI and native upgrades
 
 The [previous workflow](https://github.com/desalvo/packsphere/actions/runs/51592525031) passed all six jobs on `356851a`. The current workflow adds the following evidence for the triggering commit. Check the corresponding job result before accepting a report.
@@ -20,7 +32,7 @@ Use the new `ha-acceptance` artifact for the two HA checks only. The remaining p
 
 r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.
 
-**Estimated product scope 82.5%** (160/194, previously 114.85/194). Model v1 retains all 24 capabilities and 41 weighted objectives, including the unimplemented S3-native registry, commercial production operations and optional hardware testing. The user authorized local tests and simulated commercial actions only. The channel stays early. No tag, release or production deployment.
+**Earlier estimate 82.5%** (160/194, previously 114.85/194). Model v1 retains all 24 capabilities and 41 weighted objectives, including the unimplemented S3-native registry, commercial production operations and optional hardware testing. The user authorized local tests and simulated commercial actions only. The channel stays early. No tag, release or production deployment.
 
 [The r327 baseline](https://github.com/desalvo/packsphere/actions/runs/51574081812) passed all five jobs on `4b9f8b1`, including the Rocky 10.2 DNF post-install check. The r328 working tree passed local migrations, recovery, three OCI clients, Paramiko, browser workflows, signed sandbox retries and manual checks. Verify the Quality and packages run on the commit containing this checkpoint for the full results. See [test evidence](validation/r328/RESULTS.md), [upgrade instructions](OPERATIONS_R328_EN.md), [commercial sandbox](COMMERCIAL_SANDBOX.md), [Italian manual](OPERATIONS_R328_IT.md) and [backlog](DEVELOPMENT_BACKLOG.json).
 

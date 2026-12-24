@@ -1,0 +1,117 @@
+{
+  "workflow": {
+    "sha": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72",
+    "run": 51596932319,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "browser",
+        "id": 159475868307,
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres",
+        "id": 159475868631,
+        "conclusion": "success"
+      },
+      {
+        "name": "oci",
+        "id": 159475868730,
+        "conclusion": "success"
+      },
+      {
+        "name": "quality",
+        "id": 159475868755,
+        "conclusion": "success"
+      },
+      {
+        "name": "oci-clients",
+        "id": 159475868922,
+        "conclusion": "success"
+      },
+      {
+        "name": "packages (ubuntu-24.04, deb)",
+        "id": 159477999027,
+        "conclusion": "success"
+      },
+      {
+        "name": "packages (ubuntu-24.04, rpm)",
+        "id": 159477999174,
+        "conclusion": "success"
+      },
+      {
+        "name": "docker",
+        "id": 159479667761,
+        "conclusion": "success"
+      }
+    ]
+  },
+  "reports": {
+    "dr-evidence.json": {
+      "sha256": "3a34ce4e6a985ca7fafa913c3b3a6c9984443181ff6475953cd93ffd7e575b49",
+      "archive": {
+        "id": 17773022170,
+        "name": "site-recovery",
+        "digest": "sha256:0fecc8fb4930229fb44dc846e915e9739f25ff82e53a12ca64b19ce703c0e29c",
+        "bytes": 1029,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    },
+    "site-recovery.json": {
+      "sha256": "2643b23685fe6131921e6862d8694bc0732e786cc427e17ad6bf38c853aa8080",
+      "archive": {
+        "id": 17773022170,
+        "name": "site-recovery",
+        "digest": "sha256:0fecc8fb4930229fb44dc846e915e9739f25ff82e53a12ca64b19ce703c0e29c",
+        "bytes": 1029,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    },
+    "conformance.json": {
+      "sha256": "d7adc356a11ddb4c72856da1f9ab4d215ae88dc14da2634a9313922e5330178c",
+      "archive": {
+        "id": 17773195901,
+        "name": "oci-conformance",
+        "digest": "sha256:89e43e87fbb1a47885a353d047f586202203cc5ab0435d58a87355005abe5a7b",
+        "bytes": 1768,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    },
+    "oci-clients.json": {
+      "sha256": "9f79f6a61ab245a6848dd2b47bdccc9cbae996d0aee3e7018c9fdbb939bb669f",
+      "archive": {
+        "id": 17771593536,
+        "name": "oci-clients",
+        "digest": "sha256:e9ba61d5803c091f983e96a851d2a3e81460c0495235042c893f7663d3917d60",
+        "bytes": 390,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    },
+    "packsphere-upgrade-deb.json": {
+      "sha256": "14fc1b830c55cdf95cb5048c0e8116a9f07080efee6915cc85b869c0d4ff3d47",
+      "archive": {
+        "id": 17773640444,
+        "name": "packsphere-upgrade-deb",
+        "digest": "sha256:406cd2ec295f122c9432d4da3d834d28ff73d0a64bddcef04b38e643e2a393da",
+        "bytes": 547,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    },
+    "packsphere-upgrade-rpm.json": {
+      "sha256": "10121639e5c5d30b730adc08d92eb37d660b3348a68898da64182f8154352d04",
+      "archive": {
+        "id": 17772577246,
+        "name": "packsphere-upgrade-rpm",
+        "digest": "sha256:d3d10d12ef85c9b8ce241dabae35eace82a60f8517869955077074f76d917539",
+        "bytes": 546,
+        "run": 51596932319,
+        "commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Isolated site recovery / Ripristino di un sito isolato
 
+[CI `049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319) · Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. [Reports and scope · Rapporti e limiti](validation/r328/RESULTS.md)
+
 ## Run the drill / Esecuzione
 
 Use an unprivileged user on a disposable Linux x86-64 runner with PostgreSQL 16 binaries and Garage 2.1.0 on PATH. The CI workflow pins the Garage binary by SHA-256. Use a new output directory.

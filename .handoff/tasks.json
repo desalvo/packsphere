@@ -47,7 +47,7 @@
   {
     "id": "PS-05",
     "title": "Validate site restore objectives and the native deployment matrix. HA acceptance is tracked in PS-09.",
-    "status": "in_progress",
+    "status": "done",
     "evidence": [
       "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster.",
       "Baseline quality and packages https://github.com/desalvo/packsphere/actions/runs/51570635590 passed. Installed packages tested on Ubuntu 24.04, RPM with dependency resolution disabled. Native Rocky validation remains open.",
@@ -65,7 +65,10 @@
       "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified.",
       "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md.",
       "The live DR rehearsal exposed a capture that refused its own unfinished set. The producer now verifies the contents before publication while readers still reject the incomplete marker.",
-      "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI."
+      "Local application rehearsal passed r327 install, r328 upgrade, rollback to the r327 checkpoint and a second upgrade. Require signed APT and DNF client reports from CI.",
+      "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.",
+      "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
+      "https://github.com/desalvo/packsphere/actions/runs/51596932319"
     ]
   },
   {
@@ -88,7 +91,7 @@
   {
     "id": "PS-08",
     "title": "Verify remaining OCI clients, upstream conformance, native upgrade and extended recovery scenarios before RC qualification.",
-    "status": "in_progress",
+    "status": "done",
     "evidence": [
       "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
       "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts.",
@@ -107,7 +110,13 @@
       "Docker failed the first private push because the registry advertised its Bearer realm on a 200 response. HTTPS now challenges with 401. The unscoped login token cannot read or write private repositories. Five local checks passed including ORAS, crane, Skopeo and login scope isolation. Recheck Docker, Podman, Apptainer and both native jobs.",
       "6e8756e https://github.com/desalvo/packsphere/actions/runs/51596489933",
       "The private image transfer passed with Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1. OCI Distribution passed all 73 applicable cases. Browser and PostgreSQL including site recovery passed.",
-      "The previous run https://github.com/desalvo/packsphere/actions/runs/51595801855 passed install, upgrade, rollback and re-upgrade on Rocky 9.9 and 10.2. Ubuntu stopped after installing r327. An isolated dpkg reproduction showed the documentation filter suppressing the license. The disposable clients now explicitly retain it, compare both copies and print verification failures. Repeat both native jobs on this commit."
+      "The previous run https://github.com/desalvo/packsphere/actions/runs/51595801855 passed install, upgrade, rollback and re-upgrade on Rocky 9.9 and 10.2. Ubuntu stopped after installing r327. An isolated dpkg reproduction showed the documentation filter suppressing the license. The disposable clients now explicitly retain it, compare both copies and print verification failures. Repeat both native jobs on this commit.",
+      "049eb45 https://github.com/desalvo/packsphere/actions/runs/51596932319",
+      "All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments.",
+      "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.",
+      "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed.",
+      "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
+      "Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json."
     ]
   },
   {

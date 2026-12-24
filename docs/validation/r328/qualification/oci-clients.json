@@ -1,0 +1,10 @@
+{
+  "source_sha": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72",
+  "run_id": "51596932319",
+  "docker": "28.0.4",
+  "podman": "podman version 4.9.3",
+  "apptainer": "apptainer version 1.6.1",
+  "layer": "sha256:37ae5711c773025b8255551bcaabcec89137fa81d3da44109b1cbea0d4d40581",
+  "payload_sha256": "c2b7df18e5f05e66d3140e3d2d353beee86f72157d550c3589faa19a3933ec28",
+  "verified": true
+}

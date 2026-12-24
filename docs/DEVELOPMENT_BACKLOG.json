@@ -221,12 +221,13 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Drill DR distribuito completo",
-      "status": "Verifiche integrate nella CI",
+      "status": "Verificato nel perimetro di laboratorio indicato in r328_update",
       "finding": "Esistono backup, import isolato e restore S3 separati, ma il drill/benchmark automatico resta locale e non certifica RPO/RTO di produzione.",
       "evidence": "packsphere/recovery_run.py; packsphere/recovery_drill.py; packsphere/recovery_benchmark.py; docs/DR_CLOSURE_GATES_R299_IT.md",
       "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO.",
       "r327_update": "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open.",
-      "r328_update": "Site recovery drill with PostgreSQL, POSIX and Garage, authenticated captures, writer revocation and two cold restores. See docs/SITE_RECOVERY.md. Verify CI reports against the exact commit."
+      "r328_update": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. https://github.com/desalvo/packsphere/actions/runs/51596932319",
+      "qualification_source": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
     },
     {
       "id": "B18",
@@ -259,11 +260,12 @@
       "priority": "P2",
       "scope": "infrastructure",
       "title": "Conformità e interoperabilità OCI",
-      "status": "Verifiche integrate nella CI",
+      "status": "Verificato nel perimetro di laboratorio indicato in r328_update",
       "finding": "Il router dichiara non completa conformità; mancano endpoint per catalogo/referrers e cancellazione di manifest/blob pubblicati. Da separare requisiti client reali e spec opzionali.",
       "evidence": "packsphere/oci.py:1-4,372-807",
       "acceptance": "Matrice versionata Docker/Podman/ORAS/Apptainer, suite di conformità scelta e test reali; supporto dichiarato limitato ai risultati ottenuti.",
-      "r328_update": "Distribution 1.1.1, Docker, Podman and Apptainer added to the existing ORAS, crane and Skopeo probes. See docs/OCI_LIFECYCLE.md. Verify CI reports against the exact commit."
+      "r328_update": "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. https://github.com/desalvo/packsphere/actions/runs/51596932319",
+      "qualification_source": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
     },
     {
       "id": "B21",
@@ -441,13 +443,14 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "Validazione release e piattaforme",
-      "status": "Verifiche integrate nella CI",
+      "status": "Verificato nel perimetro di laboratorio indicato in r328_update",
       "finding": "CI definisce build su Ubuntu, non una matrice reale EL9/EL10/Debian, client APT/DNF/OCI e cluster. Le unità/test mocked non costituiscono certificazione reale.",
       "evidence": " .github/workflows/ci.yml; packaging/build.sh; tests/",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili.",
       "r327_update": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
       "r327_package_evidence": "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
-      "r328_update": "Signed install, upgrade, rollback and re-upgrade in four isolated user spaces. See docs/NATIVE_UPGRADES.md. Verify CI reports against the exact commit."
+      "r328_update": "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. https://github.com/desalvo/packsphere/actions/runs/51596932319",
+      "qualification_source": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72"
     },
     {
       "id": "B37",
@@ -1256,7 +1259,7 @@
   "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
   "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 82.5,
+  "completion_estimate_percent": 85.0,
   "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",

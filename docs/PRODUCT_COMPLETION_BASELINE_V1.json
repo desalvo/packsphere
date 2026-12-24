@@ -2,13 +2,13 @@
   "model_id": "global_scope_weighted_v1",
   "as_of_revision": "0.1.0-r328",
   "assessment_date": "2026-12-24",
-  "estimate_percent": 82.5,
+  "estimate_percent": 85.0,
   "estimate_interval_percent": [
-    75.3,
-    88.9
+    78.6,
+    90.7
   ],
   "raw_points": {
-    "earned": 160.0,
+    "earned": 164.9,
     "total": 194
   },
   "method": {
@@ -408,8 +408,8 @@
       "title": "Drill DR distribuito completo",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.65,
-      "basis": "Isolated PostgreSQL, POSIX OCI and Garage restore, simulated lost acknowledgement and blocked writes. Two objects recovered on one host. Site recovery unqualified.",
+      "completion": 1.0,
+      "basis": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. https://github.com/desalvo/packsphere/actions/runs/51596932319",
       "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO."
     },
     {
@@ -435,8 +435,8 @@
       "title": "Conformità e interoperabilità OCI",
       "scope": "infrastructure",
       "weight": 4,
-      "completion": 0.65,
-      "basis": "Local HTTPS interoperability with ORAS 1.2.3, crane 0.20.3 and Skopeo 1.18.0. Docker, Podman, Apptainer and upstream conformance remain open.",
+      "completion": 1.0,
+      "basis": "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. https://github.com/desalvo/packsphere/actions/runs/51596932319",
       "acceptance": "Matrice versionata Docker/Podman/ORAS/Apptainer, suite di conformità scelta e test reali; supporto dichiarato limitato ai risultati ottenuti."
     },
     {
@@ -579,8 +579,8 @@
       "title": "Validazione release e piattaforme",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.65,
-      "basis": "r327 CI 51574081812 verified APT retrieval, signed lab DNF installation on Rocky 10.2, Docker tools and package smoke. No native upgrade fleet or production signing.",
+      "completion": 1.0,
+      "basis": "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. https://github.com/desalvo/packsphere/actions/runs/51596932319",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili."
     },
     {
@@ -630,9 +630,9 @@
     }
   ],
   "verification": {
-    "full_suite_latest": "r327 CI 51574081812 passed. Check the workflow on this r328 commit for its complete results.",
+    "full_suite_latest": "All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments. https://github.com/desalvo/packsphere/actions/runs/51596932319",
     "ruff_latest": "r327 Ruff 0.17.8 zero findings",
-    "real_world_tests": "Local PostgreSQL, Garage, SSH, Chromium, HTTPS registry clients, OCI transfer. One host only. See docs/validation/r328/RESULTS.md.",
+    "real_world_tests": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
     "r315": "10 targeted tests passed; no full suite, Ruff, real PG/S3/HA/DR testing",
     "r325": "42 selected local tests passed; changed-module Ruff passed; global Ruff 1767 findings; no full-suite or live PG/S3/HA/DR run."
   },
@@ -647,5 +647,6 @@
   "r325_note": "B11 +1.00 weighted point (4*(0.80-0.55)), weights and denominator unchanged; local managed sampling workflow implemented, infrastructure/exact temporal accounting not certified.",
   "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features.",
   "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit.",
-  "r328_ha_decision": "The original model includes hardware validation for comparison. From 2026-12-24, virtual HA satisfies the RC and production requirements in B16 and B18. Physical tests are optional. See tests/lab/virtual/README.md. No change to v1 points or weights."
+  "r328_ha_decision": "The original model includes hardware validation for comparison. From 2026-12-24, virtual HA satisfies the RC and production requirements in B16 and B18. Physical tests are optional. See tests/lab/virtual/README.md. No change to v1 points or weights.",
+  "r328_qualification": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives."
 }

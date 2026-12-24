@@ -1,5 +1,7 @@
 # PackSphere native package upgrade checks
 
+[CI `049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319) · APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. [Reports and scope · Rapporti e limiti](validation/r328/RESULTS.md)
+
 The [package jobs](../.github/workflows/ci.yml) rebuild the r327 wheel from [the pinned source](https://github.com/desalvo/packsphere/commit/4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245) and test the current checkout. The baseline uses the original application code with dependencies resolved at build time. The lab tests fresh installs and a supported upgrade path on x86-64.
 
 | Isolated user space | Package manager | Python ABI | Client package |

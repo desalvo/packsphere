@@ -1,0 +1,71 @@
+{
+  "source_sha": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72",
+  "baseline_sha": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
+  "format": "rpm",
+  "clients": {
+    "rocky9": [
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "327",
+        "phase": "install"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "328",
+        "phase": "upgrade"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "327",
+        "phase": "rollback"
+      },
+      {
+        "client": "rocky9",
+        "release": "9.9",
+        "revision": "328",
+        "phase": "reupgrade"
+      }
+    ],
+    "rocky10": [
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "327",
+        "phase": "install"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "328",
+        "phase": "upgrade"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "327",
+        "phase": "rollback"
+      },
+      {
+        "client": "rocky10",
+        "release": "10.2",
+        "revision": "328",
+        "phase": "reupgrade"
+      }
+    ]
+  },
+  "database": "SQLite",
+  "tests": [
+    "signed repository",
+    "installed revision",
+    "private download",
+    "quota",
+    "login",
+    "configuration and secrets",
+    "offline rollback snapshot",
+    "schema and integrity",
+    "re-upgrade"
+  ]
+}

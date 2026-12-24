@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r328 · Isolated recovery, registry and native upgrade criteria passed
+
+[049eb45](https://github.com/desalvo/packsphere/actions/runs/51596932319) — All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments.
+
+- Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.
+- OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed.
+- APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.
+
+Product estimate 85.0% (164.9/194). See [results](docs/validation/r328/RESULTS.md) and [archived reports](docs/validation/r328/qualification/evidence.json).
+
+Check the workflow on the commit containing this checkpoint for the latest evidence. Keep the early channel.
+
 ### r328 · Verify the complete DEB payload in minimal APT clients
 
 [6e8756e](https://github.com/desalvo/packsphere/actions/runs/51596489933) — The private image transfer passed with Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1. OCI Distribution passed all 73 applicable cases. Browser and PostgreSQL including site recovery passed. The previous run https://github.com/desalvo/packsphere/actions/runs/51595801855 passed install, upgrade, rollback and re-upgrade on Rocky 9.9 and 10.2. Ubuntu stopped after installing r327. An isolated dpkg reproduction showed the documentation filter suppressing the license. The disposable clients now explicitly retain it, compare both copies and print verification failures. Repeat both native jobs on this commit.

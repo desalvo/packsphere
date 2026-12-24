@@ -5,8 +5,8 @@
   "revision": "r328",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 82.5,
-  "earned_points": 160.0,
+  "completion_estimate_percent": 85.0,
+  "earned_points": 164.9,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -28,9 +28,9 @@
     "self-contained development handoff"
   ],
   "known_open": [
-    "External writer fencing, independent host loss, network partition and site recovery",
-    "Full OCI conformance, native platform matrix and extended failure injection",
-    "Hybrid POSIX/S3 only. Commercial service limited to sandbox."
+    "Operational site-specific targets and non-cooperating writers",
+    "Native S3 support for repositories and OCI remains outside the validated POSIX profile",
+    "Commercial operations remain sandbox only. See the weighted backlog for other items."
   ],
   "entrypoint": "docs/HANDOFF_STANDALONE.md",
   "rules": {
@@ -117,7 +117,7 @@
     "ruff": "unavailable locally; pip install failed due to network DNS",
     "postgresql_s3_ha_dr": "not run"
   },
-  "rc_status": "early, pending independent failure domains and remaining interoperability tests",
+  "rc_status": "early, isolated DR, OCI and native upgrade acceptance complete. No production authorization.",
   "r317_targeted_tests": {
     "passed": 9,
     "failed": 0,
@@ -338,9 +338,12 @@
       "crane",
       "Skopeo",
       "Paramiko",
-      "Chromium"
+      "Chromium",
+      "Docker",
+      "Podman",
+      "Apptainer"
     ],
-    "direct_clients": "SQL INSERT and LOGIN revoked, Garage PUT denied twice. Existing POSIX handles and physical fencing unverified.",
+    "direct_clients": "SQL role and S3 key revoked. Lab POSIX writer stopped. Physical fencing remains optional.",
     "local_replication_evidence": "docs/validation/r328/postgres-failover.json",
     "virtual_lab": "tests/lab/virtual/RESULTS.md",
     "virtual_lab_workflow": ".github/workflows/ha-virtual.yml",
@@ -363,6 +366,16 @@
       "docs/SITE_RECOVERY.md",
       "docs/OCI_LIFECYCLE.md",
       "docs/NATIVE_UPGRADES.md"
-    ]
+    ],
+    "qualification": {
+      "sha": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72",
+      "run": "https://github.com/desalvo/packsphere/actions/runs/51596932319",
+      "reports": "docs/validation/r328/qualification/evidence.json",
+      "results": {
+        "B17": "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.",
+        "B20": "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed.",
+        "B36": "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately."
+      }
+    }
   }
 }

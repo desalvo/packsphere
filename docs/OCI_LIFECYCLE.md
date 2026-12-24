@@ -1,5 +1,7 @@
 # OCI lifecycle and replication · Ciclo di vita e replica OCI
 
+[CI `049eb45`](https://github.com/desalvo/packsphere/actions/runs/51596932319) · OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. [Reports and scope · Rapporti e limiti](validation/r328/RESULTS.md)
+
 ## English
 
 PackSphere supports a tested subset of Distribution v2 on shared POSIX storage. Set repository visibility to private before pushing confidential data. The default is public. Configure the external HTTPS origin in `public_base_url` so clients can authenticate against the advertised realm. On HTTPS, the version probe at `/v2/` challenges unauthenticated clients with HTTP 401 and the configured Bearer realm. A successful login returns 200 on the probe. Its unscoped token grants no repository access. Clients request scoped tokens for each repository. Anonymous pull tokens are valid for two minutes and apply only to public content. Making a repository private immediately blocks these tokens.
