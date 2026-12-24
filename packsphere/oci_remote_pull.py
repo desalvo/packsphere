@@ -17,17 +17,21 @@ import tempfile
 from urllib.parse import quote, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 
-from .http_request import http_request
+from .oci_bearer import PullError, RegistryAuth, read_secret as _token  # noqa: F401 - compatibility
 
-from .oci_mirror_import import ImportErrorOCI, _DIGEST, _MEDIA, _TAG, plan_oci_import
+from .oci_mirror_import import (
+    DEFAULT_LAYER_BYTES,
+    validate_layer_limit,
+    ImportErrorOCI,
+    _DIGEST,
+    _MEDIA,
+    _TAG,
+    plan_oci_import,
+)
 
 MAX_JSON = 4 * 1024 * 1024
 MAX_OBJECTS = 2048
 MAX_DEPTH = 8
-
-
-class PullError(ValueError):
-    pass
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -64,24 +68,29 @@ def _safe_reference(value):
     return value
 
 
-def _token(path):
-    if path is None:
-        return None
-    p = Path(path)
-    if p.is_symlink() or not p.is_file() or p.stat().st_mode & 0o077:
-        raise PullError("Token file must be a non-symlink with restrictive permissions")
-    secret = p.read_text().strip()
-    if not secret or "\n" in secret or "\r" in secret:
-        raise PullError("Invalid token file")
-    return secret
-
-
-def pull_registry(base_url, repository, reference, output, *, token_file=None, max_bytes=20 * 1024**3, timeout=90):
+def pull_registry(
+    base_url,
+    repository,
+    reference,
+    output,
+    *,
+    token_file=None,
+    bearer_realm=None,
+    bearer_service=None,
+    basic_file=None,
+    max_layer_bytes=DEFAULT_LAYER_BYTES,
+    max_bytes=20 * 1024**3,
+    timeout=90,
+):
     """Retrieve and validate an entire image graph, commit atomically to a new directory."""
     base = _safe_base(base_url)
     repo = _safe_repo(repository)
     ref = _safe_reference(reference)
-    token = _token(token_file)
+    auth = RegistryAuth(repo, token_file, bearer_realm, bearer_service, basic_file)
+    try:
+        validate_layer_limit(max_layer_bytes)
+    except ImportErrorOCI as error:
+        raise PullError(str(error)) from error
     output = Path(output)
     if output.exists() or output.is_symlink():
         raise PullError("Destination must not exist")
@@ -95,7 +104,7 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
     bytes_read = 0
     objects = 0
 
-    def fetch(kind, ident, expected=None, destination=None):
+    def fetch(kind, ident, expected=None, destination=None, size_limit=MAX_JSON):
         """Stream verified data directly to a private file; manifests remain bounded in RAM."""
         nonlocal bytes_read, objects
         objects += 1
@@ -103,8 +112,6 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
             raise PullError("Too many registry objects")
         target = prefix + "/" + kind + "/" + quote(ident, safe=":")
         headers = {"Accept": ", ".join(sorted(_MEDIA))} if kind == "manifests" else {}
-        if token:
-            headers["Authorization"] = "Bearer " + token
         digest = hashlib.sha256()
         data = bytearray() if destination is None else None
         received = 0
@@ -112,7 +119,7 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
         try:
             if destination is not None:
                 handle = open(destination, "xb")
-            with opener.open(http_request(target, headers=headers), timeout=timeout) as response:
+            with auth.open(opener, target, headers, timeout) as response:
                 status = getattr(response, "status", 200)
                 if not 200 <= status < 300:
                     raise PullError("Registry request failed")
@@ -120,11 +127,13 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
                     remaining = max_bytes - bytes_read
                     if remaining < 0:
                         raise PullError("Registry byte limit exceeded")
-                    block = response.read(min(1024 * 1024, remaining + 1))
+                    block = response.read(min(1024 * 1024, remaining + 1, size_limit - received + 1))
                     if not block:
                         break
                     bytes_read += len(block)
                     received += len(block)
+                    if received > size_limit:
+                        raise PullError("Registry object exceeds descriptor or metadata limit")
                     if bytes_read > max_bytes:
                         raise PullError("Registry byte limit exceeded")
                     digest.update(block)
@@ -195,9 +204,13 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
                     raise PullError("Invalid layers")
                 for child in descriptors:
                     descriptor(child)
+                    if child["size"] > max_layer_bytes:
+                        raise PullError("Layer exceeds maximum byte limit")
                     p = stage / "blobs" / "sha256" / child["digest"][7:]
                     if not p.exists():
-                        _, _, size = fetch("blobs", child["digest"], destination=p)
+                        if child["size"] > max_bytes - bytes_read:
+                            raise PullError("Registry byte limit exceeded")
+                        _, _, size = fetch("blobs", child["digest"], destination=p, size_limit=child["size"])
                         if size != child["size"]:
                             raise PullError("Blob size mismatch")
 
@@ -227,7 +240,7 @@ def pull_registry(base_url, repository, reference, output, *, token_file=None, m
             + "\n"
         )
         try:
-            plan = plan_oci_import(stage)
+            plan = plan_oci_import(stage, max_layer_bytes=max_layer_bytes)
         except ImportErrorOCI as exc:
             raise PullError(str(exc)) from exc
         # Linux renameat2 RENAME_NOREPLACE makes concurrent publishers fail closed.
@@ -259,6 +272,10 @@ def main(argv=None):
     parser.add_argument("reference")
     parser.add_argument("output")
     parser.add_argument("--token-file")
+    parser.add_argument("--bearer-realm")
+    parser.add_argument("--bearer-service")
+    parser.add_argument("--basic-file")
+    parser.add_argument("--max-layer-bytes", type=int, default=DEFAULT_LAYER_BYTES)
     parser.add_argument("--max-bytes", type=int, default=20 * 1024**3)
     args = parser.parse_args(argv)
     print(
@@ -270,6 +287,10 @@ def main(argv=None):
                 args.output,
                 token_file=args.token_file,
                 max_bytes=args.max_bytes,
+                bearer_realm=args.bearer_realm,
+                bearer_service=args.bearer_service,
+                basic_file=args.basic_file,
+                max_layer_bytes=args.max_layer_bytes,
             )
         )
     )

@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import stat
 from .mirror import MirrorError, safe_name, verify_snapshot
+from .writer_fencing import configured_writer
 
 _POINTER = re.compile(r"snapshot-[0-9a-f]{32}\Z")
 
@@ -110,6 +111,11 @@ def inspect_mirror(root: str | Path, name: str) -> dict:
 def reconcile_state(root: str | Path, name: str, *, writers_stopped: bool = False) -> dict:
     if not writers_stopped:
         raise MirrorError("Stop all mirror writers and explicitly acknowledge --writers-stopped")
+    with configured_writer() as verify:
+        return _reconcile_state(root, name, verify)
+
+
+def _reconcile_state(root, name, verify):
     report = inspect_mirror(root, name)
     if not report["reconciliation_required"]:
         report["state_reconciled"] = False
@@ -137,6 +143,7 @@ def reconcile_state(root: str | Path, name: str, *, writers_stopped: bool = Fals
             }
             from .mirror import _atomic_json
 
+            verify()
             _atomic_json(directory / "state.json", state)
         # Explicitly acknowledged operator action under offline writer quiescence.
         # No implicit cleanup happens during normal mirror execution.
@@ -147,6 +154,7 @@ def reconcile_state(root: str | Path, name: str, *, writers_stopped: bool = Fals
             current = _read_regular(intent_file)
             if current != original:
                 raise MirrorError("Publication intent changed during reconciliation")
+            verify()
             intent_file.unlink()
             fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
             try:

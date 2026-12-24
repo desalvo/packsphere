@@ -94,6 +94,8 @@ def normalized_ip(value):
 
 def preflight_resource(route_path: str) -> str:
     """Record only a route family before routing; never persist untrusted path IDs."""
+    if route_path.startswith("/v2/"):
+        return "/v2/{slug}/{project}/<resource>"
     if route_path.startswith("/api/tenants/"):
         return "/api/tenants/{slug}/<resource>"
     if route_path.startswith("/api/admin/"):
@@ -116,7 +118,7 @@ def requires_durable_preflight(method: str, route_path: str) -> bool:
     if route_path in ("/api/login", "/api/logout"):
         return False
     # Audit new API mutation routes by default, including routers added later.
-    return route_path == "/api" or route_path.startswith("/api/")
+    return route_path == "/api" or route_path.startswith(("/api/", "/v2/"))
 
 
 def durable_preflight(db, *, method: str, resource: str, request_id: str) -> None:
@@ -230,7 +232,8 @@ def unresolved_intents(db, *, limit=100, before=None, after_id=0, through_id=Non
         ~exists(
             select(1)
             .select_from(outcome)
-            .where(outcome.c.request_id == func.replace(AuditRecord.request_id, ":intent", ":outcome"))
+            .where(outcome.c.request_id.in_([func.replace(AuditRecord.request_id, ":intent", ":outcome"),
+                func.replace(AuditRecord.request_id, ":intent", ":review")]))
         )
     )
     query_stmt = query_stmt.order_by(AuditRecord.id).limit(limit + 1)

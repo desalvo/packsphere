@@ -17,6 +17,7 @@ sandbox="$(mktemp -d)"
 cd "$sandbox"
 test -x /usr/bin/packsphere || { echo 'Missing PackSphere launcher' >&2; exit 1; }
 test -s /opt/packsphere/migrations/0013_storage_integration.sql || { echo 'Missing migration 0013' >&2; exit 1; }
+/opt/packsphere/venv/bin/packsphere-sftp --help >/dev/null
 /opt/packsphere/venv/bin/packsphere-storage-metering-worker --help >/dev/null
 PACKSPHERE_JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 export PACKSPHERE_JWT_SECRET PACKSPHERE_PORT=18473

@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "dd521d43ca09452f0e1e60572058c93a576e1274",
+  "baseline_source_commit": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "r327 confirmed replication interruption and replacement on PostgreSQL 16.16, strict repository signing and APT retrieval. Rocky DNF installed the test package but post-install verification failed. Added a documentation-independent EUPL license and explicit diagnostics.",
-  "progress_percent": 59.2,
-  "progress_basis": "114.85 of 194 points, calculated from the unchanged weights of 24 capabilities and 41 backlog objectives. Estimated product scope, including optional and commercial items. No production or release certification.",
-  "ci_status": "Run https://github.com/desalvo/packsphere/actions/runs/51573239990 failed during RPM post-installation checks. Check the current run for the license and smoke-test update.",
+  "summary": "r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.",
+  "progress_percent": 82.5,
+  "progress_basis": "160 of 194 planning points, unchanged v1 weights across 24 capabilities and 41 backlog objectives. Sandbox is partial against production acceptance. No credit for native registry S3 or physical fencing.",
+  "ci_status": "Baseline 4b9f8b1 passed https://github.com/desalvo/packsphere/actions/runs/51574081812. Check the current r328 workflow separately.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -45,7 +45,12 @@
     "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
     "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result.",
     "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
-    "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected."
+    "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected.",
+    "Baseline 4b9f8b1 passed five jobs including Rocky post-install verification, signed package tests and 1614 general cases at 78.69% coverage. https://github.com/desalvo/packsphere/actions/runs/51574081812",
+    "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response.",
+    "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
+    "Commercial sandbox only. 44 focused cases passed including concurrent duplicate callbacks on SQLite and PostgreSQL. Chromium verified the seven-event flow, reader restrictions and NON_FISCAL JSON download. No provider traffic or fiscal issuance.",
+    "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -63,7 +68,16 @@
     "docs/QUOTA_ACCOUNTING_IT.md",
     "docs/validation/r327/postgres-failover.json",
     "docs/OPERATIONS_R327_EN.md",
-    "docs/OPERATIONS_R327_IT.md"
+    "docs/OPERATIONS_R327_IT.md",
+    "docs/validation/r328/RESULTS.md",
+    "docs/OPERATIONS_R328_EN.md",
+    "docs/OPERATIONS_R328_IT.md",
+    "docs/UI_FEATURES_EN.md",
+    "docs/UI_FEATURES_IT.md",
+    "docs/FILE_LIFECYCLE.md",
+    "docs/OCI_LIFECYCLE.md",
+    "docs/WORKER_FENCING.md",
+    "docs/COMMERCIAL_SANDBOX.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

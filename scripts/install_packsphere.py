@@ -153,6 +153,16 @@ def main():
     storage_root = value("PACKSPHERE_STORAGE_ROOT", "Shared POSIX storage mount", "/var/lib/packsphere")
     if not storage_root.startswith("/") or "\n" in storage_root:
         ap.error("Storage root must be absolute")
+    fence = os.getenv("PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE", "packsphere-data")
+    if not re.fullmatch(r"[a-zA-Z0-9._:-]{1,200}", fence):
+        ap.error("Invalid PostgreSQL capture resource")
+    ha = os.getenv("PACKSPHERE_HA", "false").strip().lower()
+    if ha not in ("true", "false"):
+        ap.error("PACKSPHERE_HA must be true or false")
+    multi = ha == "true"
+    if multi and (mode != "kubernetes" or backend not in ("cephfs", "nfs") or not dbhost or
+                  dbhost in ("127.0.0.1", "localhost") or parsed.scheme != "https"):
+        ap.error("HA requires Kubernetes, HTTPS, a shared PostgreSQL endpoint and a CephFS or NFS storage class")
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     # Use URI quoting for credentials; protect files from other users.
@@ -171,6 +181,7 @@ def main():
         + envline("PACKSPHERE_BOOTSTRAP_USER", user)
         + envline("PACKSPHERE_BOOTSTRAP_PASSWORD", password)
         + envline("PACKSPHERE_DATABASE_URL", dburl)
+        + envline("PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE", fence)
         + envline("PACKSPHERE_PUBLIC_BASE_URL", public_base_url)
         + envline("PACKSPHERE_MAX_UPLOAD_BYTES", str(upload_mib * 1024**2))
         + envline("PACKSPHERE_MAX_CONCURRENT_JOBS", str(concurrency))
@@ -222,6 +233,9 @@ def main():
           type: Opaque
           data:
             PACKSPHERE_DATABASE_URL: {b64(dburl)}
+            PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: {b64(fence)}
+            PACKSPHERE_MAX_CONCURRENT_JOBS: {b64(str(concurrency))}
+            PACKSPHERE_MAX_UPLOAD_BYTES: {b64(str(upload_mib * 1024**2))}
             PACKSPHERE_JWT_SECRET: {b64(jwt)}
             PACKSPHERE_PUBLIC_BASE_URL: {b64(public_base_url)}
             PACKSPHERE_BOOTSTRAP_USER: {b64(user)}
@@ -237,6 +251,10 @@ def main():
             ap.error("PyYAML is required to generate Kustomize Kubernetes manifests")
         source = (Path(__file__).resolve().parents[1] / "deploy/kubernetes.yaml").read_text()
         docs = [d for d in yaml.safe_load_all(source) if d]
+        if multi:
+            docs.append({"apiVersion":"policy/v1", "kind":"PodDisruptionBudget",
+                         "metadata":{"name":"packsphere"},
+                         "spec":{"minAvailable":1,"selector":{"matchLabels":{"app":"packsphere"}}}})
         resources = []
         kdir = output / "k8s"
         kdir.mkdir(parents=True, exist_ok=True)
@@ -255,6 +273,11 @@ def main():
             }.get(name, name)
             if kind == "Deployment":
                 spec = doc["spec"]["template"]["spec"]
+                if multi:
+                    doc["spec"]["replicas"] = max(2, doc["spec"]["replicas"])
+                    doc["spec"]["strategy"] = {"type":"RollingUpdate","rollingUpdate":{"maxUnavailable":1,"maxSurge":1}}
+                    spec["topologySpreadConstraints"] = [{"maxSkew":1,"topologyKey":"kubernetes.io/hostname",
+                        "whenUnsatisfiable":"DoNotSchedule","minDomains":2,"labelSelector":doc["spec"]["selector"]}]
                 select = selectors(role)
                 if select:
                     spec["nodeSelector"] = select

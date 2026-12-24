@@ -11,7 +11,7 @@ wheels=(dist/packsphere-*.whl)
 python_bin="${PACKSPHERE_PACKAGE_PYTHON:-python3}"
 minor="$("$python_bin" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 "$python_bin" -m venv "$base/venv"
-"$base/venv/bin/python" -m pip install --no-compile "${wheels[0]}[s3]"
+"$base/venv/bin/python" -m pip install --no-compile "${wheels[0]}[s3,sftp]"
 # Console scripts contain absolute shebangs written at install time. Relocate them
 # to the final prefix and resolve the interpreter from the target OS.
 rm -f "$base/venv/bin/activate"* "$base/venv/bin/Activate.ps1"

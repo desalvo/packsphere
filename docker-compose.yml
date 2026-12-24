@@ -15,6 +15,7 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_JWT_SECRET: ${PACKSPHERE_JWT_SECRET:?Set PACKSPHERE_JWT_SECRET}
       PACKSPHERE_PUBLIC_BASE_URL: ${PACKSPHERE_PUBLIC_BASE_URL:-http://localhost:8000}
       PACKSPHERE_BOOTSTRAP_USER: ${PACKSPHERE_BOOTSTRAP_USER:-admin}
@@ -35,6 +36,7 @@ services:
     command: ["packsphere-worker", "--interval", "5"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
     depends_on:
       postgres: {condition: service_healthy}
       packsphere: {condition: service_started}
@@ -45,6 +47,7 @@ services:
     profiles: ["backup"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
       PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
       PACKSPHERE_BACKUP_ENABLED: ${PACKSPHERE_BACKUP_ENABLED:-false}
@@ -62,6 +65,7 @@ services:
     command: ["packsphere-queue", "--interval", "3"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
       PACKSPHERE_MAX_CONCURRENT_JOBS: ${PACKSPHERE_MAX_CONCURRENT_JOBS:-4}
     volumes: [artifact_data:/var/lib/packsphere]
@@ -75,6 +79,7 @@ services:
     command: ["packsphere-audit", "--interval-hours", "24"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
     depends_on:
       postgres: {condition: service_healthy}
     restart: unless-stopped
@@ -83,6 +88,8 @@ services:
     build: .
     command: ["packsphere-oci-maintenance", "--interval-hours", "24"]
     environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
       PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
     volumes: [artifact_data:/var/lib/packsphere]
@@ -93,6 +100,7 @@ services:
     command: ["packsphere-reservations", "--interval-hours", "24", "--limit", "1000"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
     depends_on:
       postgres: {condition: service_healthy}
     restart: unless-stopped
@@ -103,6 +111,7 @@ services:
     command: ["packsphere-publication-scheduler", "--interval-hours", "24", "--apply-verified", "--age-seconds", "7200"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
       PACKSPHERE_STORAGE_BACKEND: ${PACKSPHERE_STORAGE_BACKEND:-local}
     volumes: [artifact_data:/var/lib/packsphere]
@@ -114,6 +123,9 @@ services:
   mirror:
     build: .
     profiles: ["mirror"]
+    environment:
+      PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
     command: ["packsphere-mirror", "--config", "/etc/packsphere/mirrors.json", "--root", "/var/lib/packsphere/mirrors"]
     volumes:
       - artifact_data:/var/lib/packsphere
@@ -127,6 +139,7 @@ services:
     command: ["packsphere-storage-metering-worker", "--interval-seconds", "300", "--limit", "1000"]
     environment:
       PACKSPHERE_DATABASE_URL: postgresql+psycopg://packsphere:${POSTGRES_PASSWORD}@postgres:5432/packsphere
+      PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE: ${PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE:-packsphere-data}
       PACKSPHERE_STORAGE_ROOT: /var/lib/packsphere
     volumes: [artifact_data:/var/lib/packsphere:ro]
     depends_on:

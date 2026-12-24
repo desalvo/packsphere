@@ -21,5 +21,7 @@ Discovery OCI remota, rinnovo automatico credenziali registry, esecuzione dell'i
 r88: le pubblicazioni rifiutate eliminano soltanto gli snapshot nuovi e non pubblicati; gli snapshot già pubblicati restano disponibili per il recupero.
 
 
-### r180 Integrità upload vincolata al digest
-L’importatore verifica i byte effettivamente inviati al registry e rifiuta oggetti modificati o non sicuri, blob oltre 128 MiB e file token invalidi. La destinazione richiede comunque una verifica indipendente dopo la pubblicazione.
+### Integrità upload vincolata al digest
+L’importatore verifica i byte effettivamente inviati al registry e rifiuta oggetti modificati o non sicuri, layer oltre il limite configurato e file token invalidi. La destinazione richiede comunque una verifica indipendente dopo la pubblicazione.
+
+Consultare [limiti dello streaming, replica pianificata e configurazione del realm](OCI_LIFECYCLE.md).

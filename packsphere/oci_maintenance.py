@@ -9,6 +9,7 @@ import argparse
 import signal
 import threading
 import fcntl
+from functools import wraps
 import json
 import logging
 import os
@@ -18,7 +19,8 @@ import uuid
 from pathlib import Path
 
 from .config import Settings
-from .oci import SESSION_MAX_AGE_SECONDS
+from .oci import SESSION_MAX_AGE_SECONDS, durable_directory_sync
+from .writer_fencing import WriterFenceBusy, configured_writer
 
 MAX_RECOVERABLE_BYTES = 1024**4
 
@@ -26,6 +28,18 @@ LOG = logging.getLogger(__name__)
 SHA_NAME = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
 
 
+def _fenced_cleanup(operation):
+    """Cover both CLI and direct callers, including creation of upload locks."""
+
+    @wraps(operation)
+    def guarded(root, *, dry_run=True, **options):
+        with configured_writer(dry_run=dry_run) as verify:
+            return operation(root, dry_run=dry_run, verify=verify, **options)
+
+    return guarded
+
+
+@_fenced_cleanup
 def sweep(
     root: Path,
     *,
@@ -36,6 +50,7 @@ def sweep(
     tenant_id: int | None = None,
     repository: str | None = None,
     max_reclaim_bytes: int | None = None,
+    verify=None,
 ) -> dict:
     """Sweep bounded number of expired upload sessions across tenants and repos.
 
@@ -133,6 +148,8 @@ def sweep(
                         result["eligible"] += 1
                         result["eligible_bytes"] += current.st_size
                         continue
+                    if not dry_run:
+                        verify()
                     fd = os.open(
                         lock, (os.O_RDWR if dry_run else os.O_CREAT | os.O_RDWR) | getattr(os, "O_NOFOLLOW", 0), 0o600
                     )
@@ -172,7 +189,9 @@ def sweep(
                                     continue
                             finally:
                                 os.close(probe_fd)
+                            verify()
                             part.unlink()
+                            durable_directory_sync(part.parent)
                             result["deleted"] += 1
                             result["reclaimed_bytes"] += current.st_size
                 except OSError:
@@ -180,6 +199,7 @@ def sweep(
     return result
 
 
+@_fenced_cleanup
 def sweep_staging(
     root: Path,
     *,
@@ -190,6 +210,7 @@ def sweep_staging(
     tenant_id: int | None = None,
     repository: str | None = None,
     max_reclaim_bytes: int | None = None,
+    verify=None,
 ) -> dict:
     """Reclaim abandoned OCI *monolithic* staging files without touching published blobs.
 
@@ -281,7 +302,9 @@ def sweep_staging(
                         result["eligible"] += 1
                         result["eligible_bytes"] += info.st_size
                         if not dry_run:
+                            verify()
                             path.unlink()
+                            durable_directory_sync(path.parent)
                             result["deleted"] += 1
                             result["reclaimed_bytes"] += info.st_size
                 except OSError:
@@ -324,18 +347,8 @@ def main(argv=None) -> None:
             handlers[sig] = signal.getsignal(sig)
             signal.signal(sig, lambda _sig, _frame: stop.set())
         while not stop.is_set():
-            report = sweep(
-                Path(settings.storage_root),
-                dry_run=args.dry_run,
-                limit=args.limit,
-                max_age_seconds=args.age_hours * 3600,
-                tenant_id=args.tenant_id,
-                repository=args.repository,
-                max_reclaim_bytes=args.max_reclaim_mib * 1024**2 if args.max_reclaim_mib is not None else None,
-            )
-            LOG.info("OCI maintenance: %s", json.dumps(report, sort_keys=True))
-            if args.staging:
-                staging = sweep_staging(
+            try:
+                report = sweep(
                     Path(settings.storage_root),
                     dry_run=args.dry_run,
                     limit=args.limit,
@@ -344,8 +357,25 @@ def main(argv=None) -> None:
                     repository=args.repository,
                     max_reclaim_bytes=args.max_reclaim_mib * 1024**2 if args.max_reclaim_mib is not None else None,
                 )
-                LOG.info("OCI staging maintenance: %s", json.dumps(staging, sort_keys=True))
-                report["errors"] += staging["errors"]
+                LOG.info("OCI maintenance: %s", json.dumps(report, sort_keys=True))
+                if args.staging:
+                    staging = sweep_staging(
+                        Path(settings.storage_root),
+                        dry_run=args.dry_run,
+                        limit=args.limit,
+                        max_age_seconds=args.age_hours * 3600,
+                        tenant_id=args.tenant_id,
+                        repository=args.repository,
+                        max_reclaim_bytes=args.max_reclaim_mib * 1024**2 if args.max_reclaim_mib is not None else None,
+                    )
+                    LOG.info("OCI staging maintenance: %s", json.dumps(staging, sort_keys=True))
+                    report["errors"] += staging["errors"]
+            except WriterFenceBusy:
+                if args.once:
+                    raise
+                LOG.info("OCI cleanup deferred during coordinated capture")
+                stop.wait(30)
+                continue
             if report["errors"]:
                 LOG.error("OCI maintenance encountered %s errors", report["errors"])
                 if args.once:

@@ -10,6 +10,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session
 from .db import OutboxEvent, LedgerEvent
 from .billing import UNITS
+from .writer_fencing import guard_transaction
 
 
 def _unique_fields(pairs):
@@ -80,6 +81,7 @@ def dispatch_batch(
     delivered = 0
     for _ in range(limit):
         with session_factory() as db:
+            guard_transaction(db)
             query = (
                 select(OutboxEvent)
                 .where(
@@ -140,6 +142,7 @@ def outbox_stats(session_factory, tenant_id=None):
 def requeue_dead_letter(db: Session, event_id: int, tenant_id: int):
     if any(type(v) is not int or v < 1 for v in (event_id, tenant_id)):
         raise ValueError("Invalid event or tenant")
+    guard_transaction(db)
     event = db.scalar(
         select(OutboxEvent).where(
             OutboxEvent.id == event_id, OutboxEvent.tenant_id == tenant_id, OutboxEvent.dead_letter.is_(True)
@@ -186,6 +189,7 @@ def review_dead_letters(db: Session, tenant_id: int, *, limit: int = 100, apply:
         raise ValueError("Invalid tenant or review limit")
     if type(apply) is not bool:
         raise ValueError("Invalid apply mode")
+    guard_transaction(db, dry_run=not apply)
     query = (
         select(OutboxEvent)
         .where(OutboxEvent.tenant_id == tenant_id, OutboxEvent.dead_letter.is_(True), OutboxEvent.delivered.is_(False))

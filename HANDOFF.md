@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+## r328 · 24 December 2026
+
+r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.
+
+**Estimated product scope 82.5%** (160/194, previously 114.85/194). Model v1 retains all 24 capabilities and 41 weighted objectives, including the unimplemented S3-native registry, commercial production operations and multi-host qualification. The user authorized local tests and simulated commercial actions only. The channel stays early. No tag, release or production deployment.
+
+[The r327 baseline](https://github.com/desalvo/packsphere/actions/runs/51574081812) passed all five jobs on `4b9f8b1`, including the Rocky 10.2 DNF post-install check. The r328 working tree passed local migrations, recovery, three OCI clients, Paramiko, browser workflows, signed sandbox retries and manual checks. Verify the Quality and packages run on the commit containing this checkpoint for the full results. See [test evidence](docs/validation/r328/RESULTS.md), [upgrade instructions](docs/OPERATIONS_R328_EN.md), [commercial sandbox](docs/COMMERCIAL_SANDBOX.md), [Italian manual](docs/OPERATIONS_R328_IT.md) and [backlog](docs/DEVELOPMENT_BACKLOG.json).
+
+Next validate independent host loss, network partitions, external writer exclusion, site restore, broader OCI interoperability and native package upgrade scenarios. Keep external environments and real payments untouched without explicit authorization. GitHub main remains authoritative.
+
+### Prior checkpoints
+
 ### Single-host validation · r327
 
 [All five CI jobs passed on c9daa7e](https://github.com/desalvo/packsphere/actions/runs/51571778828). The general suite passed 1,614 tests with 78.69% coverage. The five skipped cases passed in the dedicated integration job. Package tests covered a signed APT update, signed RPM metadata, installed API and CLI, and the Docker publisher tools.
@@ -9,7 +21,7 @@ The local lab verified that a synchronous enqueue waited during the WAL interrup
 [The extended run on dd521d4](https://github.com/desalvo/packsphere/actions/runs/51573239990) passed quality, PostgreSQL, S3, Docker and strict APT retrieval. Rocky Linux 10.2 installed a private signed RPM via DNF. Verification after installation failed without a diagnostic. The updated package includes a full EUPL copy under /opt/packsphere for clients that omit documentation. This workflow compares it against source and reports each verification stage. Check the latest workflow for the final outcome. The downloadable packages carry no lab signatures. No release, tag or deployment.
 
 
-## r327 · 2026-12-24 · Current checkpoint
+## r327 · 2026-12-24 · Previous checkpoint
 
 r327 adds cross-protocol quotas, transactional usage and publication recovery, optional integrated storage, readiness, stricter transport and packaging checks, and PostgreSQL/Garage labs. Single-host gates passed. Full CI and multi-host qualification remain separate.
 

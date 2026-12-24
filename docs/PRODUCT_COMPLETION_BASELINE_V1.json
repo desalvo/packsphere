@@ -1,14 +1,14 @@
 {
   "model_id": "global_scope_weighted_v1",
-  "as_of_revision": "0.1.0-r327",
+  "as_of_revision": "0.1.0-r328",
   "assessment_date": "2026-12-24",
-  "estimate_percent": 59.2,
+  "estimate_percent": 82.5,
   "estimate_interval_percent": [
-    51.7,
-    66.6
+    75.3,
+    88.9
   ],
   "raw_points": {
-    "earned": 114.85,
+    "earned": 160.0,
     "total": 194
   },
   "method": {
@@ -29,7 +29,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_core.py",
-      "limits": "Non include SSO generico, revoca anticipata delle sessioni o intero lifecycle utenti; B41."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non include SSO generico, revoca anticipata delle sessioni o intero lifecycle utenti; B41."
     },
     {
       "id": "C02",
@@ -38,7 +39,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_core.py; test_credentials.py",
-      "limits": "Non chiude gestione utenti/tenant; quota illimitata e lifecycle aperti B07/B22/B41."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non chiude gestione utenti/tenant; quota illimitata e lifecycle aperti B07/B22/B41."
     },
     {
       "id": "C03",
@@ -47,7 +49,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_credentials.py",
-      "limits": "Il controllo read sulle scritture CI resta difettoso: B01. Non dichiarare completata tutta l’autorizzazione."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Il controllo read sulle scritture CI resta difettoso: B01. Non dichiarare completata tutta l’autorizzazione."
     },
     {
       "id": "C04",
@@ -65,7 +68,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_core.py; test_limits_queue.py",
-      "limits": "Non chiude limite runtime OCI, metering o permessi CI: B01/B06/B09."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non chiude limite runtime OCI, metering o permessi CI: B01/B06/B09."
     },
     {
       "id": "C06",
@@ -74,7 +78,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_core.py",
-      "limits": "B10 parziale r305: metering dello streaming /files con ledger/outbox; DAV/OCI/repository, Range/HEAD e accuratezza in caso di disconnessione da completare."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "B10 parziale r305: metering dello streaming /files con ledger/outbox; DAV/OCI/repository, Range/HEAD e accuratezza in caso di disconnessione da completare."
     },
     {
       "id": "C07",
@@ -83,7 +88,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_storage_backends.py",
-      "limits": "S3 testato tramite contratti locali; provider reale non collaudato. OCI/repository restano POSIX: B19."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "S3 testato tramite contratti locali; provider reale non collaudato. OCI/repository restano POSIX: B19."
     },
     {
       "id": "C08",
@@ -92,7 +98,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_reservations.py; test_reservation_worker.py",
-      "limits": "Quote cross-protocollo/utente da completare B08; validazione concorrenza reale separata."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Quote cross-protocollo/utente da completare B08; validazione concorrenza reale separata."
     },
     {
       "id": "C09",
@@ -101,7 +108,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_repository_signing.py; test_repository_manifest_hardening.py",
-      "limits": "Primitive testate localmente; tool nel container, fencing rollback e client APT/DNF reali ancora aperti B03/B15/B36."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Primitive testate localmente; tool nel container, fencing rollback e client APT/DNF reali ancora aperti B03/B15/B36."
     },
     {
       "id": "C10",
@@ -119,7 +127,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_oci.py",
-      "limits": "Non è conformità OCI completa: limiti runtime, GC e interoperabilità B06/B20/B21."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non è conformità OCI completa: limiti runtime, GC e interoperabilità B06/B20/B21."
     },
     {
       "id": "C12",
@@ -128,7 +137,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_oci.py",
-      "limits": "Policy pubblica/privata testata; non chiude bug delle credenziali CI B01 né configurazione realm B37."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Policy pubblica/privata testata; non chiude bug delle credenziali CI B01 né configurazione realm B37."
     },
     {
       "id": "C13",
@@ -137,7 +147,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_oci_mirror_import.py",
-      "limits": "Blob limitati a 128 MiB; negoziazione auth e grandi layer sono B25/B26."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Blob limitati a 128 MiB; negoziazione auth e grandi layer sono B25/B26."
     },
     {
       "id": "C14",
@@ -146,7 +157,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_mirror.py; test_mirror_incremental.py; test_mirror_reconcile_r89.py",
-      "limits": "Suite locale; Compose, eseguibili esterni e collaudi live aperti B02/B03/B36."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Suite locale; Compose, eseguibili esterni e collaudi live aperti B02/B03/B36."
     },
     {
       "id": "C15",
@@ -155,7 +167,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_job_fencing.py; test_job_recovery.py",
-      "limits": "Contratto payload PostgreSQL e concorrenza globale B28/B29; HA non certificata B18."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Contratto payload PostgreSQL e concorrenza globale B28/B29; HA non certificata B18."
     },
     {
       "id": "C16",
@@ -164,7 +177,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_ledger.py; test_outbox.py; test_outbox_retries.py",
-      "limits": "r304: ledger/outbox automatici per upload file e CI con test locali; mancano upload OCI, download, storage byte-hours, publish jobs e prove reali B09-B12."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "r304: ledger/outbox automatici per upload file e CI con test locali; mancano upload OCI, download, storage byte-hours, publish jobs e prove reali B09-B12."
     },
     {
       "id": "C17",
@@ -173,7 +187,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_billing.py; test_billing_review.py; test_billing_draft_store.py",
-      "limits": "Non crea abbonamenti, addebiti o fatture fiscali B39/B40."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non crea abbonamenti, addebiti o fatture fiscali B39/B40."
     },
     {
       "id": "C18",
@@ -191,7 +206,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_audit.py; test_r236_audit_bundle.py",
-      "limits": "Non chiude copertura transazionale globale e mutazioni OCI/worker B14."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Non chiude copertura transazionale globale e mutazioni OCI/worker B14."
     },
     {
       "id": "C20",
@@ -200,7 +216,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "test_backups.py; test_r156_postgres_online_backup.py; test_r276_backup_publication_durability.py",
-      "limits": "Backup database non è backup dell’intero sistema; prove provider/PG reali e DR separati B17."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Backup database non è backup dell’intero sistema; prove provider/PG reali e DR separati B17."
     },
     {
       "id": "C21",
@@ -218,7 +235,8 @@
       "completion": 0.85,
       "basis": "Implemented and locally verified; system-wide/live acceptance not claimed",
       "evidence": "Suite globale r301; test dedicati S3 con client simulati",
-      "limits": "Contratti verificati localmente; restore e coerenza distribuita reali aperti B17."
+      "limits": "Per i limiti correnti consultare le verifiche B01–B41 e docs/validation/r328/RESULTS.md. La valutazione della capacità di base resta quella originale.",
+      "baseline_limits": "Contratti verificati localmente; restore e coerenza distribuita reali aperti B17."
     },
     {
       "id": "C23",
@@ -263,8 +281,8 @@
       "title": "Prerequisiti immagine container",
       "scope": "core",
       "weight": 3,
-      "completion": 0.55,
-      "basis": "Image includes the client tools and license. A container executable probe has been added to CI.",
+      "completion": 1,
+      "basis": "r327 CI 51574081812 built the image and verified its required APT, RPM, signing and PostgreSQL executables.",
       "acceptance": "Nell’immagine sono presenti e collaudati gli strumenti supportati, oppure le capacità non disponibili sono rilevate prima di accettare i job."
     },
     {
@@ -272,8 +290,8 @@
       "title": "Pacchetti DEB/RPM funzionanti",
       "scope": "core",
       "weight": 3,
-      "completion": 0.6,
-      "basis": "Native staging uses a private directory and relocates console scripts. Fresh install checks are in CI. Native Rocky validation is pending.",
+      "completion": 1,
+      "basis": "r327 CI 51574081812 passed installed API and CLI, signed APT retrieval and DNF installation with post-install checks in Rocky 10.2. Native host matrix remains B36.",
       "acceptance": "Installazione del pacchetto in ambiente pulito e avvio API/CLI senza sorgenti di sviluppo; contenuto opt incluso."
     },
     {
@@ -317,8 +335,8 @@
       "title": "Metering automatico degli upload",
       "scope": "core",
       "weight": 5,
-      "completion": 0.9,
-      "basis": "Transactional file, CI and OCI ledger/outbox with upload ownership, replay and crash recovery. External S3 orphan reclamation remains separate.",
+      "completion": 0.95,
+      "basis": "Upload events committed with metadata and outbox. Replacement, restoration and digest reuse covered by lifecycle regressions. Crash testing across providers remains limited.",
       "acceptance": "Upload file/CI/OCI producono eventi ledger e outbox idempotenti nella transazione corretta, senza doppio conteggio."
     },
     {
@@ -326,8 +344,8 @@
       "title": "Metering automatico dei download",
       "scope": "core",
       "weight": 5,
-      "completion": 0.85,
-      "basis": "ASGI send success counted for files, DAV, OCI, mirrors and snapshots with Range, HEAD and interrupted-send tests. Client receipt and process death before settlement are outside this boundary.",
+      "completion": 0.9,
+      "basis": "ASGI send, Range, HEAD and aborted responses plus SFTP reads. Measured bytes are application transfers. No socket acknowledgement claim.",
       "acceptance": "Conteggio del trasferimento reale, richieste Range/HEAD e trasferimenti interrotti, idempotenza e isolamento tenant testati.",
       "r322_evidence": "Mirror tenant/API and APT/RPM service download paths use metered repository streamer with Range/HEAD; local targeted regression. Socket delivery and remaining protocols not verified."
     },
@@ -354,8 +372,8 @@
       "title": "Statistiche e contabilizzazione storage unificate",
       "scope": "core",
       "weight": 3,
-      "completion": 0.85,
-      "basis": "Shared logical file and OCI inventory for usage, quotas and timing. Physical backend billing and untracked object drift remain open.",
+      "completion": 0.95,
+      "basis": "File, OCI and trash transitions adjust logical usage and integrated deltas. Trash, retained versions and backup media consume separate physical space.",
       "acceptance": "Statistiche, quote, ledger e dashboard concordano sulle famiglie di oggetti incluse e sulla deduplicazione."
     },
     {
@@ -363,8 +381,8 @@
       "title": "Audit globale delle operazioni",
       "scope": "core",
       "weight": 5,
-      "completion": 0.5,
-      "basis": "PostgreSQL intent/outcome correlation fits VARCHAR(36). HTTP and transactional OCI audit tests cover part of the mutation matrix.",
+      "completion": 0.8,
+      "basis": "HTTP intents and outcomes, OCI actor attribution, queue transitions, transactional mutations and explicit unmatched-intent review. Full crash matrix across all CLI and worker paths pending.",
       "acceptance": "Matrice di tutte le mutazioni API/OCI/worker; esito persistente e correlato, comportamento in caso di failure e incongruenze riconciliate."
     },
     {
@@ -372,8 +390,8 @@
       "title": "Copertura completa del writer fencing cooperativo",
       "scope": "core",
       "weight": 5,
-      "completion": 0.5,
-      "basis": "File and CI guards extend across staging, publication and DB commit. POSIX directory fsync and PostgreSQL blocked-write test. Other writer paths require review.",
+      "completion": 0.85,
+      "basis": "ASGI capture guard through final sends. Worker, SFTP and CLI guards cooperate via PostgreSQL. HTTP file, queue, OCI and admin contention verified. Verify external clients separately.",
       "acceptance": "Ogni mutazione rilevante mantiene il lock fino a commit/fsync, inclusi rollback e worker; configurazione coerente e test del blocco durante cattura."
     },
     {
@@ -382,7 +400,7 @@
       "scope": "infrastructure",
       "weight": 5,
       "completion": 0,
-      "basis": "Non realizzato dal software",
+      "basis": "External writer exclusion requires storage or infrastructure controls. No independent physical barrier exercised.",
       "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche."
     },
     {
@@ -390,8 +408,8 @@
       "title": "Drill DR distribuito completo",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.6,
-      "basis": "Restored a PostgreSQL dump, POSIX OCI and a Garage S3 artifact, including lost acknowledgement and two application reads. Single host, external fencing and site RPO/RTO still open.",
+      "completion": 0.65,
+      "basis": "Isolated PostgreSQL, POSIX OCI and Garage restore, simulated lost acknowledgement and blocked writes. Two objects recovered on one host. Site recovery unqualified.",
       "acceptance": "Drill su PostgreSQL+POSIX+S3 isolati, dati applicativi confrontati, gestione dei segreti controllata, failure injection e misure RPO/RTO."
     },
     {
@@ -399,8 +417,8 @@
       "title": "HA e failover multinodo",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.4,
-      "basis": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
+      "completion": 0.6,
+      "basis": "Optional HA wizard spreads API, queue and outbox with external PostgreSQL and shared POSIX storage. Single-host promotion passed. Host failure, partition and real Kubernetes scheduling remain open.",
       "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti."
     },
     {
@@ -409,7 +427,7 @@
       "scope": "extension",
       "weight": 5,
       "completion": 0,
-      "basis": "Limite architetturale dichiarato",
+      "basis": "Explicit hybrid architecture selected for this version. S3 for generic artifacts and backup, shared POSIX for repositories and OCI. No native S3 registry credit.",
       "acceptance": "Se incluso nel perimetro di prodotto: backend nativo e recovery coerenti; altrimenti mantenere esplicita l’architettura ibrida, senza dichiarare supporto totale S3."
     },
     {
@@ -417,8 +435,8 @@
       "title": "Conformità e interoperabilità OCI",
       "scope": "infrastructure",
       "weight": 4,
-      "completion": 0.3,
-      "basis": "Sottoinsieme implementato",
+      "completion": 0.65,
+      "basis": "Local HTTPS interoperability with ORAS 1.2.3, crane 0.20.3 and Skopeo 1.18.0. Docker, Podman, Apptainer and upstream conformance remain open.",
       "acceptance": "Matrice versionata Docker/Podman/ORAS/Apptainer, suite di conformità scelta e test reali; supporto dichiarato limitato ai risultati ottenuti."
     },
     {
@@ -426,8 +444,8 @@
       "title": "Lifecycle OCI e garbage collection",
       "scope": "core",
       "weight": 4,
-      "completion": 0.15,
-      "basis": "Non implementato come ciclo completo",
+      "completion": 0.95,
+      "basis": "Tenant catalog, referrers, delete by tag and digest, reachability, grace, preview, crash recovery and quota deltas. See tests/test_oci_lifecycle.py.",
       "acceptance": "Delete/retention/GC con reachability, grace period e aggiornamento quote/ledger, senza rimuovere blob in uso."
     },
     {
@@ -435,8 +453,8 @@
       "title": "Lifecycle dei file e dei tenant",
       "scope": "core",
       "weight": 3,
-      "completion": 0.3,
-      "basis": "Parziale",
+      "completion": 0.95,
+      "basis": "Conditional replacement, trash, restore, purge and retirement with audit and reference checks. PostgreSQL contention and Garage shared object tested. No destructive tenant purge.",
       "acceptance": "Definire le operazioni supportate e implementare cancellazione/retention/recupero quote e politica di sostituzione con autorizzazioni e audit."
     },
     {
@@ -444,8 +462,8 @@
       "title": "Mount virtuali OCI",
       "scope": "extension",
       "weight": 3,
-      "completion": 0,
-      "basis": "Non presenti",
+      "completion": 0.9,
+      "basis": "Read-only virtual tags, manifests and blobs with tenant and project controls in DAV/SFTP. Real SSH client and DAV protocol checks, no OS DAV mount matrix.",
       "acceptance": "Se confermato come requisito: namespace virtuale OCI in lettura, autorizzazioni e collaudi di mount."
     },
     {
@@ -453,8 +471,8 @@
       "title": "Gateway SFTP",
       "scope": "extension",
       "weight": 4,
-      "completion": 0,
-      "basis": "Non presente",
+      "completion": 1,
+      "basis": "Paramiko client exercised tenant-scoped read-only SFTP with separate credentials, rejected mutations and revocation during reads.",
       "acceptance": "Se confermato come requisito: gateway autenticato e tenant-scoped, con politica read/write e test di un client reale."
     },
     {
@@ -462,8 +480,8 @@
       "title": "Negoziazione autenticazione OCI remota",
       "scope": "extension",
       "weight": 3,
-      "completion": 0.2,
-      "basis": "Limitata al token fornito",
+      "completion": 0.95,
+      "basis": "Verified remote HTTPS Bearer challenge, explicit realm, repository pull scope, retry, token isolation and digest checks against a test registry.",
       "acceptance": "Se richiesto per registry terzi: challenge, scope/service, rinnovo, credential isolation e test su registry autenticato."
     },
     {
@@ -471,8 +489,8 @@
       "title": "Replica OCI con blob oltre 128 MiB",
       "scope": "extension",
       "weight": 3,
-      "completion": 0.1,
-      "basis": "Limite dichiarato, perimetro incoerente",
+      "completion": 1,
+      "basis": "Streamed and verified a 129 MiB HTTPS layer, with bounded size, configurable limit and integrity tests.",
       "acceptance": "Se i layer grandi sono richiesti: import streaming con limite configurabile e integrità; altrimenti rifiuto coerente in preflight prima del download."
     },
     {
@@ -480,8 +498,8 @@
       "title": "Migrazioni DB gestite",
       "scope": "core",
       "weight": 4,
-      "completion": 0.8,
-      "basis": "Read-only default plan, transaction lock, migration hashes and rollback tested on PostgreSQL from r326. Older source versions require separate paths.",
+      "completion": 0.95,
+      "basis": "PostgreSQL upgrade plan through 0016, history and drift, rollback on failure and concurrent apply on an isolated schema. Stop writers and verify backups first.",
       "acceptance": "Upgrade riproducibile da revisioni supportate, schema versionato, backup e test su PostgreSQL reale."
     },
     {
@@ -498,8 +516,8 @@
       "title": "Concorrenza globale delle operazioni costose",
       "scope": "core",
       "weight": 4,
-      "completion": 0.35,
-      "basis": "Concurrent PostgreSQL claimants and stale-token checks passed. Global admission coverage for all expensive paths is pending.",
+      "completion": 0.9,
+      "basis": "Direct administrative work and queue jobs share admission, durable status and leases. Cancellation for pending jobs only. Expired direct operations require review.",
       "acceptance": "Definire il perimetro del limite; tutte le operazioni incluse passano da admission coerente, con stato e cancellazione/timeout documentati."
     },
     {
@@ -507,8 +525,8 @@
       "title": "Completezza della GUI operativa",
       "scope": "core",
       "weight": 5,
-      "completion": 0.4,
-      "basis": "Parziale",
+      "completion": 0.9,
+      "basis": "13-page role-aware dashboard. Chromium exercised files, APT rollback, OCI, credentials, backups, audit, translations and simulated subscriptions. Restore stays on isolated CLI.",
       "acceptance": "Matrice API/CLI/GUI e flussi richiesti implementati con errori, progressi, autorizzazioni e verifiche browser."
     },
     {
@@ -525,8 +543,8 @@
       "title": "Traduzione completa IT/EN",
       "scope": "core",
       "weight": 3,
-      "completion": 0.4,
-      "basis": "Parziale",
+      "completion": 0.85,
+      "basis": "Persistent Italian and English UI, mobile and dark-mode exercises. No exhaustive verification of every tool diagnostic in both languages.",
       "acceptance": "Catalogo completo, messaggi dinamici inclusi, scelta persistente e verifica di tutti i flussi principali in entrambe le lingue."
     },
     {
@@ -534,8 +552,8 @@
       "title": "Readiness e osservabilità operativa",
       "scope": "core",
       "weight": 3,
-      "completion": 0.7,
-      "basis": "Separate liveness and bounded readiness with database, disk and S3. Missing dependency and timeout regressions passed. Broader metrics remain open.",
+      "completion": 0.95,
+      "basis": "Authenticated metrics, readiness, queue, audit and backup alerts with integrity checks. Real alert routing depends on monitoring configuration.",
       "acceptance": "Separare liveness/readiness, verificare dipendenze con timeout e rendere osservabili code, outbox, spazio, backup e failure."
     },
     {
@@ -543,8 +561,8 @@
       "title": "Documentazione e manuali completi",
       "scope": "core",
       "weight": 3,
-      "completion": 0.9,
-      "basis": "Twelve manuals regenerated. Localized sources, shared chapters, missing chapter failure and PDF heading checks. Independent content review still needed.",
+      "completion": 1,
+      "basis": "Twelve rebuilt and verified manuals, localized operations and upgrade chapters, current handoff and validation matrix.",
       "acceptance": "Resolver sorgenti corretto per lingua, nessuna omissione silenziosa, manifest capitoli verificato e stato corrente consolidato."
     },
     {
@@ -561,8 +579,8 @@
       "title": "Validazione release e piattaforme",
       "scope": "infrastructure",
       "weight": 5,
-      "completion": 0.25,
-      "basis": "Wheel and sdist built. Installed wheel health and readiness checked outside checkout. Native platform, upgrade and client matrix incomplete.",
+      "completion": 0.65,
+      "basis": "r327 CI 51574081812 verified APT retrieval, signed lab DNF installation on Rocky 10.2, Docker tools and package smoke. No native upgrade fleet or production signing.",
       "acceptance": "Test di installazione/upgrade, firma e accesso client reali su piattaforme dichiarate; artefatti e report riproducibili."
     },
     {
@@ -570,8 +588,8 @@
       "title": "URL pubblico e challenge OCI nel deployment",
       "scope": "core",
       "weight": 3,
-      "completion": 0.65,
-      "basis": "r319 aligns stale distributed Kubernetes/cronjob image tags with release revision; deployment live verification outstanding",
+      "completion": 1,
+      "basis": "Configured HTTPS realm tested against three real OCI clients on loopback with a test CA, including Host override and private access.",
       "acceptance": "Host pubblico HTTPS propagato e validato; un client esterno riceve il realm del server effettivo e completa login/pull."
     },
     {
@@ -588,8 +606,8 @@
       "title": "Abbonamenti e pagamenti effettivi",
       "scope": "commercial",
       "weight": 5,
-      "completion": 0,
-      "basis": "Non implementati",
+      "completion": 0.7,
+      "basis": "Authorized sandbox scope implemented. Simulated subscriptions, failed renewal and refund, signed ordered callbacks, durable duplicate suppression and reconciliation. No external provider or live settlement.",
       "acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati."
     },
     {
@@ -597,8 +615,8 @@
       "title": "Emissione di documenti fiscali",
       "scope": "commercial",
       "weight": 5,
-      "completion": 0,
-      "basis": "Non implementata",
+      "completion": 0.45,
+      "basis": "Isolated invoice preview and simulated acceptance or rejection. NON_FISCAL only. Fiscal requirements, submission and live credentials are explicitly outside this cycle.",
       "acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti."
     },
     {
@@ -606,15 +624,15 @@
       "title": "Lifecycle utenti e membership",
       "scope": "core",
       "weight": 4,
-      "completion": 0.35,
-      "basis": "Parziale",
+      "completion": 1,
+      "basis": "Deactivation, reactivation, tombstone, role changes, session revocation and active owner checks. User, OCI, CI, SFTP and DAV authorization covered.",
       "acceptance": "Gestione delle operazioni di amministrazione richieste, revoca accessi e sessioni secondo politica esplicita, controllo degli owner rimasti e test di autorizzazione."
     }
   ],
   "verification": {
-    "full_suite_latest": "See docs/validation/r327/RESULTS.md and the CI run of the commit being evaluated.",
+    "full_suite_latest": "r327 CI 51574081812 passed. Check the workflow on this r328 commit for its complete results.",
     "ruff_latest": "r327 Ruff 0.17.8 zero findings",
-    "real_world_tests": "PostgreSQL 16.2, Garage 2.1, Chromium 158, Compose 2.26.1, single host",
+    "real_world_tests": "Local PostgreSQL, Garage, SSH, Chromium, HTTPS registry clients, OCI transfer. One host only. See docs/validation/r328/RESULTS.md.",
     "r315": "10 targeted tests passed; no full suite, Ruff, real PG/S3/HA/DR testing",
     "r325": "42 selected local tests passed; changed-module Ruff passed; global Ruff 1767 findings; no full-suite or live PG/S3/HA/DR run."
   },
@@ -627,5 +645,6 @@
   "r321_note": "B10 WebDAV downloads metered with Range/HEAD regression. Socket delivery and mirror remain open; selective tests only.",
   "r322_note": "B10 mirror path GET/HEAD/Range metering verified locally; real socket delivery unverified.",
   "r325_note": "B11 +1.00 weighted point (4*(0.80-0.55)), weights and denominator unchanged; local managed sampling workflow implemented, infrastructure/exact temporal accounting not certified.",
-  "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features."
+  "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features.",
+  "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit."
 }

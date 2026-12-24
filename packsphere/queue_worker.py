@@ -146,168 +146,183 @@ def main():
     last_prune = 0.0
     last_schedule = 0.0
     while not shutdown_event.is_set():
-        if time.monotonic() - last_schedule > 60:
-            try:
-                with factory() as scheduler_session:
-                    enqueue_due(scheduler_session, settings.storage_root)
-            except Exception:
-                logging.exception("OCI replica periodic scheduling failed")
-            last_schedule = time.monotonic()
-        if time.monotonic() - last_prune > 86400:
-            try:
-                prune_reports(settings.storage_root, older_than_days=30)
-            except (OSError, ValueError):
-                logging.exception("Mirror diagnostics retention failed")
-            last_prune = time.monotonic()
-        if shutdown_event.is_set():
-            break
-        with factory() as db:
-            job = claim(db, settings.max_concurrent_jobs)
-        if job:
-            stop_heartbeat = threading.Event()
-            heartbeat_lost = threading.Event()
+        from .writer_fencing import WriterFenceBusy, coordinated_writer_lock
 
-            def heartbeat():
-                while not stop_heartbeat.wait(60):
+        barrier = (
+            coordinated_writer_lock(engine, recovery_fence_resource)
+            if recovery_fence_resource is not None
+            else nullcontext(lambda: None)
+        )
+        try:
+            with barrier:
+                if time.monotonic() - last_schedule > 60:
                     try:
-                        with factory() as session:
-                            if not renew(session, job.id, token=job.lease_token):
-                                heartbeat_lost.set()
-                                return
+                        with factory() as scheduler_session:
+                            enqueue_due(scheduler_session, settings.storage_root)
                     except Exception:
-                        heartbeat_lost.set()
-                        logging.exception("Job %s heartbeat lost", job.id)
-                        return
+                        logging.exception("OCI replica periodic scheduling failed")
+                    last_schedule = time.monotonic()
+                if time.monotonic() - last_prune > 86400:
+                    try:
+                        prune_reports(settings.storage_root, older_than_days=30)
+                    except (OSError, ValueError):
+                        logging.exception("Mirror diagnostics retention failed")
+                    last_prune = time.monotonic()
+                if shutdown_event.is_set():
+                    break
+                with factory() as db:
+                    job = claim(db, settings.max_concurrent_jobs)
+                if job:
+                    stop_heartbeat = threading.Event()
+                    heartbeat_lost = threading.Event()
 
-            thread = threading.Thread(target=heartbeat, daemon=True)
-            thread.start()
-            try:
-                if job.kind == "backup":
-                    run_queued_backup(
-                        settings,
-                        factory,
-                        **(
-                            {"engine": engine, "fencing_resource": recovery_fence_resource}
-                            if recovery_fence_resource is not None
-                            else {}
-                        ),
-                    )
-                elif job.kind == "mirror":
-                    root = Path(settings.storage_root) / "mirrors"
-                    definitions = load_config(root / "admin-mirrors.json")["mirrors"]
-                    payload = json.loads(job.payload)
-                    entry = next((m for m in definitions if m["name"] == payload.get("name")), None)
-                    if entry is None:
-                        raise ValueError("Mirror configuration no longer exists")
+                    def heartbeat():
+                        while not stop_heartbeat.wait(60):
+                            try:
+                                with factory() as session:
+                                    if not renew(session, job.id, token=job.lease_token):
+                                        heartbeat_lost.set()
+                                        return
+                            except Exception:
+                                heartbeat_lost.set()
+                                logging.exception("Job %s heartbeat lost", job.id)
+                                return
 
-                    def on_progress(update):
-                        write_report(
-                            settings.storage_root,
-                            job.id,
-                            {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
-                        )
+                    thread = threading.Thread(target=heartbeat, daemon=True)
+                    thread.start()
+                    try:
+                        if job.kind == "backup":
+                            run_queued_backup(
+                                settings,
+                                factory,
+                                **(
+                                    {"engine": engine, "fencing_resource": recovery_fence_resource}
+                                    if recovery_fence_resource is not None
+                                    else {}
+                                ),
+                            )
+                        elif job.kind == "mirror":
+                            root = Path(settings.storage_root) / "mirrors"
+                            definitions = load_config(root / "admin-mirrors.json")["mirrors"]
+                            payload = json.loads(job.payload)
+                            entry = next((m for m in definitions if m["name"] == payload.get("name")), None)
+                            if entry is None:
+                                raise ValueError("Mirror configuration no longer exists")
 
-                    on_progress({"event": "started", "files": 0, "bytes_downloaded": 0})
+                            def on_progress(update):
+                                write_report(
+                                    settings.storage_root,
+                                    job.id,
+                                    {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
+                                )
 
-                    def pre_publish():
-                        if heartbeat_lost.is_set():
-                            return False
-                        lock_guard()
-                        return lease_publication_guard(factory, job.id, job.lease_token, heartbeat_lost)
+                            on_progress({"event": "started", "files": 0, "bytes_downloaded": 0})
 
-                    with distributed_mirror_lock(engine, entry["name"]) as lock_guard:
-                        result = run_mirror(
-                            entry,
-                            root,
-                            dry_run=payload.get("dry_run", True),
-                            progress=on_progress,
-                            pre_publish=pre_publish,
-                            publication_barrier=lambda: mirror_publication_barrier(
-                                factory, job.id, job.lease_token, entry["name"]
-                            ),
-                            **(
-                                {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
-                                if recovery_fence_resource is not None
-                                else {}
-                            ),
-                        )
-                    if heartbeat_lost.is_set():
-                        raise RuntimeError("Mirror job heartbeat was lost")
-                    on_progress(
-                        {
-                            "event": "transfer_finished_pending_commit",
-                            "status": "running",
-                            "files": result["files"],
-                            "bytes_downloaded": result["bytes"],
-                        }
-                    )
-                    logging.info("Mirror job %s finished: %s", job.id, json.dumps(result))
-                elif job.kind == "oci_replica":
-                    payload = json.loads(job.payload)
-                    name = payload["name"]
-                    # Scheduled jobs always require a valid binding. Missing or
-                    # malformed digests must never downgrade to manual semantics.
-                    expected_digest = None
-                    if payload.get("scheduled") is True:
-                        import re
+                            def pre_publish():
+                                if heartbeat_lost.is_set():
+                                    return False
+                                lock_guard()
+                                return lease_publication_guard(factory, job.id, job.lease_token, heartbeat_lost)
 
-                        expected_digest = payload.get("definition_sha256")
-                        if (
-                            not isinstance(expected_digest, str)
-                            or re.fullmatch(r"[0-9a-f]{64}", expected_digest) is None
-                        ):
-                            raise ValueError("Scheduled OCI replica job lacks a valid definition digest")
-
-                    def report(update):
-                        write_report(
-                            settings.storage_root,
-                            job.id,
-                            {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
-                        )
-
-                    with distributed_mirror_lock(engine, "oci-" + name) as lock_guard:
-                        lock_guard()
-
-                        def publication_guard():
+                            with distributed_mirror_lock(engine, entry["name"]) as lock_guard:
+                                result = run_mirror(
+                                    entry,
+                                    root,
+                                    dry_run=payload.get("dry_run", True),
+                                    progress=on_progress,
+                                    pre_publish=pre_publish,
+                                    publication_barrier=lambda: mirror_publication_barrier(
+                                        factory, job.id, job.lease_token, entry["name"]
+                                    ),
+                                    **(
+                                        {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
+                                        if recovery_fence_resource is not None
+                                        else {}
+                                    ),
+                                )
                             if heartbeat_lost.is_set():
-                                raise RuntimeError("OCI replica job heartbeat lost before publication")
-                            lock_guard()
-                            lease_publication_guard(factory, job.id, job.lease_token, heartbeat_lost)
+                                raise RuntimeError("Mirror job heartbeat was lost")
+                            on_progress(
+                                {
+                                    "event": "transfer_finished_pending_commit",
+                                    "status": "running",
+                                    "files": result["files"],
+                                    "bytes_downloaded": result["bytes"],
+                                }
+                            )
+                            logging.info("Mirror job %s finished: %s", job.id, json.dumps(result))
+                        elif job.kind == "oci_replica":
+                            payload = json.loads(job.payload)
+                            name = payload["name"]
+                            # Scheduled jobs always require a valid binding. Missing or
+                            # malformed digests must never downgrade to manual semantics.
+                            expected_digest = None
+                            if payload.get("scheduled") is True:
+                                import re
 
-                        result = replicate(
-                            settings.storage_root,
-                            name,
-                            dry_run=payload.get("dry_run", False),
-                            report=report,
-                            publication_guard=publication_guard,
-                            expected_definition_digest=expected_digest,
-                            **(
-                                {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
-                                if recovery_fence_resource is not None
-                                else {}
-                            ),
-                        )
-                    if heartbeat_lost.is_set():
-                        raise RuntimeError("OCI job heartbeat was lost")
-                    report(
-                        {
-                            "event": "transfer_finished_pending_commit",
-                            "status": "running",
-                            "bytes_downloaded": result.get("bytes_downloaded", 0),
-                        }
-                    )
-                else:
-                    raise ValueError("Unsupported job kind")
-            except Exception:
-                logging.exception("Job %s failed", job.id)
-                healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
-                complete_and_report(factory, settings.storage_root, job, success=False, heartbeat_lost=not healthy)
-            else:
-                healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
-                if not complete_and_report(
-                    factory, settings.storage_root, job, success=healthy, heartbeat_lost=not healthy
-                ):
-                    logging.error("Job %s did not reach a confirmed successful terminal state", job.id)
+                                expected_digest = payload.get("definition_sha256")
+                                if (
+                                    not isinstance(expected_digest, str)
+                                    or re.fullmatch(r"[0-9a-f]{64}", expected_digest) is None
+                                ):
+                                    raise ValueError("Scheduled OCI replica job lacks a valid definition digest")
+
+                            def report(update):
+                                write_report(
+                                    settings.storage_root,
+                                    job.id,
+                                    {"status": "running", **update, "updated_at": datetime.now(timezone.utc).isoformat()},
+                                )
+
+                            with distributed_mirror_lock(engine, "oci-" + name) as lock_guard:
+                                lock_guard()
+
+                                def publication_guard():
+                                    if heartbeat_lost.is_set():
+                                        raise RuntimeError("OCI replica job heartbeat lost before publication")
+                                    lock_guard()
+                                    lease_publication_guard(factory, job.id, job.lease_token, heartbeat_lost)
+
+                                result = replicate(
+                                    settings.storage_root,
+                                    name,
+                                    dry_run=payload.get("dry_run", False),
+                                    report=report,
+                                    publication_guard=publication_guard,
+                                    expected_definition_digest=expected_digest,
+                                    **(
+                                        {"fencing_engine": engine, "fencing_resource": recovery_fence_resource}
+                                        if recovery_fence_resource is not None
+                                        else {}
+                                    ),
+                                )
+                            if heartbeat_lost.is_set():
+                                raise RuntimeError("OCI job heartbeat was lost")
+                            report(
+                                {
+                                    "event": "transfer_finished_pending_commit",
+                                    "status": "running",
+                                    "bytes_downloaded": result.get("bytes_downloaded", 0),
+                                }
+                            )
+                        else:
+                            raise ValueError("Unsupported job kind")
+                    except Exception:
+                        logging.exception("Job %s failed", job.id)
+                        healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
+                        complete_and_report(factory, settings.storage_root, job, success=False, heartbeat_lost=not healthy)
+                    else:
+                        healthy = stop_job_heartbeat(stop_heartbeat, thread, heartbeat_lost)
+                        if not complete_and_report(
+                            factory, settings.storage_root, job, success=healthy, heartbeat_lost=not healthy
+                        ):
+                            logging.error("Job %s did not reach a confirmed successful terminal state", job.id)
+        except WriterFenceBusy:
+            if args.once:
+                raise
+            logging.info("Recovery capture active, queue admission suspended")
+            shutdown_event.wait(args.interval)
+            continue
         if not should_continue(shutdown_event=shutdown_event, once=args.once):
             return
         if not job:

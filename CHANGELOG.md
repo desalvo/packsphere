@@ -1,3 +1,11 @@
+## PackSphere 0.1.0-r328 · 24 December 2026
+
+**Early channel.** r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.
+
+Review [upgrade steps](docs/OPERATIONS_R328_EN.md), [console workflows](docs/UI_FEATURES_EN.md), [storage rules](docs/FILE_LIFECYCLE.md), [registry support](docs/OCI_LIFECYCLE.md), [sandbox contract](docs/COMMERCIAL_SANDBOX.md) and [validation](docs/validation/r328/RESULTS.md). Before upgrading r327, stop writers and verify the backup. Set PACKSPHERE_DATABASE_URL. Review `python scripts/migrate_postgres.py` and add `--apply` to install migrations 0014–0016. Check that the plan is empty before restarting all services at the same revision.
+
+The commercial lab uses simulated EUR amounts and NON_FISCAL documents only. No live payments, outgoing callbacks or fiscal submission. S3 covers generic files and backups. OCI and repositories require POSIX. Multi-host failure, direct writer fencing and full registry conformance remain unqualified. Earlier entries below preserve prior checkpoints.
+
 ## PackSphere 0.1.0-r327 · 24 December 2026
 
 **Early channel.** Review [upgrade and readiness](docs/OPERATIONS_R327_EN.md), [quota attribution](docs/QUOTA_ACCOUNTING_EN.md), [metering and recovery](docs/METERING.md) and [validation evidence](docs/validation/r327/RESULTS.md). Use a verified database backup and stop writers before the PostgreSQL r326 upgrade. With PACKSPHERE_DATABASE_URL set, run `python scripts/migrate_postgres.py` to preview and add `--apply` to apply migrations 0011–0013 together. Check the plan again before restarting. The default storage sampler remains approximate. Integrated byte-hours require opt-in.

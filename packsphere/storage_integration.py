@@ -1,4 +1,4 @@
-"""Opt-in integration of append-only logical occupancy for complete UTC hours.
+"""Opt-in integration of managed logical occupancy for complete UTC hours.
 
 Start at the next UTC boundary, with a physical/logical baseline and no
 retrospective extrapolation. Each upload's DB observation and ledger pair
@@ -12,15 +12,37 @@ from pathlib import Path
 
 from sqlalchemy import func, select
 
-from .db import LedgerEvent, StorageClock, StorageDelta, Tenant
+from .db import LedgerEvent, RetiredTenant, StorageClock, StorageDelta, Tenant
 from .jobqueue import aware_utc, lease_now
 from .reservations import lock_tenant
 from .storage_metering import storage_bytes
 from .usage_metering import record
+from .writer_fencing import guard_transaction
 
 _HOUR = timedelta(hours=1)
 _US = timedelta(microseconds=1)
 _HOUR_US = _HOUR // _US
+
+
+def record_change(db, tenant_id, key, delta):
+    """Stage a signed logical byte change under the caller's tenant lock.
+
+    The caller must commit its business mutation and this change together and
+    provide replay protection after the worker consumes the delta.
+    """
+    if type(tenant_id) is not int or tenant_id <= 0 or type(delta) is not int or abs(delta) >= 2**63:
+        raise ValueError("Invalid storage change")
+    if not isinstance(key, str) or not 1 <= len(key) <= 143:
+        raise ValueError("Invalid storage change key")
+    if delta == 0 or db.get(StorageClock, tenant_id, with_for_update=True) is None:
+        return False
+    existing = db.get(StorageDelta, key)
+    if existing is not None:
+        if (existing.tenant_id, existing.byte_count) != (tenant_id, delta):
+            raise ValueError("Storage change identity collision")
+        return False
+    db.add(StorageDelta(event_key=key, tenant_id=tenant_id, observed_at=lease_now(db), byte_count=delta))
+    return True
 
 
 def _hour(db):
@@ -28,9 +50,17 @@ def _hour(db):
 
 
 def _integrate(db, root, tenant_id, *, dry_run, max_hours):
+    guard_transaction(db, dry_run=dry_run)
     lock_tenant(db, tenant_id)
     clock = db.get(StorageClock, tenant_id, with_for_update=not dry_run)
     now = _hour(db)
+    retired = db.get(RetiredTenant, tenant_id)
+    if retired is not None:
+        if clock is None:
+            return 0, 0, 0
+        # Settle the last partial occupancy period once the UTC hour closes.
+        end = aware_utc(retired.retired_at).replace(minute=0, second=0, microsecond=0) + _HOUR
+        now = min(now, end)
     if clock is None:
         baseline = storage_bytes(db, root, tenant_id)
         if not dry_run:
@@ -54,9 +84,11 @@ def _integrate(db, root, tenant_id, *, dry_run, max_hours):
         if dry_run and index:
             # Preview leaves old deltas in place, so skip already simulated hours.
             changes = changes.where(StorageDelta.observed_at >= cursor)
+        # Multiple signed changes can share a timestamp. Apply additions first.
+        changes = changes.order_by(StorageDelta.observed_at, StorageDelta.byte_count.desc(), StorageDelta.event_key)
         for delta in db.scalars(changes.execution_options(yield_per=256)):
-            if delta.byte_count < 0:
-                raise ValueError("Unexpected negative upload size")
+            if count + delta.byte_count < 0:
+                raise ValueError("Storage changes yield negative occupancy")
             # A change made in the enrollment hour contributes the whole first
             # complete hour. A change at stop belongs only to the next hour.
             duration = stop - max(cursor, aware_utc(delta.observed_at))

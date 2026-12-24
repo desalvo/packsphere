@@ -59,6 +59,21 @@ jobs:
         run: >-
           python -m pytest -q tests/test_postgres_release.py tests/test_quota_postgres.py
           tests/test_publish_metering_recovery.py tests/test_storage_integration.py
+          tests/test_file_lifecycle.py tests/test_worker_capture.py tests/test_commercial_sandbox.py
+      - name: Verify the registry with a pinned ORAS client and a 129 MiB HTTPS transfer
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 'https://github.com/oras-project/oras/releases/download/v1.2.3/oras_1.2.3_linux_amd64.tar.gz' -o "$RUNNER_TEMP/oras.tgz"
+          echo "b4efc97a91f471f323f193ea4b4d63d8ff443ca3aab514151a30751330852827  $RUNNER_TEMP/oras.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/oras.tgz" -C "$RUNNER_TEMP" oras
+          curl -fsSL --retry 3 'https://github.com/google/go-containerregistry/releases/download/v0.20.3/go-containerregistry_Linux_x86_64.tar.gz' -o "$RUNNER_TEMP/crane.tgz"
+          echo "36c67a932f489b3f2724b64af90b599a8ef2aa7b004872597373c0ad694dc059  $RUNNER_TEMP/crane.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/crane.tgz" -C "$RUNNER_TEMP" crane
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+          export PACKSPHERE_TEST_SKOPEO=/usr/bin/skopeo
+          export PACKSPHERE_TEST_CRANE="$RUNNER_TEMP/crane"
+          PACKSPHERE_TEST_ORAS="$RUNNER_TEMP/oras" PACKSPHERE_TEST_LARGE_LAYER=1 python -m pytest -q tests/test_oci_oras.py tests/test_oci_tls_transfer.py
       - name: Prove lease recovery on a disposable synchronous PostgreSQL pair
         run: |
           sudo apt-get update
@@ -75,9 +90,33 @@ jobs:
           chmod 700 garage
           export PATH="$RUNNER_TEMP:$PATH"
           cd "$GITHUB_WORKSPACE"
+          bash tests/lab/garage.sh python -m pytest -q tests/test_file_lifecycle.py -k shared_digest
           bash tests/lab/garage.sh python -m pytest -q -s tests/test_live_recovery.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -e '.[dev]' playwright
+      - name: Exercise bilingual admin, reader, registry, APT and sandbox workflows
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y apt-utils
+          export PACKSPHERE_TEST_CHROMIUM="$(command -v google-chrome)"
+          test -x "$PACKSPHERE_TEST_CHROMIUM"
+          mkdir -p "$RUNNER_TEMP/fixture/DEBIAN"
+          printf '%s\n' 'Package: packsphere-browser-demo' 'Version: 1.0' 'Architecture: amd64' \
+            'Maintainer: Test <demo@example.invalid>' 'Description: Offline disposable browser fixture' \
+            > "$RUNNER_TEMP/fixture/DEBIAN/control"
+          export PACKSPHERE_TEST_DEB="$RUNNER_TEMP/fixture.deb"
+          dpkg-deb --build --root-owner-group "$RUNNER_TEMP/fixture" "$PACKSPHERE_TEST_DEB"
+          python -m pytest -q tests/browser_dashboard.py
+          python -m pytest -q tests/browser_mirror_report.py
   packages:
-    needs: [quality, postgres]
+    needs: [quality, postgres, browser]
     strategy:
       matrix:
         include:
@@ -113,7 +152,7 @@ jobs:
           name: packsphere-${{ matrix.format }}
           path: dist/*.${{ matrix.format }}
   docker:
-    needs: [quality, postgres]
+    needs: [quality, postgres, browser]
     runs-on: ubuntu-latest
     permissions: {contents: read, packages: write}
     steps:
@@ -148,9 +187,9 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: |
           docker run --rm --entrypoint sh ghcr.io/${{ github.repository }}:${{ steps.version.outputs.release }} -ec '
-            for tool in pg_dump pg_restore rsync scp gpg apt-ftparchive dpkg-deb dpkg-scanpackages rpm rpmkeys createrepo_c packsphere; do
+            for tool in pg_dump pg_restore rsync scp gpg apt-ftparchive dpkg-deb dpkg-scanpackages rpm rpmkeys createrepo_c packsphere packsphere-sftp; do
               command -v "$tool"
             done
             test -s /opt/packsphere/LICENSE
-            python -c "import boto3, packsphere"
+            python -c "import boto3, packsphere, paramiko"
           '

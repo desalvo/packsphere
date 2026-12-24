@@ -20,8 +20,9 @@ from sqlalchemy.orm import Session
 
 from .db import PublicationIntent, Artifact, make_engine, session_factory
 from .config import Settings
-from .oci_metering_key import oci_upload_key
+from .oci_metering_key import journal_upload_key
 from .usage_metering import record
+from .writer_fencing import guard_transaction
 
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 REPOSITORY = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*\Z")
@@ -254,7 +255,7 @@ def recover_verified_artifacts(
 
 def finish_oci(session, intent):
     """Finalize a verified blob and usage pair in the caller's single transaction."""
-    event_key = oci_upload_key(intent.tenant_id, intent.repository, intent.digest)
+    event_key = journal_upload_key(session, intent)
     if intent.state == "prepared":
         change_state(session, intent.tenant_id, intent.id, "stored")
     change_state(session, intent.tenant_id, intent.id, "committed")
@@ -374,6 +375,7 @@ def main(argv=None):
         p.error("POSIX-only recovery report")
     factory = session_factory(make_engine(settings))
     with factory() as session:
+        guard_transaction(session, dry_run=not args.apply_verified or args.dry_run)
         if args.apply_verified or args.dry_run or args.oci:
             report = (recover_verified_oci if args.oci else recover_verified_artifacts)(
                 session,

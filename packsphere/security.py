@@ -5,10 +5,10 @@ from argon2 import PasswordHasher
 passwords = PasswordHasher()
 
 
-def encode_token(secret, user_id, minutes):
+def encode_token(secret, user_id, minutes, *, epoch=0):
     now = datetime.now(timezone.utc)
     return jwt.encode(
-        {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=minutes), "iss": "packsphere"},
+        {"sub": str(user_id), "epoch": epoch, "iat": now, "exp": now + timedelta(minutes=minutes), "iss": "packsphere"},
         secret,
         algorithm="HS256",
     )

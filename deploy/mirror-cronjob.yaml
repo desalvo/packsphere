@@ -14,7 +14,8 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: mirror
-              image: desalvo/packsphere:0.1.0-r327
+              image: ghcr.io/desalvo/packsphere:0.1.0-r328
+              envFrom: [{secretRef: {name: packsphere-env}}]
               command: ["packsphere-mirror", "--config", "/etc/packsphere/mirrors.json", "--root", "/var/lib/packsphere/mirrors", "--once"]
               volumeMounts:
                 - name: config
@@ -28,4 +29,4 @@ spec:
                 secretName: packsphere-mirror-config
             - name: artifact-data
               persistentVolumeClaim:
-                claimName: packsphere-artifacts
+                claimName: packsphere-data

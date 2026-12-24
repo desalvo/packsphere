@@ -17,6 +17,7 @@ from pathlib import Path
 from .config import Settings
 from .db import make_engine, session_factory
 from .publication_journal import recover_verified_artifacts, recover_verified_oci
+from .writer_fencing import WriterFenceBusy, guard_transaction
 
 
 def sweep(
@@ -77,6 +78,7 @@ def sweep(
     # failure in either verifier must never commit only half of the sweep.
     with factory() as session:
         try:
+            guard_transaction(session, dry_run=dry_run)
             for name, fn in families:
                 budget = budgets[name]
                 if budget == 0:
@@ -112,7 +114,14 @@ def run_periodic(
         raise ValueError("Invalid publication recovery interval")
     stop_event = stop_event if stop_event is not None else threading.Event()
     while not stop_event.is_set():
-        result = sweep(factory, root, **options)
+        try:
+            result = sweep(factory, root, **options)
+        except WriterFenceBusy:
+            if once:
+                raise
+            logging.info("Publication recovery deferred during coordinated capture")
+            stop_event.wait(min(30, interval_seconds))
+            continue
         if on_report is not None:
             on_report(result)
         if once:

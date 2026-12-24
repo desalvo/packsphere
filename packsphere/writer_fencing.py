@@ -7,6 +7,7 @@ cannot stop direct S3, POSIX or database writes from non-participating actors.
 """
 
 from contextlib import contextmanager
+import os
 
 from sqlalchemy import text
 
@@ -99,3 +100,47 @@ def coordinated_writer_lock(engine, resource):
                     finally:
                         connection.invalidate()
                     raise
+
+
+def guard_transaction(db, *, dry_run=False):
+    """Fence one SQL-only worker transaction, including its commit or rollback.
+
+    Use the *same* connection as the protected writes. Session-level barriers
+    are still necessary for non-database side effects such as deleting a file.
+    """
+    resource = os.environ.get("PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE")
+    if resource is None or dry_run:
+        return
+    key = writer_lock_key(resource)
+    with db.no_autoflush:
+        connection = db.connection()
+        if connection.dialect.name != "postgresql" or getattr(
+            connection.connection.driver_connection, "autocommit", False
+        ):
+            raise ValueError("Worker transaction fencing requires transactional PostgreSQL")
+        acquired = connection.scalar(
+            text("SELECT pg_try_advisory_xact_lock_shared(CAST(:key AS BIGINT))"), {"key": key}
+        )
+        if acquired is not True:
+            raise WriterFenceBusy("A coordinated capture is active for this resource")
+
+
+@contextmanager
+def configured_writer(*, settings=None, dry_run=False):
+    """Protect one filesystem mutation pass, disposing the separate lock session."""
+    resource = os.environ.get("PACKSPHERE_RECOVERY_WRITER_FENCING_RESOURCE")
+    if resource is None or dry_run:
+        yield lambda: None
+        return
+    writer_lock_key(resource)
+    from .config import Settings
+    from .db import make_engine
+
+    engine = make_engine(settings if settings is not None else Settings())
+    try:
+        if engine.dialect.name != "postgresql":
+            raise ValueError("Worker fencing requires PostgreSQL")
+        with coordinated_writer_lock(engine, resource) as verify:
+            yield verify
+    finally:
+        engine.dispose()

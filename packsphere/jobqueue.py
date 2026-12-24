@@ -5,6 +5,7 @@ import secrets
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import select, func, text
 from .db import GlobalJob, ServerOption
+from .audit import append_in_business_transaction
 
 DEFAULT_LEASE_SECONDS = 3600
 MAX_ATTEMPTS = 3
@@ -92,6 +93,17 @@ def enqueue(db, kind, payload, owner_id=None):
         raise
 
 
+def job_event(db, job, action, status):
+    append_in_business_transaction(
+        db,
+        actor_id=None,
+        resource=f"/queue/{job.id}/attempt/{job.attempts}",
+        action="queue." + action,
+        method="POST",
+        status_code=status,
+    )
+
+
 def recover_expired(db, now=None):
     """Recover abandoned work while holding the admission lock in claim()."""
     now = now if now is not None else lease_now(db)
@@ -103,8 +115,9 @@ def recover_expired(db, now=None):
         )
     )
     for job in stale:
-        job.status = "failed" if job.attempts >= MAX_ATTEMPTS else "queued"
+        job.status = "failed" if job.attempts >= MAX_ATTEMPTS or job.kind.startswith("direct.") else "queued"
         job.last_error = "Worker lease expired"
+        job_event(db, job, "expired", 503)
         job.lease_until = None
         job.lease_token = None
         if job.status == "failed":
@@ -117,6 +130,13 @@ def recover_expired(db, now=None):
     return len(stale)
 
 
+def admission_lock(db):
+    if db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(78345721)"))
+    elif db.bind.dialect.name == "sqlite":
+        db.execute(text("UPDATE global_jobs SET status=status WHERE 0"))
+
+
 def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
     try:
         validate_lease_seconds(lease_seconds)
@@ -125,8 +145,7 @@ def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
         except ValueError:
             db.rollback()
             raise
-        if db.bind.dialect.name == "postgresql":
-            db.execute(text("SELECT pg_advisory_xact_lock(78345721)"))
+        admission_lock(db)
         admission_now = lease_now(db)
         recover_expired(db, now=admission_now)
         option = db.get(ServerOption, "max_concurrent_jobs")
@@ -164,6 +183,7 @@ def claim(db, default_concurrency=4, lease_seconds=DEFAULT_LEASE_SECONDS):
             job.finished_at = None
             job.lease_until = claimed_at + timedelta(seconds=lease_seconds)
             job.attempts = (job.attempts or 0) + 1
+            job_event(db, job, "claim", 200)
         db.commit()
         if job:
             db.refresh(job)
@@ -215,6 +235,7 @@ def finish(db, job_id, success=True, error=None, *, token=None):
         job.lease_until = None
         job.lease_token = None
         job.finished_at = now
+        job_event(db, job, job.status, 200 if success else 500)
         db.commit()
         return True
     except Exception:

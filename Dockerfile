@@ -4,7 +4,7 @@ WORKDIR /opt/packsphere
 COPY pyproject.toml VERSION REVISION BUILD_INFO RELEASE_CHANNEL LICENSE ./
 COPY packsphere ./packsphere
 COPY migrations ./migrations
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client rsync openssh-client gnupg apt-utils dpkg-dev rpm createrepo-c && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir ".[s3]" && groupadd -g 10001 packsphere && useradd -u 10001 -g 10001 -d /var/lib/packsphere packsphere && mkdir -p /var/lib/packsphere && chown 10001:10001 /var/lib/packsphere
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client rsync openssh-client gnupg apt-utils dpkg-dev rpm createrepo-c && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir ".[s3,sftp]" && groupadd -g 10001 packsphere && useradd -u 10001 -g 10001 -d /var/lib/packsphere packsphere && mkdir -p /var/lib/packsphere && chown 10001:10001 /var/lib/packsphere
 USER 10001:10001
 EXPOSE 8000
 CMD ["packsphere"]

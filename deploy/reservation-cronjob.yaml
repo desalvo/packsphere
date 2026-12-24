@@ -16,11 +16,6 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: reservations
-              image: ghcr.io/desalvo/packsphere:0.1.0-r327
+              image: ghcr.io/desalvo/packsphere:0.1.0-r328
               command: ["packsphere-reservations", "--once", "--limit", "10000"]
-              env:
-                - name: PACKSPHERE_DATABASE_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: packsphere-config
-                      key: database-url
+              envFrom: [{secretRef: {name: packsphere-env}}]

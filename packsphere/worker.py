@@ -8,6 +8,7 @@ import threading
 from .config import Settings
 from .db import make_engine, session_factory
 from .outbox import dispatch_batch, outbox_stats
+from .writer_fencing import WriterFenceBusy
 
 
 def run_loop(factory, *, once=False, interval=5.0, limit=100, stop=None):
@@ -19,6 +20,10 @@ def run_loop(factory, *, once=False, interval=5.0, limit=100, stop=None):
         try:
             done = dispatch_batch(factory, limit=limit, raise_on_error=False)
             logging.info("Outbox delivered=%s stats=%s", done, outbox_stats(factory))
+        except WriterFenceBusy:
+            if once:
+                raise
+            logging.info("Outbox dispatch deferred during coordinated capture")
         except Exception:
             logging.exception("Outbox batch failed, will retry")
             if once:

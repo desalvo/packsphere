@@ -19,6 +19,7 @@ from sqlalchemy import select
 from .config import Settings
 from .db import PublicationIntent, make_engine, session_factory
 from .publication_journal import REPOSITORY, SHA, finish_oci
+from .writer_fencing import guard_transaction
 
 
 def reconcile(session, storage_root: Path, *, tenant_id=None, age_seconds=3600, limit=1000, apply=False, now=None):
@@ -122,6 +123,7 @@ def main(argv=None):
     # OCI still uses the POSIX root when the generic artifact backend is S3.
     factory = session_factory(make_engine(settings))
     with factory.begin() as session:
+        guard_transaction(session, dry_run=not args.apply)
         result = reconcile(
             session,
             Path(settings.storage_root),

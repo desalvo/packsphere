@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import Settings
 from .db import make_engine, session_factory
 from . import audit, audit_evidence, audit_bundle
+from .writer_fencing import guard_transaction
 
 
 def _date(value):
@@ -185,6 +186,7 @@ def run(args, factory):
                 db, limit=args.limit, before=args.before, after_id=args.after_id, through_id=args.through_id
             )
         if args.operation == "prune":
+            guard_transaction(db, dry_run=not args.confirm)
             result = audit.purge(
                 db,
                 dry_run=not args.confirm,

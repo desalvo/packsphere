@@ -3,13 +3,16 @@
 import base64
 import hashlib
 import json
+import re
+from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import quote
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from fastapi import Header, HTTPException, Request, Response
 from sqlalchemy import select
-from .db import Artifact, DavCredential, Membership, Tenant, User
+from .db import Artifact, DavCredential, Membership, Tenant, User, RetiredTenant, SFTPMount
+from .accounts import enabled
 from .download_metering import download_response, ledger_meter
 
 NS = "DAV:"
@@ -17,7 +20,65 @@ READ = ("GET", "HEAD", "PROPFIND", "OPTIONS")
 BLOCKED = ("PUT", "POST", "PATCH", "DELETE", "MKCOL", "COPY", "MOVE", "LOCK", "UNLOCK", "PROPPATCH")
 
 
-def install_dav(app, session_factory, storage_root, artifact_store, public_base_url):
+def oci_directory(storage_root, tenant_id, sub, projects):
+    """Expose the published OCI tree without staging files or housekeeping state."""
+    root = storage_root / "oci"
+    base = root / str(tenant_id)
+    if root.is_symlink() or base.is_symlink():
+        raise HTTPException(404, "Not found")
+
+    def valid(path):
+        if not path:
+            return True
+        project, *relative = path
+        if projects and project not in projects:
+            return False
+        if not re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*", project):
+            return False
+        if not relative:
+            return True
+        family = relative[0]
+        if family == "tags":
+            return len(relative) == 1 or (
+                len(relative) == 2 and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", relative[1])
+            )
+        if family in {"manifests", "blobs"}:
+            return len(relative) == 1 or (
+                relative[1] == "sha256"
+                and (len(relative) == 2 or (len(relative) == 3 and re.fullmatch(r"[a-f0-9]{64}", relative[2])))
+            )
+        return False
+
+    def leaf(path):
+        return len(path) == 4 or (len(path) == 3 and path[1] == "tags")
+
+    if not valid(sub) or any(base.joinpath(*sub[:i]).is_symlink() for i in range(1, len(sub) + 1)):
+        raise HTTPException(404, "Not found")
+    folder = base.joinpath(*sub)
+    if leaf(sub) and folder.is_file():
+        return None
+    if not sub and not base.exists():
+        return []
+    if not folder.is_dir() or leaf(sub):
+        raise HTTPException(404, "Not found")
+    rows = []
+    for child in folder.iterdir():
+        path = [*sub, child.name]
+        if child.is_symlink() or not valid(path):
+            continue
+        if leaf(path) and child.is_file():
+            rows.append((child.name, False, child.stat().st_size))
+        elif not leaf(path) and child.is_dir():
+            rows.append((child.name, True, None))
+        if len(rows) > 1000:
+            raise HTTPException(507, "Too many entries")
+    return sorted(rows)
+
+
+def mount_namespace(session_factory, storage_root, *, protocol="dav"):
+    prefix = {"dav": "psdav_", "sftp": "pssftp_"}[protocol]
+    live = ~Tenant.id.in_(select(RetiredTenant.tenant_id))
+
     def authorize(header):
         challenge = {"WWW-Authenticate": 'Basic realm="PackSphere WebDAV"'}
         if not header:
@@ -33,13 +94,13 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
                 raw = value
         except (ValueError, UnicodeError):
             pass
-        if not raw or not raw.startswith("psdav_"):
+        if not raw or not raw.startswith(prefix):
             raise HTTPException(401, "Invalid WebDAV credentials", headers=challenge)
         with session_factory() as db:
             item = db.scalar(
                 select(DavCredential).where(DavCredential.digest == hashlib.sha256(raw.encode()).hexdigest())
             )
-            if not item or item.revoked:
+            if not item or item.revoked or (db.get(SFTPMount, item.id) is not None) != (protocol == "sftp"):
                 raise HTTPException(401, "Invalid WebDAV credentials", headers=challenge)
             expires = item.expires_at
             if expires.tzinfo is None:
@@ -47,19 +108,15 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
             if expires <= datetime.now(timezone.utc):
                 raise HTTPException(401, "Expired WebDAV token", headers=challenge)
             user = db.get(User, item.user_id)
-            if not user or (username is not None and username != user.username):
+            if not user or not enabled(db, user.id) or (username is not None and username != user.username):
                 raise HTTPException(401, "Invalid WebDAV credentials", headers=challenge)
             allowed = json.loads(item.tenants)
             projects = json.loads(item.projects)
+            scope = select(Tenant.slug).where(live, Tenant.slug.in_(allowed))
             if not user.is_admin:
-                current = set(
-                    db.scalars(
-                        select(Tenant.slug)
-                        .join(Membership, Membership.tenant_id == Tenant.id)
-                        .where(Membership.user_id == user.id)
-                    )
-                )
-                allowed = [s for s in allowed if s in current]
+                scope = scope.join(Membership, Membership.tenant_id == Tenant.id).where(Membership.user_id == user.id)
+            current = set(db.scalars(scope))
+            allowed = [s for s in allowed if s in current]
             return allowed, projects
 
     def listing(parts, tenants, projects):
@@ -69,11 +126,13 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
         if slug not in tenants:
             raise HTTPException(404, "Not found")
         with session_factory() as db:
-            tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+            tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
             if not tenant:
                 raise HTTPException(404, "Not found")
             if len(parts) == 1:
-                return [("files", True, None), ("repositories", True, None)]
+                return [("files", True, None), ("repositories", True, None), ("oci", True, None)]
+            if parts[1] == "oci":
+                return oci_directory(storage_root, tenant.id, parts[2:], projects)
             if parts[1] == "files":
                 if len(parts) == 2:
                     return [
@@ -98,7 +157,9 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
             if len(parts) > 2 and projects and parts[2] not in projects:
                 raise HTTPException(404, "Not found")
             sub = parts[2:]
-            if any(v in ("", ".", "..") or "/" in v or "\\" in v for v in sub):
+            if base.parent.is_symlink() or any(
+                v.startswith(".") or v in ("", "_lock") or "/" in v or "\\" in v for v in sub
+            ):
                 raise HTTPException(404, "Not found")
             target = base.joinpath(*sub)
             if not target.is_relative_to(base) or any(
@@ -123,11 +184,17 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
             return entries
 
     def locate(parts, tenants, projects):
-        listing(parts, tenants, projects)
+        if listing(parts, tenants, projects) is not None:
+            raise HTTPException(404, "Not a file")
         if len(parts) < 3:
             raise HTTPException(404, "Not a file")
         with session_factory() as db:
-            tenant = db.scalar(select(Tenant).where(Tenant.slug == parts[0]))
+            tenant = db.scalar(select(Tenant).where(Tenant.slug == parts[0], live))
+            if not tenant:
+                raise HTTPException(404, "Not found")
+            if parts[1] == "oci":
+                target = storage_root / "oci" / str(tenant.id) / Path(*parts[2:])
+                return ("file", target, None, target.stat().st_size)
             if parts[1] == "files" and len(parts) == 3:
                 a = db.scalar(select(Artifact).where(Artifact.tenant_id == tenant.id, Artifact.name == parts[2]))
                 if not a:
@@ -142,6 +209,13 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
                 ):
                     return ("file", target, None, target.stat().st_size)
         raise HTTPException(404, "Not a file")
+
+    return authorize, listing, locate
+
+
+def install_dav(app, session_factory, storage_root, artifact_store, public_base_url):
+    authorize, listing, locate = mount_namespace(session_factory, storage_root)
+    live = ~Tenant.id.in_(select(RetiredTenant.tenant_id))
 
     async def handle(request: Request, path: str = "", authorization: str | None = Header(None)):
         if request.method in BLOCKED:
@@ -191,13 +265,19 @@ def install_dav(app, session_factory, storage_root, artifact_store, public_base_
             raise HTTPException(405, "Use PROPFIND for directory listing")
         kind, ref, digest, _size = locate(parts, tenants, projects)
         with session_factory() as db:
-            tenant = db.scalar(select(Tenant).where(Tenant.slug == parts[0]))
+            tenant = db.scalar(select(Tenant).where(Tenant.slug == parts[0], live))
+            if not tenant:
+                raise HTTPException(404, "Not found")
             tenant_id = tenant.id
+
         def source():
             return artifact_store.materialize(ref, digest)
 
         return download_response(
-            request, source if kind == "artifact" else ref, _size, ledger_meter(session_factory, tenant_id, "dav-download")
+            request,
+            source if kind == "artifact" else ref,
+            _size,
+            ledger_meter(session_factory, tenant_id, "dav-download"),
         )
 
     app.add_api_route("/dav", handle, methods=list(READ) + list(BLOCKED))

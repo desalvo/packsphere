@@ -14,7 +14,8 @@ import re
 import shutil
 import tempfile
 from .oci_remote_pull import pull_registry, _safe_base, _safe_repo, _safe_reference
-from .oci_mirror_import import import_layout, _NAME
+from .oci_mirror_import import import_layout, _NAME, validate_layer_limit, DEFAULT_LAYER_BYTES
+from .oci_bearer import validate_auth
 
 _NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
 _KEYS = {
@@ -22,6 +23,10 @@ _KEYS = {
     "source_repository",
     "source_reference",
     "source_token_file",
+    "source_bearer_realm",
+    "source_bearer_service",
+    "source_basic_file",
+    "max_layer_bytes",
     "destination_registry",
     "destination_tenant",
     "destination_project",
@@ -47,7 +52,22 @@ def validate_definition(data):
         if not _NAME.fullmatch(data["destination_tenant"]) or not _NAME.fullmatch(data["destination_project"]):
             raise ReplicaError("Invalid destination name")
         _safe_reference(data.get("destination_tag", "latest"))
-        for key in ("source_token_file", "destination_token_file"):
+        try:
+            validate_layer_limit(data.get("max_layer_bytes", DEFAULT_LAYER_BYTES))
+            validate_auth(
+                data.get("source_token_file"),
+                data.get("source_bearer_realm"),
+                data.get("source_bearer_service"),
+                data.get("source_basic_file"),
+            )
+        except ValueError as error:
+            raise ReplicaError(str(error)) from error
+        secrets = ["destination_token_file"]
+        if data.get("source_bearer_realm") is None:
+            secrets.append("source_token_file")
+        elif data.get("source_basic_file") is not None:
+            secrets.append("source_basic_file")
+        for key in secrets:
             p = Path(data[key])
             if not p.is_absolute() or p.is_symlink() or not p.is_file() or p.stat().st_mode & 0o077:
                 raise ReplicaError("Token file must be a restricted absolute regular file")
@@ -215,7 +235,13 @@ def _replicate_unfenced(
             config["source_repository"],
             config["source_reference"],
             work / "layout",
-            token_file=config["source_token_file"],
+            token_file=config.get("source_token_file"),
+            **{
+                key: config["source_" + key]
+                for key in ("bearer_realm", "bearer_service", "basic_file")
+                if "source_" + key in config
+            },
+            **{key: config[key] for key in ("max_layer_bytes",) if key in config},
             max_bytes=config.get("max_bytes", 20 * 1024**3),
         )
         if report:
@@ -232,6 +258,7 @@ def _replicate_unfenced(
             config["destination_project"],
             tag=config.get("destination_tag", "latest"),
             token_file=config["destination_token_file"],
+            **{key: config[key] for key in ("max_layer_bytes",) if key in config},
         )
         # The remote operation may already be visible; losing ownership here
         # must fail the job as uncertain rather than claim success.

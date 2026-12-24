@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./packsphere.db"
     storage_root: str = "./storage"
     jwt_secret: str = ""
+    sandbox_webhook_secret: str = ""
     bootstrap_user: str = "admin"
     bootstrap_password: str = ""
     max_upload_bytes: int = 500 * 1024 * 1024

@@ -1,8 +1,6 @@
 # Adapter OCI Distribution (sperimentale)
 
-PackSphere r6 espone un **sottoinsieme** delle API OCI Distribution v2 all'indirizzo `/v2/{tenant}/{project}`, con lettura pubblica e scrittura autenticata mediante token di pubblicazione. Sono supportati `/v2/`, caricamento monolitico SHA-256 (`POST /blobs/uploads/?digest=sha256:...`), GET/HEAD dei blob, PUT/GET/HEAD dei manifest e lista dei tag.
-
-**Non è ancora compatibile con il normale `docker push` o `podman push`**: mancano upload a blocchi e ripresa, mount dei blob, cancellazione e garbage collection, bearer challenge standard, errori nel formato registry, coordinamento fra pod, validazione completa dei descrittori, autorizzazioni per singolo repository e accounting/billing OCI. Tutti gli endpoint di lettura sono pubblici: **non pubblicare immagini private** in questa fase.
+Il registro supporta caricamenti monolitici e ripristinabili, repository privati, autenticazione Bearer, catalogo, referrer e cancellazioni protette. Consultare [ciclo di vita OCI e client verificati](OCI_LIFECYCLE.md).
 
 Esempio di caricamento:
 

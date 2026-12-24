@@ -14,6 +14,7 @@ from sqlalchemy import select
 from .config import Settings
 from .db import StorageReservation, Tenant, make_engine, session_factory
 from .reservations import lock_tenant
+from .writer_fencing import WriterFenceBusy, guard_transaction
 
 
 def sweep(factory, *, now=None, tenant_id=None, limit=1000, dry_run=False):
@@ -32,6 +33,7 @@ def sweep(factory, *, now=None, tenant_id=None, limit=1000, dry_run=False):
             break
         with factory() as session:
             # Serializes against new reservations and finalization on PostgreSQL.
+            guard_transaction(session, dry_run=dry_run)
             lock_tenant(session, tid)
             query = (
                 select(StorageReservation)
@@ -80,7 +82,14 @@ def run_loop(
     sleep = sleep if sleep is not None else stop_event.wait
     count = 0
     while not stop_event.is_set():
-        result = sweep(factory, tenant_id=tenant_id, limit=limit, dry_run=dry_run)
+        try:
+            result = sweep(factory, tenant_id=tenant_id, limit=limit, dry_run=dry_run)
+        except WriterFenceBusy:
+            if once:
+                raise
+            logging.info("Reservation cleanup deferred during coordinated capture")
+            sleep(30)
+            continue
         count += 1
         if on_result is not None:
             on_result(result)
@@ -122,7 +131,7 @@ def main(argv=None):
     try:
         engine = make_engine(Settings())
         factory = session_factory(engine)
-        return run_loop(
+        run_loop(
             factory,
             once=args.once,
             dry_run=args.dry_run,
@@ -132,6 +141,7 @@ def main(argv=None):
             stop_event=stop,
             on_result=lambda result: logging.info("Reservation cleanup: %s", json.dumps(result, sort_keys=True)),
         )
+        return 0
     finally:
         try:
             if engine is not None:

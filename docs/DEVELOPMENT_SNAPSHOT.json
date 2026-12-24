@@ -2,11 +2,11 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r327",
+  "revision": "r328",
   "date": "2026-12-24",
   "completion_model": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 59.2,
-  "earned_points": 114.85,
+  "completion_estimate_percent": 82.5,
+  "earned_points": 160.0,
   "total_points": 194,
   "last_known_declared_commit": null,
   "complete_local_capabilities": 24,
@@ -28,12 +28,9 @@
     "self-contained development handoff"
   ],
   "known_open": [
-    "Operational limits of B09–B15",
-    "B16 external fencing",
-    "B17 distributed restore",
-    "B18 host/network loss",
-    "B20/B36 native platform matrix",
-    "Additional scope in DEVELOPMENT_BACKLOG.json"
+    "External writer fencing, independent host loss, network partition and site recovery",
+    "Full OCI conformance, native platform matrix and extended failure injection",
+    "Hybrid POSIX/S3 only. Commercial service limited to sandbox."
   ],
   "entrypoint": "docs/HANDOFF_STANDALONE.md",
   "rules": {
@@ -107,7 +104,7 @@
     "B09 journal-based POSIX OCI accounting recovery (dry-run by default, --apply opt-in); digest/size/path verification; ledger/outbox idempotence",
     "10 local targeted tests passed; RC gates still blocked"
   ],
-  "release_candidate_status": "NOT READY: complete source import, Ruff, full suite on committed SHA, infrastructure acceptance and B08-B13",
+  "release_candidate_status": "Unqualified. See docs/validation/r328/RESULTS.md.",
   "r316_changes": [
     "Bounded OCI upload accounting key derived deterministically for long repository names, preserving original keys for shorter names",
     "Shared identity function used in OCI upload and reconciliation",
@@ -120,7 +117,7 @@
     "ruff": "unavailable locally; pip install failed due to network DNS",
     "postgresql_s3_ha_dr": "not run"
   },
-  "rc_status": "BLOCKED: full suite, Ruff, live PG/S3/infrastructure and functional B08-B13 gaps",
+  "rc_status": "early, pending independent failure domains and remaining interoperability tests",
   "r317_targeted_tests": {
     "passed": 9,
     "failed": 0,
@@ -238,13 +235,13 @@
     "branch": "main",
     "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
     "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
-    "current_pdf_refresh_commit": "3678e09e124f959a31a5e732d6fcc177d5bd0a1f",
+    "current_pdf_refresh_commit": null,
     "source_objects_verified": 782,
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "quality passed, Rocky post-install check failed for dd521d4",
-    "CI_run_id": 51573239990,
+    "CI_latest_quality": "Passed r327, verify the current r328 workflow separately.",
+    "CI_run_id": 51574081812,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -299,5 +296,49 @@
       "post_install_passed": false,
       "followup": "Inspect the workflow on the license update."
     }
+  },
+  "r328_changes": [
+    "B03",
+    "B04",
+    "B09",
+    "B10",
+    "B13",
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "B18",
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B23",
+    "B24",
+    "B25",
+    "B26",
+    "B27",
+    "B29",
+    "B30",
+    "B32",
+    "B33",
+    "B34",
+    "B36",
+    "B37",
+    "B39",
+    "B40",
+    "B41"
+  ],
+  "r328_validation": {
+    "evidence": "docs/validation/r328/RESULTS.md",
+    "multi_host": false,
+    "manuals": 12,
+    "commercial": "sandbox only",
+    "client_tests": [
+      "ORAS",
+      "crane",
+      "Skopeo",
+      "Paramiko",
+      "Chromium"
+    ]
   }
 }

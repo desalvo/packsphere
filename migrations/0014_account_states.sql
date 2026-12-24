@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS account_states (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    epoch BIGINT NOT NULL DEFAULT 0,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS sftp_mounts (
+    credential_id INTEGER PRIMARY KEY REFERENCES dav_credentials(id) ON DELETE CASCADE
+);

@@ -18,6 +18,41 @@ CHANGES = {
         "storage_clocks": {"tenant_id", "next_hour", "byte_count", "remainder"},
         "storage_deltas": {"event_key", "tenant_id", "observed_at", "byte_count"},
     },
+    "0014_account_states.sql": {
+        "sftp_mounts": {"credential_id"},
+        "account_states": {"user_id", "epoch", "active", "deleted"},
+    },
+    "0015_file_lifecycle.sql": {
+        "artifact_trash": {
+            "id",
+            "tenant_id",
+            "uploader_id",
+            "name",
+            "sha256",
+            "size",
+            "visibility",
+            "reason",
+            "deleted_at",
+            "purge_after",
+        },
+        "retired_tenants": {"tenant_id", "actor_id", "retired_at"},
+    },
+    "0016_sandbox_events.sql": {
+        "sandbox_events": {
+            "id",
+            "tenant_id",
+            "subscription_id",
+            "request_id",
+            "sequence",
+            "event_key",
+            "payload",
+            "status",
+            "cycles",
+            "paid_cents",
+            "invoice_status",
+            "received_at",
+        },
+    },
 }
 
 

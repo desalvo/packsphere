@@ -2,11 +2,11 @@
 
 ## English
 
-Apply migrations 0011–0013 before starting the new API and workers on an existing database. Keep the same database, POSIX repository root and cooperative fencing resource on each process. Use a dedicated test database for integration tests.
+Apply the applicable migrations, including 0011–0013 and [0015](../migrations/0015_file_lifecycle.sql), before starting the new API and workers on an existing database. Keep the same database, POSIX repository root and cooperative fencing resource on each process. Use a dedicated test database for integration tests.
 
 ### Storage
 
-The default [snapshot service](STORAGE_METERING_SERVICE_EN.md) retains its approximate hourly policy. For append-only storage, stop the snapshot schedule, check unresolved OCI uploads and make sure no older writers remain. Preview the integrated policy with the first command. The second command enrolls **all tenants**, including new tenants discovered in later runs.
+The default [snapshot service](STORAGE_METERING_SERVICE_EN.md) retains its approximate hourly policy. For time-weighted storage, stop the snapshot schedule, check unresolved OCI uploads and make sure no older writers remain. Preview the integrated policy with the first command. The second command enrolls **all active tenants**, including new tenants discovered in later runs.
 
 ```sh
 packsphere-storage-metering-worker --integrated --once --dry-run
@@ -17,6 +17,7 @@ Keep `--integrated` on all subsequent runs. Remove `--once` for repeated service
 
 - At enrollment the worker reads named artifact sizes and each committed OCI repository blob. Time weighting begins at the next UTC hour. It leaves the partial enrollment hour and all earlier missing hours unfilled.
 - A new file, CI artifact or OCI upload records its byte increment in the same transaction as the usage event. A retry of that event adds nothing. Time starts at the database observation of the upload, including a delayed recovery. Filesystem creation and client receipt times are outside this model.
+- [Managed file removal and recovery](FILE_LIFECYCLE.md) and OCI garbage collection record signed changes. A tenant retiring with zero active bytes settles through its final hour.
 - Settlement uses complete hours only. Adding 3 bytes halfway through an hour containing 12 bytes yields 13 whole byte-hours and carries the remaining half to the next hour. The cursor, carry, consumed changes, usage ledger and outbox commit together per tenant. A pass handles up to 168 outstanding hours per tenant. Repeat if `backlogged` is positive.
 - An unexplained difference in total bytes stops integration. Check the mount, pending OCI journal and external writers before retrying. Do not edit the cursor to skip a gap. External deletions, untracked imports, compensating changes with no net size difference and physical backend billing are outside the model.
 
@@ -28,16 +29,17 @@ Downloads of files, OCI blobs, repository snapshots, mirror files and WebDAV con
 
 ## Italiano
 
-Su un database esistente applicare le migrazioni 0011–0013 prima di avviare API e worker. Tutti i processi devono condividere il database, la radice POSIX e la risorsa di coordinamento per il ripristino. Usare un database dedicato per le prove.
+Su un database esistente applicare le migrazioni pertinenti, incluse 0011–0013 e [0015](../migrations/0015_file_lifecycle.sql), prima di avviare API e worker. Tutti i processi devono condividere il database, la radice POSIX e la risorsa di coordinamento per il ripristino. Usare un database dedicato per le prove.
 
 ### Spazio occupato
 
-Il [servizio predefinito](STORAGE_METERING_SERVICE_IT.md) conserva le stime orarie. Per misurare gli incrementi su storage in sola crescita fermare il campionamento precedente, verificare gli upload OCI in sospeso e aggiornare tutti i processi di scrittura. Il primo comando riportato sopra esegue una simulazione. Il secondo attiva il calcolo per **tutti i tenant**, compresi quelli rilevati nelle esecuzioni successive.
+Il [servizio predefinito](STORAGE_METERING_SERVICE_IT.md) conserva le stime orarie. Per misurare lo spazio in funzione del tempo fermare il campionamento precedente, verificare gli upload OCI in sospeso e aggiornare tutti i processi di scrittura. Il primo comando riportato sopra esegue una simulazione. Il secondo attiva il calcolo per **tutti i tenant attivi**, compresi quelli rilevati nelle esecuzioni successive.
 
 Mantenere `--integrated` nelle esecuzioni successive. Togliere `--once` per il servizio continuo. La scelta persiste nel database e blocca il campionamento approssimativo dei tenant già registrati. Il ritorno automatico alle stime non è previsto.
 
 - La misura parte dalla prima ora UTC intera successiva alla registrazione. Il valore iniziale comprende gli artefatti per nome e i blob OCI per repository. Le ore precedenti mancanti e la frazione di ora iniziale restano escluse.
 - Ogni nuovo upload file, CI o OCI registra l’incremento di spazio nella stessa transazione dell’evento contabile. I tentativi ripetuti dello stesso evento non aggiungono consumi. Fa fede l’istante di registrazione nel database, anche in caso di recupero tardivo.
+- [Cancellazione e ripristino dei file](FILE_LIFECYCLE.md) e raccolta dei blob OCI registrano variazioni con segno. Per un tenant ritirato si calcola anche l’ultima ora di attività.
 - Aggiungendo 3 byte a metà di un’ora iniziata con 12 byte si contabilizzano 13 byte-ora e si riporta la metà residua all’ora seguente. Cursore, resto, variazioni elaborate, registro e coda di consegna vengono salvati insieme per tenant. Si recuperano fino a 168 ore complete per tenant a ogni esecuzione. Ripetere finché `backlogged` torna a zero.
 - Una differenza inattesa nei byte totali interrompe il calcolo. Controllare mount, registro OCI e scritture esterne. Non alterare il cursore. Restano escluse le cancellazioni esterne, le importazioni non tracciate, le variazioni che si compensano a saldo zero e la tariffazione fisica del backend.
 

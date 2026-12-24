@@ -16,14 +16,10 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: recovery
-              image: ghcr.io/desalvo/packsphere:0.1.0-r327
+              image: ghcr.io/desalvo/packsphere:0.1.0-r328
               command: ["packsphere-publication-scheduler", "--once", "--apply-verified", "--age-seconds", "7200"]
+              envFrom: [{secretRef: {name: packsphere-env}}]
               env:
-                - name: PACKSPHERE_DATABASE_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: packsphere-config
-                      key: database-url
                 - name: PACKSPHERE_STORAGE_ROOT
                   value: /var/lib/packsphere
                 - name: PACKSPHERE_STORAGE_BACKEND
@@ -34,4 +30,4 @@ spec:
           volumes:
             - name: artifact-data
               persistentVolumeClaim:
-                claimName: packsphere-artifacts
+                claimName: packsphere-data

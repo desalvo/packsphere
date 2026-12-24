@@ -22,3 +22,27 @@ def oci_upload_key(tenant_id: int, repository: str, digest: str) -> str:
         return legacy
     encoded = f"{tenant_id}:{len(repository.encode('utf-8'))}:{repository}:{digest}".encode("utf-8")
     return "oci-upload-v2:" + hashlib.sha256(encoded).hexdigest()
+
+
+def journal_upload_key(session, intent):
+    """Deduplicate retries until a verified GC closes the current lifetime."""
+    from sqlalchemy import select
+    from .db import OCIUploadOwner, PublicationIntent
+
+    base = oci_upload_key(intent.tenant_id, intent.repository, intent.digest)
+    previous = session.scalar(
+        select(PublicationIntent.id)
+        .where(
+            PublicationIntent.tenant_id == intent.tenant_id,
+            PublicationIntent.repository == intent.repository,
+            PublicationIntent.digest == intent.digest,
+            PublicationIntent.state == "removed",
+        )
+        .limit(1)
+    )
+    if previous is None:
+        return base
+    owner = session.get(OCIUploadOwner, base)
+    if owner is None:
+        raise ValueError("Recreated blob has no durable ownership")
+    return "oci-upload-v2:" + hashlib.sha256(f"{base}:{owner.intent_id}".encode()).hexdigest()

@@ -56,7 +56,35 @@
       "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
       "A disposable offline Rocky Linux 10.2 container now exercises DNF against signed lab metadata and a signed copy of the RPM. Check the current workflow for the actual result.",
       "CI https://github.com/desalvo/packsphere/actions/runs/51573239990 passed quality (1614, 78.69%), PostgreSQL and S3 with a new standby, Docker and APT retrieval on dd521d4. Offline Rocky 10.2 resolved dependencies and installed a private signed RPM. The subsequent verification failed without a diagnostic.",
-      "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected."
+      "Install and compare the application license even when the RPM client omits documentation. The runner still requires the separate documentation copy. Local adapted readiness probe and missing-docs test passed, incorrect documentation license rejected.",
+      "Baseline 4b9f8b1 passed five jobs including Rocky post-install verification, signed package tests and 1614 general cases at 78.69% coverage. https://github.com/desalvo/packsphere/actions/runs/51574081812",
+      "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response."
+    ]
+  },
+  {
+    "id": "PS-06",
+    "title": "Deliver r328 file, OCI, access, operations and console workflows on the isolated lab.",
+    "status": "done",
+    "evidence": [
+      "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response.",
+      "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md."
+    ]
+  },
+  {
+    "id": "PS-07",
+    "title": "Implement commercial workflows in a sandbox without production transactions.",
+    "status": "done",
+    "evidence": [
+      "Commercial sandbox only. 44 focused cases passed including concurrent duplicate callbacks on SQLite and PostgreSQL. Chromium verified the seven-event flow, reader restrictions and NON_FISCAL JSON download. No provider traffic or fiscal issuance."
+    ]
+  },
+  {
+    "id": "PS-08",
+    "title": "Verify remaining OCI clients, upstream conformance, native upgrade, extended failure matrix and multi-host gates before RC qualification.",
+    "status": "in_progress",
+    "evidence": [
+      "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
+      "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts."
     ]
   }
 ]

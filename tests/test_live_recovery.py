@@ -87,6 +87,13 @@ def test_restore_disposable_postgres_posix_s3(tmp_path, monkeypatch):
                     "/api/tenants/default/artifacts/frozen.bin", headers=hdr, files={"file": ("frozen.bin", file_bytes)}
                 )
                 assert blocked.status_code == 503
+                assert app.post("/api/admin/jobs/backup", headers=hdr).status_code == 503
+                assert (
+                    app.patch("/api/admin/settings/limits", headers=hdr, json={"max_concurrent_jobs": 2}).status_code
+                    == 503
+                )
+                assert app.post("/v2/default/image/blobs/uploads/", headers=hdr).status_code == 503
+                assert app.get("/files/default/test.bin", headers=hdr).status_code == 503
                 assert client.list_objects_v2(Bucket=src)["KeyCount"] == 0
         finally:
             lock_engine.dispose()

@@ -1,4 +1,5 @@
 import uuid
+from contextvars import ContextVar
 import hashlib
 import json
 import base64
@@ -14,6 +15,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, Header, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -22,11 +24,13 @@ from . import VERSION, REVISION, CREATOR
 from .config import Settings
 from .db import (
     Base,
+    RetiredTenant,
+    AccountState,
+    SFTPMount,
     User,
     Tenant,
     Membership,
     Artifact,
-    Usage,
     ApiCredential,
     LedgerEvent,
     OutboxEvent,
@@ -38,6 +42,10 @@ from .db import (
     session_factory,
 )
 from . import audit as audit_service
+from . import accounts
+from .commercial_sandbox import install_sandbox
+from .operations import immediate, install_operations
+from .file_lifecycle import account_artifact_upload, install_file_lifecycle
 from .mirror import (
     load_config as load_mirror_config,
     mirror_status,
@@ -48,7 +56,7 @@ from .mirror import (
 from .jobqueue import enqueue_in_transaction
 from .publication_journal import begin as begin_publication, change_state as publication_state
 from .security import passwords, encode_token, decode_token
-from .oci import router as oci_router
+from .oci import public_pull_allowed, router as oci_router
 from .github_oidc import verify_github_token, authorized_claims
 from .repositories import publish, resolve, PublishError, SAFE, rollback, resolve_generation
 from .billing import quote, RATE_CARDS
@@ -110,6 +118,7 @@ class PublishRequest(BaseModel):
 
 
 class DavTokenNew(BaseModel):
+    protocol: str = "dav"
     label: str = "Remote mount"
     lifetime_minutes: int = 1440
     tenants: list[str] = []
@@ -187,6 +196,8 @@ def create_app(settings=None):
                 lock_user(db, uploader_id)
                 lock_tenant(db, tenant_id)
                 reservation = None
+            if db.get(RetiredTenant, tenant_id) or not accounts.enabled(db, uploader_id):
+                raise HTTPException(403, "Upload no longer authorized")
             if db.scalar(select(Artifact.id).where(Artifact.tenant_id == tenant_id, Artifact.name == name)):
                 raise HTTPException(409, "Artifact already exists")
         except (ReservationError, HTTPException) as exc:
@@ -230,13 +241,21 @@ def create_app(settings=None):
 
     app = FastAPI(title="PackSphere", version=f"{VERSION}-r{REVISION}", lifespan=lifespan)
 
+    audit_actor = ContextVar("packsphere_actor", default=None)
+
+    def authenticated(uid):
+        state = audit_actor.get()
+        if state is not None:
+            state.verified_actor = uid
+        return uid
+
     # Record administrative mutations and authentication failures. Never record bodies,
     # query strings, tokens or credentials. Route templates hide user-supplied IDs.
     @app.middleware("http")
     async def audit_requests(request: Request, call_next):
         route_path = request.url.path
         selected = (
-            request.method not in ("GET", "HEAD", "OPTIONS") and route_path.startswith("/api/")
+            request.method not in ("GET", "HEAD", "OPTIONS") and route_path.startswith(("/api/", "/v2/"))
         ) or route_path == "/api/login"
         selected = selected or (
             route_path.startswith("/api/admin/")
@@ -251,7 +270,7 @@ def create_app(settings=None):
         if audit_service.requires_durable_preflight(request.method, route_path):
             from fastapi.responses import JSONResponse
 
-            try:
+            def write_intent():
                 with SessionLocal() as audit_db:
                     audit_service.durable_preflight(
                         audit_db,
@@ -259,18 +278,24 @@ def create_app(settings=None):
                         resource=audit_service.preflight_resource(route_path),
                         request_id=audit_request_id + ":intent",
                     )
+
+            try:
+                await run_in_threadpool(write_intent)
             except Exception:
                 import logging
 
                 logging.getLogger("packsphere.audit").exception("Security audit preflight failed")
                 return JSONResponse(status_code=503, content={"detail": "Security audit unavailable"})
+        state = request.state
+        marker = audit_actor.set(state)
         try:
             response = await call_next(request)
             status = response.status_code
             return response
         finally:
+            audit_actor.reset(marker)
             if selected:
-                try:
+                def write_outcome():
                     actor_id = None
                     tenant_id = None
                     auth = request.headers.get("authorization", "")
@@ -299,6 +324,7 @@ def create_app(settings=None):
                         if actor_id and not session.get(User, actor_id):
                             actor_id = None
                         slug = request.path_params.get("slug") if request.path_params else None
+                        actor_id = getattr(state, "verified_actor", actor_id)
                         if slug:
                             tenant = session.scalar(select(Tenant.id).where(Tenant.slug == slug))
                             tenant_id = tenant
@@ -309,7 +335,7 @@ def create_app(settings=None):
                             action=(
                                 "auth.login"
                                 if route_path == "/api/login"
-                                else ("admin." if safe_path.startswith("/api/admin/") else "api.")
+                                else ("oci." if safe_path.startswith("/v2/") else "admin." if safe_path.startswith("/api/admin/") else "api.")
                                 + request.method.lower()
                             ),
                             resource=safe_path,
@@ -318,6 +344,9 @@ def create_app(settings=None):
                             ip_address=request.client.host if request.client else None,
                             request_id=audit_request_id + ":outcome",
                         )
+
+                try:
+                    await run_in_threadpool(write_outcome)
                 except Exception:
                     # Audit failures must not expose secrets; production should alert
                     # and reject security-sensitive mutations via a dedicated policy.
@@ -343,12 +372,16 @@ def create_app(settings=None):
             user = db.get(User, int(payload["sub"]))
         except Exception:
             raise HTTPException(401, "Invalid token") from None
-        if not user:
+        if not user or not accounts.enabled(db, user.id, payload):
             raise HTTPException(401, "Invalid token")
+        authenticated(user.id)
+        db.info["user_claims"] = payload
         return user
 
+    live = ~Tenant.id.in_(select(RetiredTenant.tenant_id))
+
     def access(db, slug, user, write=False):
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant:
             raise HTTPException(404, "Tenant not found")
         m = db.scalar(select(Membership).where(Membership.tenant_id == tenant.id, Membership.user_id == user.id))
@@ -356,6 +389,7 @@ def create_app(settings=None):
             raise HTTPException(403, "Insufficient tenant permissions")
         return tenant
 
+    install_file_lifecycle(app, db_dep, current_user, access, artifact_writer, artifact_store, store, limits)
     install_dav(app, SessionLocal, store, artifact_store, settings.public_base_url)
 
     @app.put("/api/replication/backups/{name}", status_code=201)
@@ -544,7 +578,7 @@ def create_app(settings=None):
         path = snapshot / relative
         if path.is_symlink() or not path.is_file():
             raise HTTPException(409, "Unsafe mirror file")
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         return metered_repository_file(
             path, tenant.id, request, extra_headers={"X-Content-SHA256": record["sha256"], "Cache-Control": "no-store"}
         )
@@ -593,7 +627,7 @@ def create_app(settings=None):
         path = snapshot / relative
         if not path.is_file() or path.is_symlink():
             raise HTTPException(409, "Repository file integrity failure")
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         return metered_repository_file(
             path, tenant.id, request, extra_headers={"X-Content-SHA256": record["sha256"], "Cache-Control": "no-store"}
         )
@@ -919,7 +953,10 @@ def create_app(settings=None):
     def backup_now(user: User = Depends(current_user)):
         require_admin(user)
         try:
-            ident = create_backup(settings, SessionLocal)
+            with immediate(SessionLocal, settings.max_concurrent_jobs, "backup", user.id):
+                ident = create_backup(settings, SessionLocal)
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(503, f"Database backup failed: {type(exc).__name__}") from exc
         return {"id": ident, "created": True}
@@ -1031,10 +1068,10 @@ def create_app(settings=None):
     @app.post("/api/login")
     def login(data: Login, db: Session = Depends(db_dep)):
         user = db.scalar(select(User).where(User.username == data.username))
-        if not user or not _verify_password(user.password_hash, data.password):
+        if not user or not accounts.enabled(db, user.id) or not _verify_password(user.password_hash, data.password):
             raise HTTPException(401, "Invalid credentials")
         return {
-            "access_token": encode_token(settings.jwt_secret, user.id, settings.token_minutes),
+            "access_token": encode_token(settings.jwt_secret, user.id, settings.token_minutes, epoch=accounts.epoch(db, user.id)),
             "token_type": "bearer",
             "expires_in": settings.token_minutes * 60,
         }
@@ -1045,6 +1082,7 @@ def create_app(settings=None):
             raise HTTPException(403, "Incorrect password")
         if len(data.new_password) < 12:
             raise HTTPException(422, "Password must be at least 12 characters")
+        accounts.revoke(db, user.id, credentials=True)
         user.password_hash = passwords.hash(data.new_password)
         audit_service.append_in_business_transaction(
             db,
@@ -1063,6 +1101,9 @@ def create_app(settings=None):
 
     @app.post("/api/me/dav-tokens", status_code=201)
     def issue_dav_token(data: DavTokenNew, user: User = Depends(current_user), db: Session = Depends(db_dep)):
+        accounts.identity_lock(db)
+        if not accounts.enabled(db, user.id, db.info["user_claims"]):
+            raise HTTPException(401, "Session revoked")
         if not 1 <= data.lifetime_minutes <= 43200 or not 1 <= len(data.label) <= 100:
             raise HTTPException(422, "Invalid token lifetime or label")
         if (
@@ -1072,19 +1113,21 @@ def create_app(settings=None):
         ):
             raise HTTPException(422, "Invalid tenant/project filter")
         if user.is_admin:
-            chosen = data.tenants or list(db.scalars(select(Tenant.slug)))
+            chosen = data.tenants or list(db.scalars(select(Tenant.slug).where(live)))
         else:
             allowed = set(
                 db.scalars(
                     select(Tenant.slug)
                     .join(Membership, Membership.tenant_id == Tenant.id)
-                    .where(Membership.user_id == user.id)
+                    .where(Membership.user_id == user.id, live)
                 )
             )
             chosen = data.tenants or sorted(allowed)
             if not set(chosen).issubset(allowed):
                 raise HTTPException(403, "Unauthorized tenant")
-        raw = "psdav_" + secrets.token_urlsafe(40)
+        if data.protocol not in ("dav", "sftp"):
+            raise HTTPException(422, "Invalid mount protocol")
+        raw = ("psdav_" if data.protocol == "dav" else "pssftp_") + secrets.token_urlsafe(40)
         expires = datetime.now(timezone.utc) + timedelta(minutes=data.lifetime_minutes)
         row = DavCredential(
             user_id=user.id,
@@ -1095,10 +1138,13 @@ def create_app(settings=None):
             expires_at=expires,
         )
         db.add(row)
+        if data.protocol == "sftp":
+            db.flush()
+            db.add(SFTPMount(credential_id=row.id))
         audit_service.append_in_business_transaction(
             db,
             actor_id=user.id,
-            action="account.dav.issue",
+            action="account." + data.protocol + ".issue",
             resource="/api/me/dav-tokens",
             method="POST",
             status_code=201,
@@ -1111,6 +1157,7 @@ def create_app(settings=None):
             "expires_at": expires,
             "tenants": chosen,
             "projects": data.projects,
+            "protocol": data.protocol,
             "read_only": True,
         }
 
@@ -1120,12 +1167,13 @@ def create_app(settings=None):
             {
                 "id": x.id,
                 "label": x.label,
+                "protocol": "sftp" if mount else "dav",
                 "expires_at": x.expires_at,
                 "revoked": x.revoked,
                 "tenants": json.loads(x.tenants),
                 "projects": json.loads(x.projects),
             }
-            for x in db.scalars(select(DavCredential).where(DavCredential.user_id == user.id))
+            for x, mount in db.execute(select(DavCredential, SFTPMount).outerjoin(SFTPMount).where(DavCredential.user_id == user.id))
         ]
 
     @app.delete("/api/me/dav-tokens/{token_id}")
@@ -1347,7 +1395,7 @@ def create_app(settings=None):
             job = db.scalar(select(GlobalJob).where(GlobalJob.id == job_id).with_for_update())
             if not job:
                 raise HTTPException(404, "Job not found")
-            if job.status != "failed":
+            if job.status != "failed" or job.kind.startswith("direct."):
                 raise HTTPException(409, "Only failed jobs can be retried")
             job.status = "queued"
             job.attempts = 0
@@ -1370,13 +1418,18 @@ def create_app(settings=None):
             db.rollback()
             raise
 
+    install_operations(app, db_dep, current_user, require_admin, settings, SessionLocal, store)
+    install_sandbox(app, db_dep, current_user, require_admin, settings)
+    accounts.install_accounts(app, db_dep, current_user, access, require_admin)
+
     @app.get("/api/users")
     def list_users(user: User = Depends(current_user), db: Session = Depends(db_dep)):
         if not user.is_admin:
             raise HTTPException(403, "Administrator required")
         return [
-            {"id": u.id, "username": u.username, "is_admin": u.is_admin, "quota_bytes": u.quota_bytes}
-            for u in db.scalars(select(User).order_by(User.username))
+            {"id": u.id, "username": u.username, "is_admin": u.is_admin, "quota_bytes": u.quota_bytes,
+             **accounts.account_fields(state)}
+            for u, state in db.execute(select(User, AccountState).outerjoin(AccountState).order_by(User.username))
         ]
 
     @app.post("/api/users", status_code=201)
@@ -1405,6 +1458,9 @@ def create_app(settings=None):
     def create_tenant(data: TenantNew, user: User = Depends(current_user), db: Session = Depends(db_dep)):
         if not SLUG.fullmatch(data.slug) or (data.quota_bytes is not None and data.quota_bytes <= 0):
             raise HTTPException(422, "Invalid slug or quota")
+        accounts.identity_lock(db)
+        if not accounts.enabled(db, user.id):
+            raise HTTPException(401, "Account disabled")
         tenant = Tenant(
             slug=data.slug,
             owner_id=user.id,
@@ -1433,6 +1489,9 @@ def create_app(settings=None):
 
     @app.post("/api/tenants/{slug}/members", status_code=201)
     def add_member(slug: str, data: MembershipNew, user: User = Depends(current_user), db: Session = Depends(db_dep)):
+        accounts.identity_lock(db)
+        if not accounts.enabled(db, user.id, db.info["user_claims"]):
+            raise HTTPException(401, "Session revoked")
         tenant = access(db, slug, user)
         member = db.scalar(select(Membership).where(Membership.tenant_id == tenant.id, Membership.user_id == user.id))
         if not user.is_admin and (not member or member.role != "owner"):
@@ -1440,7 +1499,7 @@ def create_app(settings=None):
         if data.role not in ("owner", "maintainer", "publisher", "reader"):
             raise HTTPException(422, "Invalid role")
         target = db.scalar(select(User).where(User.username == data.username))
-        if not target:
+        if not target or not accounts.enabled(db, target.id):
             raise HTTPException(404, "User not found")
         db.add(Membership(tenant_id=tenant.id, user_id=target.id, role=data.role))
         audit_service.append_in_business_transaction(
@@ -1463,6 +1522,9 @@ def create_app(settings=None):
     def issue_credential(
         slug: str, data: CredentialNew, user: User = Depends(current_user), db: Session = Depends(db_dep)
     ):
+        accounts.identity_lock(db)
+        if not accounts.enabled(db, user.id, db.info["user_claims"]):
+            raise HTTPException(401, "Session revoked")
         tenant = access(db, slug, user, True)
         if (
             not 1 <= len(data.label) <= 100
@@ -1499,6 +1561,7 @@ def create_app(settings=None):
 
     @app.post("/api/ci/{slug}/github-oidc/exchange")
     def exchange_github_oidc(slug: str, data: GitHubExchange, db: Session = Depends(db_dep)):
+        accounts.identity_lock(db)
         if data.scope not in ("upload", "publish"):
             raise HTTPException(422, "Invalid scope")
         if not settings.github_oidc_rules or settings.github_oidc_rules == "[]":
@@ -1509,11 +1572,11 @@ def create_app(settings=None):
             raise HTTPException(401, "OIDC verification failed") from None
         if not authorized_claims(claims, settings.github_oidc_rules, slug, data.scope):
             raise HTTPException(403, "Untrusted GitHub workflow")
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant:
             raise HTTPException(404, "Tenant unavailable")
         owner = db.get(User, tenant.owner_id)
-        if owner is None:
+        if owner is None or not accounts.enabled(db, owner.id):
             raise HTTPException(503, "Owner unavailable")
         raw = "ps_" + secrets.token_urlsafe(32)
         expires = datetime.now(timezone.utc) + timedelta(minutes=10)
@@ -1576,9 +1639,14 @@ def create_app(settings=None):
             raise HTTPException(401, "Service token required")
         digest = hashlib.sha256(authorization[7:].encode()).hexdigest()
         row = db.scalar(select(ApiCredential).where(ApiCredential.digest == digest))
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant or not row or row.revoked or row.tenant_id != tenant.id:
             raise HTTPException(401, "Invalid service token")
+        creator = db.get(User, row.creator_id)
+        if not creator or not accounts.enabled(db, creator.id):
+            raise HTTPException(401, "Inactive service principal")
+        if not creator.is_admin:
+            access(db, slug, creator, write=need_upload or need_publish)
         expiry = row.expires_at
         if expiry.tzinfo is None:
             expiry = expiry.replace(tzinfo=timezone.utc)
@@ -1588,7 +1656,7 @@ def create_app(settings=None):
             raise HTTPException(403, "Publish permission required")
         if need_upload and row.scope not in ("upload", "publish"):
             raise HTTPException(403, "Upload permission required")
-        return tenant, row.creator_id
+        return tenant, authenticated(row.creator_id)
 
     def authenticate_service_token(slug, authorization, db, need_publish=False):
         return service_principal(slug, authorization, db, need_publish=need_publish)[0]
@@ -1636,8 +1704,7 @@ def create_app(settings=None):
                 )
                 db.add(item)
                 db.flush()
-                db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
-                meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
+                account_artifact_upload(db, item)
                 if reservation:
                     transition(db, reservation.id, tenant.id, "committed")
                 if publication_id:
@@ -1682,7 +1749,7 @@ def create_app(settings=None):
                 raise HTTPException(422, "Only public artifacts may be published")
             artifacts.append((name, item.sha256))
         try:
-            with ExitStack() as stack:
+            with immediate(SessionLocal, settings.max_concurrent_jobs, "publish", None), ExitStack() as stack:
                 paths = [
                     (name, stack.enter_context(artifact_store.materialize(tenant.id, digest)))
                     for name, digest in artifacts
@@ -1705,7 +1772,7 @@ def create_app(settings=None):
 
     def oci_lookup(slug: str):
         with SessionLocal() as session:
-            tenant = session.scalar(select(Tenant).where(Tenant.slug == slug))
+            tenant = session.scalar(select(Tenant).where(Tenant.slug == slug, live))
             if tenant is not None:
                 session.expunge(tenant)
             return tenant
@@ -1728,6 +1795,21 @@ def create_app(settings=None):
         except ValueError:
             raise HTTPException(400, "Invalid repository scope") from None
         auth = request.headers.get("authorization", "")
+        # Some clients consult the registry-wide challenge even for public pulls.
+        # This marker cannot authenticate as a user or pass the private OCI issuer check.
+        if (not auth and allowed == {"pull"} and SLUG.fullmatch(slug)
+                and (public_tenant := oci_lookup(slug)) is not None
+                and public_pull_allowed(store, public_tenant, project)):
+            issued = datetime.now(timezone.utc)
+            token = jwt.encode(
+                {
+                    "iss": "packsphere-oci-public", "aud": "packsphere",
+                    "iat": issued, "exp": issued + timedelta(minutes=2),
+                    "access": [{"type": "repository", "name": name, "actions": ["pull"]}],
+                },
+                settings.jwt_secret, algorithm="HS256",
+            )
+            return {"token": token, "access_token": token, "expires_in": 120, "issued_at": issued.isoformat()}
         if not auth.startswith("Basic "):
             raise HTTPException(
                 401, "Basic credentials required", headers={"WWW-Authenticate": 'Basic realm="PackSphere"'}
@@ -1738,9 +1820,9 @@ def create_app(settings=None):
             raise HTTPException(401, "Invalid Basic credentials") from None
         with SessionLocal() as session:
             user = session.scalar(select(User).where(User.username == username))
-            if not user or not _verify_password(user.password_hash, password):
+            if not user or not accounts.enabled(session, user.id) or not _verify_password(user.password_hash, password):
                 raise HTTPException(401, "Invalid credentials")
-            tenant = session.scalar(select(Tenant).where(Tenant.slug == slug))
+            tenant = session.scalar(select(Tenant).where(Tenant.slug == slug, live))
             if not tenant:
                 raise HTTPException(403, "Repository access denied")
             member = session.scalar(
@@ -1753,6 +1835,7 @@ def create_app(settings=None):
             issued = datetime.now(timezone.utc)
             claims = {
                 "iss": "packsphere-oci",
+                "epoch": accounts.epoch(session, user.id),
                 "aud": "packsphere",
                 "sub": str(user.id),
                 "iat": issued,
@@ -1782,11 +1865,33 @@ def create_app(settings=None):
                 subject = data.get("sub")
                 if not isinstance(subject, str) or not re.fullmatch(r"[1-9][0-9]{0,9}", subject):
                     raise HTTPException(401, "Invalid OCI publisher")
-                return int(subject)
+                with SessionLocal() as session:
+                    principal = session.get(User, int(subject))
+                    if not principal or not accounts.enabled(session, principal.id, data):
+                        raise HTTPException(401, "Expired registry access")
+                    access(session, slug, principal, write=publish)
+                return authenticated(int(subject))
             except jwt.PyJWTError:
                 raise HTTPException(401, "Invalid OCI Bearer token") from None
         with SessionLocal() as session:
             return service_principal(slug, authorization, session, need_publish=publish)[1]
+
+    def oci_ui_access(slug, authorization, write):
+        with SessionLocal() as session:
+            principal = current_user(authorization, session)
+            access(session, slug, principal, write)
+            return principal.id
+
+    def resolve_oci_catalog(authorization):
+        if not authorization or not authorization.startswith("Bearer ps_"):
+            raise HTTPException(401, "Tenant service token required for catalog")
+        with SessionLocal() as session:
+            key = hashlib.sha256(authorization[7:].encode()).hexdigest()
+            slug = session.scalar(select(Tenant.slug).join(ApiCredential).where(ApiCredential.digest == key, live))
+            if not slug:
+                raise HTTPException(401, "Invalid service token")
+            service_principal(slug, authorization, session)
+            return slug
 
     @app.exception_handler(HTTPException)
     async def registry_auth_challenge(request: Request, exc: HTTPException):
@@ -1834,6 +1939,10 @@ def create_app(settings=None):
             blob_publication=oci_publication,
             max_bytes_provider=lambda: _current_upload_limit(),
             download_meter=oci_download_meter,
+            session_factory=SessionLocal,
+            ui_access=oci_ui_access,
+            catalog_access=resolve_oci_catalog,
+            challenge_realm=settings.public_base_url.rstrip("/") + "/auth/token",
             **recovery_fence_kwargs,
         )
     )
@@ -1842,18 +1951,18 @@ def create_app(settings=None):
     def list_members(slug: str, user: User = Depends(current_user), db: Session = Depends(db_dep)):
         tenant = access(db, slug, user)
         rows = db.execute(
-            select(User.username, Membership.role)
+            select(User.id, User.username, Membership.role)
             .join(Membership, Membership.user_id == User.id)
             .where(Membership.tenant_id == tenant.id)
         ).all()
-        return [{"username": name, "role": role} for name, role in rows]
+        return [{"user_id": uid, "username": name, "role": role} for uid, name, role in rows]
 
     @app.get("/api/tenants")
     def tenants(user: User = Depends(current_user), db: Session = Depends(db_dep)):
         if user.is_admin:
-            rows = db.scalars(select(Tenant)).all()
+            rows = db.scalars(select(Tenant).where(live)).all()
         else:
-            rows = db.scalars(select(Tenant).join(Membership).where(Membership.user_id == user.id)).all()
+            rows = db.scalars(select(Tenant).join(Membership).where(Membership.user_id == user.id, live)).all()
         return [{"slug": t.slug, "quota_bytes": t.quota_bytes} for t in rows]
 
     @app.post("/api/tenants/{slug}/artifacts/{name}", status_code=201)
@@ -1899,8 +2008,7 @@ def create_app(settings=None):
                 )
                 db.add(item)
                 db.flush()
-                db.add(Usage(tenant_id=tenant.id, kind="upload_bytes", bytes=size, reference=f"upload:{item.id}"))
-                meter_usage(db, tenant.id, f"artifact-upload:{item.id}", "upload_bytes", size)
+                account_artifact_upload(db, item)
                 transition(db, reservation.id, tenant.id, "committed")
                 if publication_id:
                     publication_state(db, tenant.id, publication_id, "stored")
@@ -1940,7 +2048,7 @@ def create_app(settings=None):
         authorization: str | None = Header(default=None),
         db: Session = Depends(db_dep),
     ):
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant:
             raise HTTPException(404, "Not found")
         item = db.scalar(select(Artifact).where(Artifact.tenant_id == tenant.id, Artifact.name == name))
@@ -1957,7 +2065,7 @@ def create_app(settings=None):
             lambda: artifact_store.materialize(tenant_id, digest),
             item.size,
             ledger_meter(SessionLocal, tenant_id, "artifact-download"),
-            headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(name)},
+            headers={"ETag": f'"{digest}"', "Content-Disposition": "attachment; filename*=UTF-8''" + quote(name)},
         )
 
     @app.post("/api/tenants/{slug}/publish", status_code=201)
@@ -1978,7 +2086,7 @@ def create_app(settings=None):
                 raise HTTPException(422, "Only public artifacts may be published")
             artifacts.append((name, item.sha256))
         try:
-            with ExitStack() as stack:
+            with immediate(SessionLocal, settings.max_concurrent_jobs, "publish", user.id), ExitStack() as stack:
                 paths = [
                     (name, stack.enter_context(artifact_store.materialize(tenant.id, digest)))
                     for name, digest in artifacts
@@ -2020,7 +2128,7 @@ def create_app(settings=None):
         request: Request,
         db: Session = Depends(db_dep),
     ):
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant:
             raise HTTPException(404, "Not found")
         try:
@@ -2042,10 +2150,11 @@ def create_app(settings=None):
     ):
         tenant = access(db, slug, user, True)
         try:
-            return rollback(
-                store, tenant.id, project, kind, channel, distribution, generation,
-                meter=PublishMeter(db, tenant.id), **recovery_fence_kwargs,
-            )
+            with immediate(SessionLocal, settings.max_concurrent_jobs, "rollback", user.id):
+                return rollback(
+                    store, tenant.id, project, kind, channel, distribution, generation,
+                    meter=PublishMeter(db, tenant.id), **recovery_fence_kwargs,
+                )
         except PublishError as exc:
             raise HTTPException(422, str(exc)) from exc
 
@@ -2063,7 +2172,7 @@ def create_app(settings=None):
         request: Request,
         db: Session = Depends(db_dep),
     ):
-        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug))
+        tenant = db.scalar(select(Tenant).where(Tenant.slug == slug, live))
         if not tenant:
             raise HTTPException(404, "Not found")
         try:
@@ -2124,7 +2233,7 @@ def create_app(settings=None):
             raise HTTPException(422, "Invalid event key")
         if data.event_key.startswith((
             "oci-upload:", "oci-upload-v2:", "artifact-upload:", "repository-publish:", "storage-hour:",
-            "artifact-download:", "oci-download:", "repo-download:", "dav-download:",
+            "artifact-download:", "oci-download:", "repo-download:", "dav-download:", "sftp-download:",
         )):
             raise HTTPException(422, "Server-managed event key")
         if data.kind not in ("upload_bytes", "download_bytes", "storage_byte_hours", "publish_jobs"):
@@ -2604,6 +2713,9 @@ def create_app(settings=None):
             "ledger_totals": {kind: int(total) for kind, total in ledger_totals},
         }
 
-    # Last installed = outermost application middleware, after audit buffering.
+    # Count bytes after audit buffering and inside the optional capture barrier.
     app.add_middleware(DownloadMetering)
+    if recovery_fence_resource:
+        from .http_fencing import CaptureBarrier
+        app.add_middleware(CaptureBarrier, engine=engine, resource=recovery_fence_resource)
     return app

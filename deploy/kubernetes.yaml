@@ -1,5 +1,6 @@
 # Supply Secret packsphere-env separately with DATABASE_URL, JWT_SECRET,
-# BOOTSTRAP_USER, BOOTSTRAP_PASSWORD (keys prefixed PACKSPHERE_).
+# BOOTSTRAP_USER, BOOTSTRAP_PASSWORD, RECOVERY_WRITER_FENCING_RESOURCE,
+# PUBLIC_BASE_URL (keys prefixed PACKSPHERE_). Use the same resource for every writer.
 # Configure a PostgreSQL service and storage class before deploying.
 apiVersion: v1
 kind: Namespace
@@ -25,7 +26,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
       containers:
         - name: packsphere
-          image: ghcr.io/desalvo/packsphere:0.1.0-r327
+          image: ghcr.io/desalvo/packsphere:0.1.0-r328
           imagePullPolicy: IfNotPresent
           envFrom: [{secretRef: {name: packsphere-env}}]
           env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}, {name: PACKSPHERE_HOST, value: 0.0.0.0}]
@@ -74,7 +75,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: worker
-          image: ghcr.io/desalvo/packsphere:0.1.0-r327
+          image: ghcr.io/desalvo/packsphere:0.1.0-r328
           command: ["packsphere-worker", "--interval", "5"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
@@ -99,7 +100,7 @@ spec:
           securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
           containers:
             - name: backup
-              image: desalvo/packsphere:0.1.0-r327
+              image: desalvo/packsphere:0.1.0-r328
               command: ["packsphere-backup", "--once"]
               envFrom: [{secretRef: {name: packsphere-env}}]
               env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}]
@@ -119,7 +120,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: queue
-          image: ghcr.io/desalvo/packsphere:0.1.0-r327
+          image: ghcr.io/desalvo/packsphere:0.1.0-r328
           command: ["packsphere-queue", "--interval", "3"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 512Mi}}

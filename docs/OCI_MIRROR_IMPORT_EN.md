@@ -21,5 +21,7 @@ Automatic remote OCI registry discovery, registry-to-registry authentication ref
 r88: Rejected publications discard only newly staged, unpublished snapshots. Published snapshots are retained for recovery if database commit fails.
 
 
-### r180 Digest-pinned upload integrity
-The importer verifies the exact immutable payload bytes sent to the registry and rejects changed or unsafe objects, blobs larger than 128 MiB, and invalid token files. The destination still requires independent post-publication verification.
+### Digest-pinned upload integrity
+The importer verifies the exact immutable payload bytes sent to the registry and rejects changed or unsafe objects, layers beyond the configured byte limit, and invalid token files. The destination still requires independent post-publication verification.
+
+See [current streaming limits, scheduled replicas and issuer configuration](OCI_LIFECYCLE.md).

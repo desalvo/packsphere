@@ -17,8 +17,9 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: oci-maintenance
-              image: ghcr.io/desalvo/packsphere:0.1.0-r327
+              image: ghcr.io/desalvo/packsphere:0.1.0-r328
               imagePullPolicy: IfNotPresent
+              envFrom: [{secretRef: {name: packsphere-env}}]
               command: ["packsphere-oci-maintenance", "--once", "--limit", "10000", "--staging"]
               env:
                 - name: PACKSPHERE_STORAGE_ROOT

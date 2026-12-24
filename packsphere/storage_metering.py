@@ -15,11 +15,12 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .config import Settings
-from .db import LedgerEvent, StorageClock, Tenant, make_engine, session_factory
+from .db import LedgerEvent, RetiredTenant, StorageClock, Tenant, make_engine, session_factory
 from .jobqueue import lease_now
 from .storage_accounting import storage_bytes as storage_bytes
 from .reservations import lock_tenant
 from .usage_metering import record
+from .writer_fencing import guard_transaction
 
 
 def _existing_sample(db, tenant_id, key):
@@ -54,7 +55,11 @@ def sample_hour(
     stamp = hour.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
     if stamp > lease_now(db):
         raise ValueError("Cannot meter future storage hours")
-    query = select(Tenant.id).where(Tenant.id > after_tenant)
+    query = (
+        select(Tenant.id)
+        .outerjoin(RetiredTenant, RetiredTenant.tenant_id == Tenant.id)
+        .where(Tenant.id > after_tenant, RetiredTenant.tenant_id.is_(None))
+    )
     if through_tenant is not None:
         query = query.where(Tenant.id <= through_tenant)
     tenant_ids = list(db.scalars(query.order_by(Tenant.id).limit(limit + 1)))
@@ -72,6 +77,7 @@ def sample_hour(
         key = f"storage-hour:{tenant_id}:{stamp:%Y%m%d%H}"
         try:
             if not dry_run:
+                guard_transaction(db)
                 lock_tenant(db, tenant_id)  # serialize with cooperative admissions
             if db.get(StorageClock, tenant_id) is not None:
                 raise ValueError("Tenant enrolled in integrated storage metering, use the --integrated worker")

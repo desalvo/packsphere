@@ -1,4 +1,12 @@
-# PackSphere 0.1.0-r327 · 24 dicembre 2026
+# PackSphere 0.1.0-r328 · 24 dicembre 2026
+
+Il canale early comprende gestione di utenti e credenziali, sostituzione e cestino, registro OCI, replica autenticata in streaming, SFTP e WebDAV in lettura, coda condivisa, audit, monitoraggio e console bilingue. Il simulatore commerciale usa importi fittizi e documenti NON_FISCAL. Non prevede incassi né invii fiscali.
+
+Consultare le [istruzioni di aggiornamento](docs/OPERATIONS_R328_IT.md), la [guida della console](docs/UI_FEATURES_IT.md), il [contratto della sandbox](docs/COMMERCIAL_SANDBOX.md), i [manuali](docs/MANUALS.md) e le [prove](docs/validation/r328/RESULTS.md). Dalla r327 arrestare i writer, verificare il backup e controllare il piano con `python scripts/migrate_postgres.py`. Aggiungere `--apply` per le migrazioni 0014–0016. Verificare che il piano risulti vuoto prima del riavvio. I file e i backup supportano S3. OCI e repository usano POSIX.
+
+Rimangono aperti il collaudo distribuito e la matrice completa di conformità OCI. Seguono le revisioni precedenti.
+
+## PackSphere 0.1.0-r327 · 24 dicembre 2026
 
 Canale early. Per aggiornare dalla r326 fermare le scritture e verificare il backup PostgreSQL. Impostare PACKSPHERE_DATABASE_URL e usare `python scripts/migrate_postgres.py` per ispezionare il piano. L'opzione `--apply` applica le migrazioni 0011–0013 nella stessa transazione. Prima del riavvio controllare che il piano sia vuoto.
 

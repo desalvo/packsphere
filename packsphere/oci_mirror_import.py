@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import stat
+import tempfile
 from pathlib import Path
 import re
 import urllib.request
@@ -82,24 +83,30 @@ def _json(path, max_len=4 * 1024 * 1024):
         os.close(fd)
 
 
-MAX_IMPORT_BLOB = 128 * 1024 * 1024
+# Only small metadata can be returned as bytes. Layers are streamed, including
+# during the second, just-before-publication verification.
+MAX_IMPORT_BLOB = 4 * 1024**2
+DEFAULT_LAYER_BYTES = 500 * 1024**2
+MAX_LAYER_BYTES = 100 * 1024**3
 
 
-def _verified_blob_bytes(root, digest, size=None):
-    """Pin the actual bytes to publish, not merely a previously verified pathname.
+def validate_layer_limit(limit):
+    if type(limit) is not int or not 1 <= limit <= MAX_LAYER_BYTES:
+        raise ImportErrorOCI("Invalid OCI layer byte limit")
+    return limit
 
-    The remote request receives this immutable bytes value. A concurrent rename or
-    in-place edit therefore cannot change what is uploaded after verification.
-    """
+
+def _verify_blob(root, digest, size, limit, destination=None):
+    """Hash a pinned descriptor, optionally writing a verified private snapshot."""
     match = _DIGEST.fullmatch(digest) if isinstance(digest, str) else None
-    if not match or (size is not None and (type(size) is not int or size < 0 or size > MAX_IMPORT_BLOB)):
+    if not match or (size is not None and (type(size) is not int or size < 0 or size > limit)):
         raise ImportErrorOCI("Unsupported OCI digest or excessive descriptor size")
     root = Path(root)
     path = root / "blobs" / "sha256" / match[1]
     if root.is_symlink() or (root / "blobs").is_symlink() or (root / "blobs" / "sha256").is_symlink():
         raise ImportErrorOCI("Unsafe OCI blob directory")
     try:
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
     except OSError as exc:
         raise ImportErrorOCI("Missing or unsafe OCI blob") from exc
     try:
@@ -107,32 +114,38 @@ def _verified_blob_bytes(root, digest, size=None):
         if (
             not stat.S_ISREG(before.st_mode)
             or before.st_nlink != 1
-            or before.st_size > MAX_IMPORT_BLOB
+            or before.st_size > limit
             or (size is not None and before.st_size != size)
         ):
             raise ImportErrorOCI("Unsafe OCI blob size or type")
-        chunks = []
-        remaining = MAX_IMPORT_BLOB + 1
-        while remaining:
-            part = os.read(fd, min(1024 * 1024, remaining))
+        checksum = hashlib.sha256()
+        total = 0
+        while total <= before.st_size:
+            part = os.read(fd, min(1024**2, before.st_size + 1 - total))
             if not part:
                 break
-            chunks.append(part)
-            remaining -= len(part)
-        data = b"".join(chunks)
+            total += len(part)
+            checksum.update(part)
+            if destination is not None:
+                destination.write(part)
         after = os.fstat(fd)
         if (
-            len(data) > MAX_IMPORT_BLOB
-            or len(data) != before.st_size
-            or (size is not None and len(data) != size)
+            total != before.st_size
             or (before.st_dev, before.st_ino, before.st_nlink, before.st_mtime_ns, before.st_ctime_ns, before.st_size)
             != (after.st_dev, after.st_ino, after.st_nlink, after.st_mtime_ns, after.st_ctime_ns, after.st_size)
-            or hashlib.sha256(data).hexdigest() != match[1]
+            or checksum.hexdigest() != match[1]
         ):
             raise ImportErrorOCI("OCI blob changed or failed digest verification")
-        return data
     finally:
         os.close(fd)
+
+
+def _verified_blob_bytes(root, digest, size=None):
+    from io import BytesIO
+
+    data = BytesIO()
+    _verify_blob(root, digest, size, MAX_IMPORT_BLOB, data)
+    return data.getvalue()
 
 
 def _blob(root, digest, size=None):
@@ -140,7 +153,7 @@ def _blob(root, digest, size=None):
     return Path(root) / "blobs" / "sha256" / digest[7:]
 
 
-def _descriptor(value):
+def _descriptor(value, limit=MAX_IMPORT_BLOB):
     if (
         not isinstance(value, dict)
         or not isinstance(value.get("mediaType"), str)
@@ -149,13 +162,14 @@ def _descriptor(value):
         or value["size"] < 0
     ):
         raise ImportErrorOCI("Invalid OCI descriptor")
-    if not _DIGEST.fullmatch(value["digest"]) or value["size"] > MAX_IMPORT_BLOB:
+    if not _DIGEST.fullmatch(value["digest"]) or value["size"] > limit:
         raise ImportErrorOCI("Unsupported OCI digest or excessive blob")
     return value
 
 
-def plan_oci_import(layout: Path, tag="latest"):
+def plan_oci_import(layout: Path, tag="latest", *, max_layer_bytes=DEFAULT_LAYER_BYTES):
     """Validate entire reachable OCI graph before any remote write."""
+    validate_layer_limit(max_layer_bytes)
     layout = Path(layout)
     if layout.is_symlink() or not layout.is_dir() or not isinstance(tag, str) or not _TAG.fullmatch(tag):
         raise ImportErrorOCI("Unsafe OCI layout or tag")
@@ -169,18 +183,19 @@ def plan_oci_import(layout: Path, tag="latest"):
     if not isinstance(entries, list) or len(entries) != 1:
         raise ImportErrorOCI("OCI index must select exactly one root manifest")
     root = _descriptor(entries[0])
-    layers = []
+    layers = {}
     manifests = []
-    visited = set()
+    visited = {}
 
     def visit(desc, depth):
         if depth > 8 or len(visited) > 1024:
             raise ImportErrorOCI("OCI graph too large")
         desc = _descriptor(desc)
-        _blob(layout, desc["digest"], desc["size"])
         if desc["digest"] in visited:
+            if visited[desc["digest"]] != (desc["size"], desc["mediaType"]):
+                raise ImportErrorOCI("Inconsistent OCI manifest descriptors")
             return
-        visited.add(desc["digest"])
+        visited[desc["digest"]] = (desc["size"], desc["mediaType"])
         media = desc["mediaType"]
         if media not in _MEDIA:
             raise ImportErrorOCI("Unsupported OCI manifest media type")
@@ -199,21 +214,38 @@ def plan_oci_import(layout: Path, tag="latest"):
             if not isinstance(children, list) or len(children) > 1024:
                 raise ImportErrorOCI("Invalid OCI image layers")
             for child in [config, *children]:
-                d = _descriptor(child)
-                _blob(layout, d["digest"], d["size"])
-                layers.append(d)
+                d = _descriptor(child, max_layer_bytes)
+                previous = layers.get(d["digest"])
+                if previous is None:
+                    _verify_blob(layout, d["digest"], d["size"], max_layer_bytes)
+                    layers[d["digest"]] = d
+                elif previous["size"] != d["size"]:
+                    raise ImportErrorOCI("Inconsistent OCI layer descriptors")
         manifests.append(desc)
 
     visit(root, 0)
     # Deduplicate while preserving dependency order.
-    layers = list({d["digest"]: d for d in layers}.values())
+    layers = list(layers.values())
     return {"root": root, "blobs": layers, "manifests": manifests, "tag": tag, "layout": layout}
 
 
-def import_layout(layout, base_url, tenant, project, tag="latest", token_file=None, dry_run=False, timeout=120):
+def import_layout(
+    layout,
+    base_url,
+    tenant,
+    project,
+    tag="latest",
+    token_file=None,
+    dry_run=False,
+    timeout=120,
+    *,
+    max_layer_bytes=DEFAULT_LAYER_BYTES,
+):
     from urllib.parse import urlsplit
 
-    plan = plan_oci_import(Path(layout), tag)
+    validate_layer_limit(max_layer_bytes)
+    options = {} if max_layer_bytes == DEFAULT_LAYER_BYTES else {"max_layer_bytes": max_layer_bytes}
+    plan = plan_oci_import(Path(layout), tag, **options)
     if not _NAME.fullmatch(tenant) or not _NAME.fullmatch(project):
         raise ImportErrorOCI("Invalid tenant or project")
     parsed = urlsplit(base_url)
@@ -275,8 +307,10 @@ def import_layout(layout, base_url, tenant, project, tag="latest", token_file=No
 
     opener = urllib.request.build_opener(NoRedirect)
 
-    def call(method, url, data=None, media=None):
+    def call(method, url, data=None, media=None, length=None):
         headers = {"Authorization": "Bearer " + token}
+        if length is not None:
+            headers["Content-Length"] = str(length)
         if media:
             headers["Content-Type"] = media
         req = http_request(url, method=method, data=data, headers=headers)
@@ -286,9 +320,16 @@ def import_layout(layout, base_url, tenant, project, tag="latest", token_file=No
             return r.status
 
     for desc in plan["blobs"]:
-        payload = _verified_blob_bytes(plan["layout"], desc["digest"], desc["size"])
-        # Each immutable byte payload is verified immediately before transfer.
-        call("POST", base + "/blobs/uploads/?digest=" + desc["digest"], payload, "application/octet-stream")
+        with tempfile.TemporaryFile(mode="w+b") as snapshot:
+            _verify_blob(plan["layout"], desc["digest"], desc["size"], max_layer_bytes, snapshot)
+            snapshot.seek(0)
+            call(
+                "POST",
+                base + "/blobs/uploads/?digest=" + desc["digest"],
+                snapshot,
+                "application/octet-stream",
+                desc["size"],
+            )
     for desc in plan["manifests"]:
         payload = _verified_blob_bytes(plan["layout"], desc["digest"], desc["size"])
         call("PUT", base + "/manifests/" + desc["digest"], payload, desc["mediaType"])
@@ -310,9 +351,23 @@ def main(argv=None):
     p.add_argument("project")
     p.add_argument("--tag", default="latest")
     p.add_argument("--token-file")
+    p.add_argument("--max-layer-bytes", type=int, default=DEFAULT_LAYER_BYTES)
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
-    print(json.dumps(import_layout(a.layout, a.base_url, a.tenant, a.project, a.tag, a.token_file, a.dry_run)))
+    print(
+        json.dumps(
+            import_layout(
+                a.layout,
+                a.base_url,
+                a.tenant,
+                a.project,
+                a.tag,
+                a.token_file,
+                a.dry_run,
+                max_layer_bytes=a.max_layer_bytes,
+            )
+        )
+    )
     return 0
 
 

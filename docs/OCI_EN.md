@@ -1,8 +1,6 @@
 # OCI Distribution adapter (experimental)
 
-PackSphere r6 serves a **public-read, publish-token-write** subset of OCI Distribution API v2 at `/v2/{tenant}/{project}`. The endpoint supports `/v2/`, monolithic sha256 uploads (`POST /blobs/uploads/?digest=sha256:...`), blob GET/HEAD, image manifest PUT/GET/HEAD, and tag listing. OCI image manifests and indexes and Docker schema v2 manifests are accepted.
-
-**Not yet OCI compliant for standard Docker/Podman push:** chunked/resumable POST/PATCH/PUT upload sessions, blob mounting, deletion/garbage collection, a standard Docker bearer-token challenge, registry error schema, multi-node upload coordination, complete manifest descriptor validation, fine-grained repository authorization, and usage/billing accounting are still missing. Read endpoints are public; **do not use this adapter for private images**. Push a manifest only using a tenant `publish` credential, and put the tenant/project in the repository path. Authentication credentials must never be embedded into image names.
+The registry supports monolithic and resumable uploads, private repositories, scoped Bearer challenges, catalog, referrers and protected deletion. See [OCI lifecycle and verified clients](OCI_LIFECYCLE.md).
 
 Example monolithic upload via curl:
 

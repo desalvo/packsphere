@@ -14,7 +14,7 @@ import os
 import stat
 from pathlib import Path
 from sqlalchemy import select
-from .db import Artifact, Tenant, make_engine, session_factory
+from .db import Artifact, ArtifactTrash, Tenant, make_engine, session_factory
 from .config import Settings
 
 DIGEST = re.compile(r"[a-f0-9]{64}\Z")
@@ -62,8 +62,9 @@ def inspect_tenant(session, root: Path, tenant_id: int, *, verify_hash: bool = T
     if type(limit) is not int or not 1 <= limit <= 100000:
         raise ValueError("Invalid inspection limit")
     rows = list(session.scalars(select(Artifact).where(Artifact.tenant_id == tenant_id)))
+    retained = list(session.scalars(select(ArtifactTrash).where(ArtifactTrash.tenant_id == tenant_id)))
     by_digest = {}
-    for row in rows:
+    for row in rows + retained:
         by_digest.setdefault(row.sha256, []).append(row)
     issues = []
     scanned = 0
@@ -142,6 +143,7 @@ def inspect_tenant(session, root: Path, tenant_id: int, *, verify_hash: bool = T
     return {
         "tenant_id": tenant_id,
         "referenced": len(rows),
+        "retained": len(retained),
         "objects_scanned": scanned,
         "truncated": truncated,
         "issues": issues,

@@ -64,6 +64,7 @@ def test_authenticated_mirror_download(local_server):
             page.locator('#loginForm [name="username"]').fill(settings.bootstrap_user)
             page.locator('#loginForm [name="password"]').fill(settings.bootstrap_password)
             page.locator("#loginForm button").click()
+            page.locator('a[href="#mirrors"]').click()
             page.locator("#mirrorConfig").fill(
                 json.dumps({"mirrors": [{"name": "sample", "protocol": "https", "url": "https://example.invalid/"}]})
             )
@@ -89,7 +90,7 @@ def test_authenticated_mirror_download(local_server):
                 "job_id": 1,
                 "progress": {"files": 2, "status": "running"},
             }
-            assert page.url == url + "/"
+            assert page.url == url + "/#mirrors"
             assert not errors
         finally:
             browser.close()

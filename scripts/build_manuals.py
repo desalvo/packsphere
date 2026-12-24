@@ -753,7 +753,7 @@ def chapter_sources(kind, lang):
     """Resolve language once and preserve the declared order of each domain."""
     if lang not in {"IT", "EN"}:
         raise ValueError("Unsupported manual language")
-    names = ["OPERATIONS_R327", *SOURCES[kind]]
+    names = ["OPERATIONS_R327", "OPERATIONS_R328", *SOURCES[kind]]
     for base in dict.fromkeys(re.sub(r"_(IT|EN)$", "", name) for name in names):
         shared = base in {"CONFIGURATION_RECOVERY", "ENCRYPTED_SECRETS_RECOVERY"}
         src = DOC / (f"{base}.md" if shared else f"{base}_{lang}.md")

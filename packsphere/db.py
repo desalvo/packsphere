@@ -9,11 +9,12 @@ from sqlalchemy import (
     UniqueConstraint,
     BigInteger,
 )
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import sessionmaker
 from sqlalchemy.sql import func
 from .config import Settings
 
-Base = declarative_base()
+from .model_base import Base
+from .lifecycle_models import ArtifactTrash as ArtifactTrash, RetiredTenant as RetiredTenant
 
 
 class User(Base):
@@ -52,7 +53,7 @@ class Artifact(Base):
     size = Column(BigInteger, nullable=False)
     visibility = Column(String(10), default="private", nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    __table_args__ = (UniqueConstraint("tenant_id", "name"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "name"), {"sqlite_autoincrement": True})
 
 
 class Usage(Base):
@@ -292,3 +293,41 @@ class StorageDelta(Base):
     tenant_id = Column(Integer, ForeignKey("storage_clocks.tenant_id"), nullable=False, index=True)
     observed_at = Column(DateTime(timezone=True), nullable=False)
     byte_count = Column(BigInteger, nullable=False)
+
+
+class AccountState(Base):
+    """No row means an enabled legacy account with session generation zero."""
+
+    __tablename__ = "account_states"
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    epoch = Column(BigInteger, nullable=False, default=0)
+    active = Column(Boolean, nullable=False, default=True)
+    deleted = Column(Boolean, nullable=False, default=False)
+
+
+class SFTPMount(Base):
+    """Existing DAV credentials never grant SFTP access."""
+
+    __tablename__ = "sftp_mounts"
+    credential_id = Column(Integer, ForeignKey("dav_credentials.id", ondelete="CASCADE"), primary_key=True)
+
+
+class SandboxEvent(Base):
+    """Only simulated provider events. Unrelated to usage, payouts or tax records."""
+    __tablename__ = "sandbox_events"
+    id = Column(Integer, primary_key=True)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=False)
+    subscription_id = Column(String(32), nullable=False)
+    request_id = Column(String(80), nullable=False)
+    sequence = Column(Integer, nullable=False)
+    event_key = Column(String(68), nullable=False, unique=True)
+    payload = Column(String(2048), nullable=False)
+    status = Column(String(16), nullable=False)
+    cycles = Column(Integer, nullable=False)
+    paid_cents = Column(BigInteger, nullable=False)
+    invoice_status = Column(String(16), nullable=False)
+    received_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "request_id"),
+        UniqueConstraint("tenant_id", "subscription_id", "sequence"),
+    )

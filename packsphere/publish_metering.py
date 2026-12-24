@@ -19,6 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from .db import PendingRepositoryPublish as Pending
 from .repositories import SAFE, PublishError, current_generation, verify_generation
 from .usage_metering import record
+from .writer_fencing import guard_transaction
 
 
 def _pointer(base):
@@ -124,6 +125,7 @@ def reconcile_publishes(factory, root, *, dry_run=False, limit=1000):
                 counts["busy"] += 1
                 continue
             with factory.begin() as db:
+                guard_transaction(db, dry_run=dry_run)
                 # A writer or another worker may have settled this row since the scan.
                 current = db.get(Pending, row.generation, with_for_update=not dry_run)
                 if current is None:
