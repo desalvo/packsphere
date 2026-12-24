@@ -182,14 +182,18 @@ La dashboard iniziale è accessibile su `/` e consente login, scelta tenant, upl
 
 ## Avvio Docker
 
+Per una **nuova installazione** eseguire questi comandi dalla radice del repository con Python 3 e Docker Compose. Il primo genera credenziali indipendenti in `.env` con permessi 0600, senza mostrarle. Se il file esiste, si ferma senza sovrascriverlo.
+
 ```bash
-cp .env.example .env
-# Cambiare tutte le credenziali segnaposto.
-docker compose up --build -d
-curl http://localhost:8000/healthz
+python3 scripts/init_compose_env.py &&
+docker compose config --quiet &&
+docker compose up --build -d &&
+curl --fail --retry 20 --retry-delay 1 --retry-connrefused http://localhost:8000/healthz
 ```
 
-Accesso iniziale limitato all'interfaccia loopback. Usare TLS e reverse proxy prima dell'esposizione in rete.
+Aprire `.env` in un editor privato per recuperare la password iniziale di `admin`. Tenere il file fuori da Git e dai log. I campi vuoti di `.env.example` servono per la configurazione manuale. Usare una password PostgreSQL adatta a un URL e una chiave JWT di almeno 32 caratteri casuali. L'accesso iniziale è limitato all'interfaccia loopback. Usare TLS e reverse proxy prima dell'esposizione in rete.
+
+**Per aggiornare** conservare la configurazione e il volume del database. I vecchi segnaposto vengono rifiutati. Se erano in uso, cambiare la password del ruolo PostgreSQL e aggiornare `.env` insieme, sostituire la chiave JWT e cambiare la password dell'amministratore in PackSphere. La rotazione della chiave invalida i token esistenti. Cambiare solo la password di bootstrap lascia invariati gli account già creati.
 
 ## Linux nativo
 

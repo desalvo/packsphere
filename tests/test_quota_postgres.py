@@ -14,6 +14,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
 
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import Base, User, Tenant, LedgerEvent, OutboxEvent, AuditRecord, OCIUploadOwner
@@ -57,7 +58,7 @@ def test_cross_tenant_http_admission_and_audit(postgres, tmp_path):
         database_url=postgres.url.render_as_string(hide_password=False),
         storage_root=str(tmp_path),
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
         jwt_secret=SECRET,
     )
     with TestClient(create_app(settings)) as first, TestClient(create_app(settings)) as second:

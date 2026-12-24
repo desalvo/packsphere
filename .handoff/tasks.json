@@ -116,7 +116,9 @@
       "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.",
       "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed.",
       "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
-      "Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json."
+      "Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json.",
+      "e9d4642 https://github.com/desalvo/packsphere/actions/runs/51598438943",
+      "All eight jobs passed, including 1,735 general tests at 79.31% coverage, all four registry categories, private clients, five DR checks and 16 native package steps. No change to v1 points."
     ]
   },
   {
@@ -127,6 +129,15 @@
       "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656",
       "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md.",
       "53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact."
+    ]
+  },
+  {
+    "id": "PS-10",
+    "title": "Inspect repository secrets, remove embedded fixture credentials and add a local CI scanner.",
+    "status": "done",
+    "evidence": [
+      "Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible.",
+      "Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See docs/SECRET_SCANNING.md."
     ]
   }
 ]

@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import make_engine, session_factory, GlobalJob
@@ -10,12 +11,10 @@ def test_mirror_queue_history_retry_and_authorization(tmp_path):
         storage_root=str(tmp_path / "store"),
         jwt_secret="secure-admin-mirror-job-test-secret-001",
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         headers = {"Authorization": "Bearer " + token}
         entry = {"name": "mirror1", "protocol": "https", "url": "https://example.org/repo/"}
         assert client.put("/api/admin/mirrors", headers=headers, json={"mirrors": [entry]}).status_code == 200
@@ -38,13 +37,11 @@ def test_mirror_queue_history_retry_and_authorization(tmp_path):
         assert retry.status_code == 202 and retry.json()["job_id"] != job_id
         assert (
             client.post(
-                "/api/users", headers=headers, json={"username": "reader", "password": "StrongPassword123!"}
+                "/api/users", headers=headers, json={"username": "reader", "password": TEST_PASSWORD}
             ).status_code
             == 201
         )
-        rt = client.post("/api/login", json={"username": "reader", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        rt = client.post("/api/login", json={"username": "reader", "password": TEST_PASSWORD}).json()["access_token"]
         rh = {"Authorization": "Bearer " + rt}
         assert client.get("/api/admin/mirrors/jobs", headers=rh).status_code == 403
         assert client.post(f"/api/admin/mirrors/jobs/{job_id}/retry", headers=rh).status_code == 403

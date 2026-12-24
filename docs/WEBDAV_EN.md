@@ -1,16 +1,19 @@
 # Read-only remote mounts (WebDAV)
 
-PackSphere v0.1.0-r21 exposes `https://YOUR_HOST/dav/` as a read-only WebDAV v1 endpoint. `PROPFIND` (depth 0/1), `GET`, `HEAD` and `OPTIONS` are supported. Modification methods are refused with HTTP 405. Run **only over HTTPS**, because WebDAV Basic credentials contain a bearer-like token.
+PackSphere exposes `https://YOUR_HOST/dav/` as a read-only WebDAV v1 endpoint. `PROPFIND` (depth 0/1), `GET`, `HEAD` and `OPTIONS` are supported. Modification methods are refused with HTTP 405. Run **only over HTTPS**, because WebDAV Basic credentials contain a bearer-like token.
 
 ## Generate a personal mount token
 
-Sign in via `POST /api/login`. Using the returned session bearer token, call:
+Sign in via `POST /api/login`. Load the returned session JWT into the local environment variable `PACKSPHERE_SESSION_TOKEN` from your secret manager. Replace `YOUR_HOST` with your server name. The shell passes the header to curl through standard input to keep the JWT out of the command arguments.
 
 ```sh
-curl -X POST https://YOUR_HOST/api/me/dav-tokens \
-  -H 'Authorization: Bearer YOUR_LOGIN_JWT' \
-  -H 'Content-Type: application/json' \
-  -d '{"label":"my-laptop","lifetime_minutes":1440,"tenants":["mytenant"],"projects":["mta"]}'
+payload='{"label":"my-laptop","lifetime_minutes":1440,"tenants":["mytenant"],"projects":["mta"]}'
+curl --fail --silent --show-error https://YOUR_HOST/api/me/dav-tokens \
+  --header @- \
+  --header 'Content-Type: application/json' \
+  --data "$payload" <<EOF
+Authorization: Bearer ${PACKSPHERE_SESSION_TOKEN:?}
+EOF
 ```
 
 The `token` is returned **once**. Store it in your OS keyring/secret manager. Use your PackSphere **username** for Basic auth and this WebDAV token as the **password**. Revoke it using `DELETE /api/me/dav-tokens/{id}`. Tokens are SHA-256 hashed at rest, expire and are individually revocable. `GET /api/me/dav-tokens` shows issued tokens without revealing secrets.

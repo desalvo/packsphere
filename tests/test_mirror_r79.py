@@ -1,6 +1,7 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.mirror import run_mirror, MirrorError, snapshot_inventory, _atomic_json
@@ -26,12 +27,10 @@ def test_tenant_mirror_authenticated_read_only(tmp_path):
         storage_root=str(tmp_path / "store"),
         jwt_secret="mirror-r79-tests-secret-long-0123456789",
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as c:
-        token = c.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = c.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         h = {"Authorization": "Bearer " + token}
         assert c.post("/api/tenants", json={"slug": "sample"}, headers=h).status_code in (200, 201)
         entry = {"name": "mirror1", "protocol": "https", "url": "https://example.org/", "tenant_slug": "sample"}

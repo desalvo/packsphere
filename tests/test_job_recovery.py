@@ -2,6 +2,7 @@ from datetime import timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import Base, GlobalJob, ServerOption
@@ -47,12 +48,10 @@ def test_admin_retry_endpoint(tmp_path):
         database_url=f"sqlite:///{tmp_path / 'api.db'}",
         storage_root=str(tmp_path / "store"),
         jwt_secret="x" * 48,
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         auth = {"Authorization": f"Bearer {token}"}
         job = client.post("/api/admin/jobs/backup", headers=auth).json()["job_id"]
         assert client.post(f"/api/admin/jobs/{job}/retry", headers=auth).status_code == 409

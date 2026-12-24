@@ -8,9 +8,10 @@ from packsphere.config import Settings
 from packsphere.db import make_engine, session_factory
 from packsphere.sftp_gateway import serve
 from packsphere.storage import make_store
+from ephemeral_credentials import fresh_password
 from test_core import auth
 
-USER = {"username": "alex", "password": "correct-phrase-098"}
+USER = {"username": "alex", "password": fresh_password()}
 MEMBERS = "/api/tenants/default/members"
 TOKENS = "/api/me/dav-tokens"
 

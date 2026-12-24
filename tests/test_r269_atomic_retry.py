@@ -3,6 +3,7 @@
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import GlobalJob, AuditRecord
@@ -13,12 +14,10 @@ def test_retry_resets_lease_and_audits_once(tmp_path):
         database_url=f"sqlite:///{tmp_path / 'retry.db'}",
         storage_root=str(tmp_path / "storage"),
         jwt_secret="x" * 48,
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         job_id = client.post("/api/admin/jobs/backup", headers=headers).json()["job_id"]
         engine = create_engine(settings.database_url)

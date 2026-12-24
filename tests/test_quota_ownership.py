@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere import oci_publication
 from packsphere.db import Artifact, LedgerEvent, OCIUploadOwner, OutboxEvent, PublicationIntent
 from packsphere.oci_metering_reconcile import reconcile
@@ -48,9 +49,7 @@ def test_quota_shared_across_principals_protocols_and_tenants(client, tmp_path):
     )
     assert client.post("/api/tenants/other/artifacts/c", headers=admin, files={"file": ("c", b"xy")}).status_code == 201
     assert client.post("/api/ci/default/artifacts/d", headers=service, files={"file": ("d", b"z")}).status_code == 413
-    token = client.get(
-        "/auth/token", params={"scope": "repository:default/tools:push"}, auth=("admin", "StrongPassword123!")
-    )
+    token = client.get("/auth/token", params={"scope": "repository:default/tools:push"}, auth=("admin", TEST_PASSWORD))
     jwt = {"Authorization": "Bearer " + token.json()["token"]}
     assert blob(client, jwt, b"d").status_code == 413
     started = client.post("/v2/default/tools/blobs/uploads/", headers=jwt)

@@ -1,3 +1,4 @@
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.mirror_job_reports import read_report, write_report
 from packsphere.mirror import run_mirror
 from fastapi.testclient import TestClient
@@ -47,12 +48,10 @@ def test_report_api_admin_only(tmp_path):
         storage_root=str(tmp_path / "storage"),
         jwt_secret="very-secure-test-secret-for-mirror-reports",
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         headers = {"Authorization": "Bearer " + token}
         entry = {"name": "mirror1", "protocol": "https", "url": "https://example.org/repo/"}
         assert client.put("/api/admin/mirrors", json={"mirrors": [entry]}, headers=headers).status_code == 200

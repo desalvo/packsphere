@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere import offline_bundle, postgres_online_backup, s3_recovery
 from packsphere.app import create_app
 from packsphere.config import Settings
@@ -71,7 +72,7 @@ def test_restore_disposable_postgres_posix_s3(tmp_path, monkeypatch):
         s3_region=os.environ["AWS_DEFAULT_REGION"],
         s3_encryption="none",
         jwt_secret=secrets.token_urlsafe(48),
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     file_bytes = secrets.token_bytes(20000)
     layer = secrets.token_bytes(26000)

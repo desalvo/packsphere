@@ -1,5 +1,6 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.mirror import snapshot_inventory, _atomic_json
@@ -11,12 +12,10 @@ def test_apt_rpm_mirror_native_clients_and_tenant_auth(tmp_path):
         storage_root=str(tmp_path / "storage"),
         jwt_secret="r80-mirror-test-secret-very-long",
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         admin = {"Authorization": "Bearer " + token}
         assert client.post("/api/tenants", json={"slug": "team"}, headers=admin).status_code in (200, 201)
         assert client.post("/api/tenants", json={"slug": "other"}, headers=admin).status_code in (200, 201)

@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "049eb4537bdbeed58ee88db4f8c0a2ba87669b72",
+  "baseline_source_commit": "e9d464207d625027e8302ad54677f16cab99dfa2",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "Isolated recovery, registry and native upgrade criteria passed",
+  "summary": "Remove predictable example credentials and scan files, manuals and new commits",
   "progress_percent": 85.0,
   "progress_basis": "164.9 of 194 planning points, up 4.9 from the previous 160. Only B17, B20 and B36 changed, based on their documented lab criteria. The v1 model retains all 24 capabilities and 41 weighted objectives.",
-  "ci_status": "049eb45 https://github.com/desalvo/packsphere/actions/runs/51596932319 All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments. Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only. OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed. APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately. Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json. Check the workflow on this checkpoint for fresh evidence.",
+  "ci_status": "e9d4642 https://github.com/desalvo/packsphere/actions/runs/51598438943 All eight jobs passed, including 1,735 general tests at 79.31% coverage, all four registry categories, private clients, five DR checks and 16 native package steps. No change to v1 points. Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible. Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See docs/SECRET_SCANNING.md. Check the workflow on this checkpoint for fresh evidence.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -78,7 +78,11 @@
     "Both cold recoveries passed on one host. Restored 2/2 and 4/4 acknowledged objects in 2.6261 s and 2.3848 s, with no writes lost under quiescence. Strict verification accepted all five DR rows. Lab objectives only.",
     "OCI Distribution 1.1.1 passed all 73 applicable cases with six conditional skips. Docker 28.0.4, Podman 4.9.3 and Apptainer 1.6.1 completed an authenticated image round trip. ORAS, crane and Skopeo also passed.",
     "APT and DNF verified signed repositories and completed installation, upgrade, rollback and a second upgrade on Ubuntu 24.04, Debian 13, Rocky Linux 9.9 and 10.2. The tests used a rebuilt r327 baseline and r328 with SQLite in x86-64 containers. PostgreSQL ran separately.",
-    "Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json."
+    "Product estimate 85.0% (164.9/194). Evidence in docs/validation/r328/qualification/evidence.json.",
+    "e9d4642 https://github.com/desalvo/packsphere/actions/runs/51598438943",
+    "All eight jobs passed, including 1,735 general tests at 79.31% coverage, all four registry categories, private clients, five DR checks and 16 native package steps. No change to v1 points.",
+    "Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible.",
+    "Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See docs/SECRET_SCANNING.md."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -119,7 +123,8 @@
     "docs/validation/r328/qualification/oci-clients.json",
     "docs/validation/r328/qualification/packsphere-upgrade-deb.json",
     "docs/validation/r328/qualification/packsphere-upgrade-rpm.json",
-    "docs/validation/r328/qualification/site-recovery.json"
+    "docs/validation/r328/qualification/site-recovery.json",
+    "docs/SECRET_SCANNING.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

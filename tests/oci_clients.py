@@ -12,6 +12,8 @@ import tarfile
 
 import pytest
 
+from ephemeral_credentials import TEST_PASSWORD
+
 pytest_plugins = ["test_oci_oras"]
 
 
@@ -30,7 +32,7 @@ def test_private_image_clients(tmp_path, private_registry):
     config.mkdir(mode=0o700)
     creds = config / "config.json"
     creds.touch(mode=0o600)
-    password = "StrongPassword123!"
+    password = TEST_PASSWORD
     encoded = base64.b64encode(f"admin:{password}".encode()).decode()
     creds.write_text(json.dumps({"auths": {}}))
     env = {

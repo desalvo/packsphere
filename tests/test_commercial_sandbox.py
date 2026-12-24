@@ -5,6 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy import select, func
+from ephemeral_credentials import TEST_PASSWORD, fresh_password
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import AuditRecord, LedgerEvent, OutboxEvent, SandboxEvent, make_engine, session_factory
@@ -22,7 +23,7 @@ def test_isolated_admin_commands_and_reconciliation(client, tmp_path):
     h = auth(client)
     assert client.get(ROOT).status_code == 401
     assert client.post(HOOK, content=b"{}").status_code == 404
-    user = {"username": "viewer", "password": "lab-only-password"}
+    user = {"username": "viewer", "password": fresh_password()}
     assert client.post("/api/users", headers=h, json=user).status_code == 201
     viewer = {"Authorization": "Bearer " + client.post("/api/login", json=user).json()["access_token"]}
     assert client.get(ROOT, headers=viewer).status_code == 403
@@ -82,7 +83,7 @@ def check_deliveries(tmp_path, url):
         storage_root=str(tmp_path / "store"),
         sandbox_webhook_secret=key,
         jwt_secret=secrets.token_urlsafe(48),
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(cfg)) as c:
         h = auth(c)

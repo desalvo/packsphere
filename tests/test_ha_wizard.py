@@ -4,14 +4,15 @@ import base64
 
 import yaml
 
+from ephemeral_credentials import fresh_password
 from script_runner import generate_config
 
 
 def test_kubernetes_ha_wizard(tmp_path):
     env = dict(
         os.environ,
-        PACKSPHERE_BOOTSTRAP_PASSWORD="SecureInitialPassword123!",
-        PACKSPHERE_DB_PASSWORD="DisposableDb123",
+        PACKSPHERE_BOOTSTRAP_PASSWORD=fresh_password(),
+        PACKSPHERE_DB_PASSWORD=fresh_password(),
         PACKSPHERE_DB_HOST="pg-rw.cluster",
         PACKSPHERE_PUBLIC_HOST="repo.example.org",
         PACKSPHERE_STORAGE_BACKEND="cephfs",

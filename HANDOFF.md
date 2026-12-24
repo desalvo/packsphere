@@ -1,5 +1,11 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r328 · Remove predictable example credentials and scan files, manuals and new commits
+
+[e9d4642](https://github.com/desalvo/packsphere/actions/runs/51598438943) — All eight jobs passed, including 1,735 general tests at 79.31% coverage, all four registry categories, private clients, five DR checks and 16 native package steps. No change to v1 points. Independent pre-change Gitleaks scan of the full 51-commit mirror found ten historical occurrences at seven current locations. Five synthetic fixtures and two WebDAV examples. No production secret identified in these matches. Private GitGuardian incidents were not accessible. Generate private Compose credentials, reject legacy placeholders, randomize test and CI authentication, refresh both published user PDFs and enforce a redacted scan. The local scan passed on the updated sources and published manuals, and rejected the previous example in an isolated index. See [secret handling and scan scope](docs/SECRET_SCANNING.md).
+
+Check the workflow on the commit containing this checkpoint for the latest evidence. Keep the early channel.
+
 ### r328 · Isolated recovery, registry and native upgrade criteria passed
 
 [049eb45](https://github.com/desalvo/packsphere/actions/runs/51596932319) — All eight jobs passed. The general suite passed 1,735 tests with 79.31% coverage and skipped 12 cases that require dedicated environments.

@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
+from ephemeral_credentials import TEST_PASSWORD, fresh_password
 from metering_lab import isolated_metering_db
 from test_core import auth
 
@@ -59,7 +60,7 @@ def lab(tmp_path, monkeypatch, request):
             storage_root=str(root),
             jwt_secret="test-lifecycle-local-only-123456789",
             bootstrap_user="admin",
-            bootstrap_password="StrongPassword123!",
+            bootstrap_password=TEST_PASSWORD,
             max_upload_bytes=10000,
             **options,
         )
@@ -177,7 +178,7 @@ def test_retention_rollback_isolation_and_quota_recovery(lab):
 
 def test_owner_only_and_empty_retirement(lab):
     client, headers, factory, root, tid = lab
-    credentials = {"username": "publisher", "password": "SecurePassword123!"}
+    credentials = {"username": "publisher", "password": fresh_password()}
     assert client.post("/api/users", headers=headers, json=credentials).status_code == 201
     assert (
         client.post(API + "/members", headers=headers, json={"username": "publisher", "role": "publisher"}).status_code

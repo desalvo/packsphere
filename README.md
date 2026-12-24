@@ -212,14 +212,18 @@ The initial web dashboard is available at `/`. It supports administrator login, 
 
 ## Quick start (Docker)
 
+For a **new installation** run these commands from the repository root with Python 3 and Docker Compose. The first command generates independent credentials in a private `.env` file (0600), without displaying them. It refuses to overwrite an existing file.
+
 ```bash
-cp .env.example .env
-# Change ALL placeholder credentials before starting.
-docker compose up --build -d
-curl http://localhost:8000/healthz
+python3 scripts/init_compose_env.py &&
+docker compose config --quiet &&
+docker compose up --build -d &&
+curl --fail --retry 20 --retry-delay 1 --retry-connrefused http://localhost:8000/healthz
 ```
 
-Default bind is loopback; use a TLS reverse proxy before exposing outside localhost.
+Use a private editor to retrieve the bootstrap password for `admin`. Keep `.env` out of source control and logs. The blank fields in `.env.example` are for manual configuration. Use a URL-safe database password and at least 32 random characters for the JWT key. The default bind is loopback. Use a TLS reverse proxy before exposing the service externally.
+
+**Upgrades** must retain the existing configuration and database volume. The old example credentials are rejected. If you used them, rotate the PostgreSQL role password and update `.env` together, rotate the JWT key and change the administrator password in PackSphere. Rotating the key invalidates existing tokens. Changing bootstrap settings alone does not reset an existing account.
 
 ## Native Linux (Debian, EL9, EL10)
 

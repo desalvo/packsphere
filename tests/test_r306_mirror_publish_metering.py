@@ -1,6 +1,7 @@
 """r306 regression: authenticated mirror diagnostics and successful publish metering."""
 
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_JWT_SECRET, TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.mirror_job_reports import write_report
@@ -10,14 +11,12 @@ def test_authenticated_mirror_report_download(tmp_path):
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'db.sqlite'}",
         storage_root=str(tmp_path / "storage"),
-        jwt_secret="a-strong-test-secret-for-r306-long-enough",
+        jwt_secret=TEST_JWT_SECRET,
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
-        token = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()[
-            "access_token"
-        ]
+        token = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         headers = {"Authorization": "Bearer " + token}
         assert (
             client.put(

@@ -1,16 +1,19 @@
 # Montaggio remoto in sola lettura (WebDAV)
 
-PackSphere 0.1.0-r21 espone `https://TUO_HOST/dav/` come endpoint WebDAV v1 **di sola lettura**, con `PROPFIND` (Depth 0/1), `GET`, `HEAD` e `OPTIONS`. I metodi di modifica ricevono HTTP 405. Utilizzare **esclusivamente HTTPS**, perché le credenziali Basic trasportano un token di accesso.
+PackSphere espone `https://TUO_HOST/dav/` come endpoint WebDAV v1 **di sola lettura**, con `PROPFIND` (Depth 0/1), `GET`, `HEAD` e `OPTIONS`. I metodi di modifica ricevono HTTP 405. Utilizzare **esclusivamente HTTPS**, perché le credenziali Basic trasportano un token di accesso.
 
 ## Generazione del token personale
 
-Eseguire il login via `POST /api/login`, quindi inviare il JWT ottenuto a:
+Accedi tramite `POST /api/login`. Carica il JWT di sessione restituito dal server nella variabile d’ambiente locale `PACKSPHERE_SESSION_TOKEN` tramite il gestore dei segreti. Sostituisci `TUO_HOST` con il nome del server. La shell passa l’intestazione a curl tramite lo standard input per evitare che il JWT compaia negli argomenti del comando.
 
 ```sh
-curl -X POST https://TUO_HOST/api/me/dav-tokens \
- -H 'Authorization: Bearer JWT_LOGIN' \
- -H 'Content-Type: application/json' \
- -d '{"label":"portatile","lifetime_minutes":1440,"tenants":["mytenant"],"projects":["mta"]}'
+payload='{"label":"portatile","lifetime_minutes":1440,"tenants":["mytenant"],"projects":["mta"]}'
+curl --fail --silent --show-error https://TUO_HOST/api/me/dav-tokens \
+  --header @- \
+  --header 'Content-Type: application/json' \
+  --data "$payload" <<EOF
+Authorization: Bearer ${PACKSPHERE_SESSION_TOKEN:?}
+EOF
 ```
 
 Il valore `token` è mostrato **una sola volta**. Nell'autenticazione Basic utilizzare come username il nome utente PackSphere e come password il token WebDAV. La revoca usa `DELETE /api/me/dav-tokens/{id}`. La consultazione dei token senza segreti usa `GET /api/me/dav-tokens`. Nel database viene memorizzato l'hash SHA-256, non il token in chiaro.

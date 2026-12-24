@@ -1,6 +1,20 @@
 services:
   postgres:
     image: postgres:17-alpine
+    # Reject credentials from old example files before the first database init.
+    # The official entrypoint still owns initialization and upgrades of existing data.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        case "$$(printf '%s' "$$POSTGRES_PASSWORD" | tr '[:upper:]_' '[:lower:]-' | sed 's/^[[:space:]]*//')" in
+          ''|change-this-*|replace-with-*)
+            echo 'Set a private POSTGRES_PASSWORD before starting PostgreSQL.' >&2
+            exit 1 ;;
+        esac
+        exec docker-entrypoint.sh "$$@"
+      - --
+    command: ["postgres"]
     environment:
       POSTGRES_DB: packsphere
       POSTGRES_USER: packsphere

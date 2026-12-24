@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_JWT_SECRET, TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.mirror import snapshot_inventory, _atomic_json
@@ -12,14 +13,14 @@ def test_tenant_mirror_range_and_head_accounting(tmp_path):
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         storage_root=str(tmp_path / "store"),
-        jwt_secret="r322-test-secret-long-enough-for-hmac",
+        jwt_secret=TEST_JWT_SECRET,
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as c:
         h = {
             "Authorization": "Bearer "
-            + c.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()["access_token"]
+            + c.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         }
         assert c.post("/api/tenants", headers=h, json={"slug": "mirroracct"}).status_code in (200, 201)
         assert (

@@ -1,8 +1,17 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+
+def _reject_example(value: str) -> None:
+    normalized = value.strip().casefold().replace("_", "-")
+    if not normalized or normalized.startswith(("change-this-", "replace-with-")):
+        raise ValueError("Blank or example credential. Configure a private value before starting.")
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="PACKSPHERE_", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="PACKSPHERE_", extra="ignore", hide_input_in_errors=True)
     database_url: str = "sqlite:///./packsphere.db"
     storage_root: str = "./storage"
     jwt_secret: str = ""
@@ -33,3 +42,27 @@ class Settings(BaseSettings):
     backup_enabled: bool = False
     backup_peer_urls: str = "[]"  # HTTPS endpoints for optional replica copies
     backup_peer_token: str = ""  # shared secret for backup replica ingestion
+
+    @field_validator("jwt_secret", "bootstrap_password")
+    @classmethod
+    def reject_example_secrets(cls, value: str) -> str:
+        # Workers do not need a JWT key. An absent bootstrap password disables seeding.
+        if value:
+            _reject_example(value)
+        return value
+
+    @field_validator("database_url")
+    @classmethod
+    def reject_example_database_password(cls, value: str) -> str:
+        if value.startswith(("postgresql:", "postgresql+")):
+            try:
+                url = make_url(value)
+            except (ArgumentError, ValueError):
+                # Parser exceptions can quote the offending part of a malformed URI.
+                raise ValueError("Invalid PostgreSQL connection URL") from None
+            # Keep socket, peer and external authentication without an embedded password.
+            if url.password is not None:
+                _reject_example(url.password)
+            for password in url.normalized_query.get("password", ()):
+                _reject_example(password)
+        return value

@@ -6,6 +6,18 @@ Consultare le [istruzioni di aggiornamento](docs/OPERATIONS_R328_IT.md), la [gui
 
 Il [collaudo HA virtuale](tests/lab/virtual/README.md) soddisfa i requisiti HA per RC e produzione. Le prove su host fisici e lo spegnimento hardware sono facoltativi. Per le prove isolate in CI consultare [ripristino di sito](docs/SITE_RECOVERY.md), [verifiche OCI](docs/OCI_LIFECYCLE.md) e [aggiornamenti nativi](docs/NATIVE_UPGRADES.md). [Le tre prove sono riuscite sul commit `049eb45`](docs/validation/r328/RESULTS.md). Seguono le revisioni precedenti.
 
+## Primo avvio con Docker
+
+Per una nuova installazione, dalla radice del repository, generare le credenziali locali con Python 3. Lo script crea `.env` con permessi 0600 senza stampare i segreti né sovrascrivere file esistenti.
+
+```bash
+python3 scripts/init_compose_env.py &&
+docker compose config --quiet &&
+docker compose up --build -d
+```
+
+Per un aggiornamento conservare il volume e la configurazione esistenti. Se si usavano i vecchi valori di esempio, seguire le [istruzioni di rotazione](README_IT.md#avvio-docker). Modificare `.env` da solo non cambia le password già salvate nel database.
+
 ## PackSphere 0.1.0-r327 · 24 dicembre 2026
 
 Canale early. Per aggiornare dalla r326 fermare le scritture e verificare il backup PostgreSQL. Impostare PACKSPHERE_DATABASE_URL e usare `python scripts/migrate_postgres.py` per ispezionare il piano. L'opzione `--apply` applica le migrazioni 0011–0013 nella stessa transazione. Prima del riavvio controllare che il piano sia vuoto.

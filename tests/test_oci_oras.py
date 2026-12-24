@@ -13,6 +13,7 @@ import httpx
 import pytest
 import uvicorn
 
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from test_core import auth
@@ -32,7 +33,7 @@ def private_registry(tmp_path, monkeypatch):
             storage_root=str(tmp_path / "storage"),
             jwt_secret=secrets.token_urlsafe(48),
             bootstrap_user="admin",
-            bootstrap_password="StrongPassword123!",
+            bootstrap_password=TEST_PASSWORD,
             public_base_url=base,
         )
         server = uvicorn.Server(
@@ -86,7 +87,7 @@ def test_real_oras_push_and_pull(tmp_path, private_registry):
     def invoke(*args):
         result = subprocess.run(  # noqa: S603 - opt-in local ORAS executable, fixed test arguments
             [oras, *args, "--ca-file", str(ca), "--username", "admin", "--password-stdin"],
-            input="StrongPassword123!\n",
+            input=TEST_PASSWORD + "\n",
             cwd=tmp_path,
             env={"HOME": str(tmp_path), "NO_PROXY": "127.0.0.1"},
             text=True,
@@ -115,7 +116,7 @@ def test_real_crane_image(tmp_path, private_registry):
     token = client.get(
         "/auth/token",
         params={"service": "packsphere", "scope": "repository:demo/tools:pull,push"},
-        auth=("admin", "StrongPassword123!"),
+        auth=("admin", TEST_PASSWORD),
     ).json()["token"]
     config = tmp_path / ".docker"
     config.mkdir(mode=0o700)
@@ -185,7 +186,7 @@ def test_real_skopeo_private_and_public(private_registry, tmp_path):
     token = client.get(
         "/auth/token",
         params={"service": "packsphere", "scope": "repository:demo/tools:pull,push"},
-        auth=("admin", "StrongPassword123!"),
+        auth=("admin", TEST_PASSWORD),
     ).json()["token"]
     source = tmp_path / "fixture.txt"
     source.write_bytes(b"PackSphere local skopeo test")
@@ -237,7 +238,7 @@ def test_real_skopeo_private_and_public(private_registry, tmp_path):
     creds = tmp_path / "credentials.json"
     creds.touch(mode=0o600)
     creds.write_text(
-        json.dumps({"auths": {registry: {"auth": base64.b64encode(b"admin:StrongPassword123!").decode()}}})
+        json.dumps({"auths": {registry: {"auth": base64.b64encode(f"admin:{TEST_PASSWORD}".encode()).decode()}}})
     )
 
     runtime = tmp_path / "run"
@@ -300,7 +301,7 @@ def test_registry_login_does_not_grant_repository_access(private_registry):
         assert ping.headers["WWW-Authenticate"] == f'Bearer realm="https://{registry}/auth/token",service="packsphere"'
     assert client.get("/auth/token").status_code == 401
     assert client.get("/auth/token", auth=("admin", "incorrect")).status_code == 401
-    login = client.get("/auth/token", params={"service": "packsphere"}, auth=("admin", "StrongPassword123!"))
+    login = client.get("/auth/token", params={"service": "packsphere"}, auth=("admin", TEST_PASSWORD))
     headers = {"Authorization": "Bearer " + login.json()["token"]}
     assert client.get("/v2/", headers=headers).status_code == 200
     assert client.get("/v2/demo/tools/tags/list", headers=headers).status_code == 403

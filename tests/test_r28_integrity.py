@@ -6,6 +6,7 @@ from packsphere.jobqueue import enqueue, claim, renew, finish, utcnow
 from packsphere.app import create_app
 from packsphere.config import Settings
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_JWT_SECRET, TEST_PASSWORD
 
 
 def test_expired_owner_cannot_finish_without_recovery(tmp_path):
@@ -26,8 +27,8 @@ def test_frontend_version_resolves_from_server(tmp_path):
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         storage_root=str(tmp_path / "data"),
-        jwt_secret="long-test-secret-for-tests-0123456789",
-        bootstrap_password="StrongPassword123!",
+        jwt_secret=TEST_JWT_SECRET,
+        bootstrap_password=TEST_PASSWORD,
     )
     with TestClient(create_app(settings)) as client:
         html = client.get("/").text

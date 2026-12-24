@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
+from ephemeral_credentials import TEST_JWT_SECRET, TEST_PASSWORD, fresh_password
 from test_core import auth
 from packsphere.db import AuditRecord
 from packsphere.audit import event, purge, export_csv, query, page
@@ -20,7 +21,7 @@ def test_admin_audit_access_filters_and_csv(client):
     assert search.status_code == 200 and search.json()["total"] >= 1
     csv_result = client.get("/api/admin/audit/export", headers=headers)
     assert csv_result.status_code == 200 and "request_id" in csv_result.text
-    assert "StrongPassword123!" not in csv_result.text
+    assert TEST_PASSWORD not in csv_result.text
     assert client.get("/api/admin/audit?page_size=101", headers=headers).status_code == 422
     assert client.get("/api/admin/audit?page=0", headers=headers).status_code == 422
 
@@ -42,16 +43,12 @@ def test_admin_settings_and_manual_purge(client):
 
 
 def test_only_admin_can_read_audit(client):
+    ordinary = fresh_password()
     admin = auth(client)
     assert (
-        client.post(
-            "/api/users", headers=admin, json={"username": "ordinary", "password": "LongPassword123!"}
-        ).status_code
-        == 201
+        client.post("/api/users", headers=admin, json={"username": "ordinary", "password": ordinary}).status_code == 201
     )
-    bearer = client.post("/api/login", json={"username": "ordinary", "password": "LongPassword123!"}).json()[
-        "access_token"
-    ]
+    bearer = client.post("/api/login", json={"username": "ordinary", "password": ordinary}).json()["access_token"]
     hdr = {"Authorization": "Bearer " + bearer}
     for method, path in [
         ("get", "/api/admin/audit"),
@@ -72,7 +69,7 @@ def test_audit_retention_and_csv_injection(tmp_path):
 
     settings = Settings(
         database_url=f"sqlite:///{tmp_path}/audit.db",
-        jwt_secret="super-long-secret-value-for-testing-0123456789",
+        jwt_secret=TEST_JWT_SECRET,
         storage_root=str(tmp_path),
     )
     engine = make_engine(settings)

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from ephemeral_credentials import TEST_PASSWORD
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.db import Base, GlobalJob, ServerOption
@@ -12,14 +13,14 @@ def test_admin_settings_and_user_quota(tmp_path):
         database_url=f"sqlite:///{tmp_path / 't.db'}",
         storage_root=str(tmp_path / "store"),
         jwt_secret="x" * 48,
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
     )
     assert s.max_upload_bytes == 500 * 1024**2
     assert s.max_concurrent_jobs == 4
     with TestClient(create_app(s)) as c:
         h = {
             "Authorization": "Bearer "
-            + c.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()["access_token"]
+            + c.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         }
         limits = c.get("/api/admin/settings/limits", headers=h)
         assert limits.json()["max_concurrent_jobs"] == 4
@@ -30,8 +31,7 @@ def test_admin_settings_and_user_quota(tmp_path):
             == 200
         )
         assert (
-            c.post("/api/users", headers=h, json={"username": "normal", "password": "StrongPassword123!"}).status_code
-            == 201
+            c.post("/api/users", headers=h, json={"username": "normal", "password": TEST_PASSWORD}).status_code == 201
         )
         users = c.get("/api/users", headers=h).json()
         assert next(u for u in users if u["username"] == "admin")["quota_bytes"] is None
@@ -72,20 +72,20 @@ def test_user_quota_is_enforced_on_upload(tmp_path):
         database_url=f"sqlite:///{tmp_path / 'q.db'}",
         storage_root=str(tmp_path / "store"),
         jwt_secret="x" * 48,
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
         max_upload_bytes=200,
     )
     with TestClient(create_app(s)) as c:
         admin = {
             "Authorization": "Bearer "
-            + c.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).json()["access_token"]
+            + c.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).json()["access_token"]
         }
-        c.post("/api/users", headers=admin, json={"username": "alice", "password": "StrongPassword123!"})
+        c.post("/api/users", headers=admin, json={"username": "alice", "password": TEST_PASSWORD})
         alice = next(u for u in c.get("/api/users", headers=admin).json() if u["username"] == "alice")
         c.patch(f"/api/admin/users/{alice['id']}/quota", headers=admin, json={"quota_bytes": 3})
         u = {
             "Authorization": "Bearer "
-            + c.post("/api/login", json={"username": "alice", "password": "StrongPassword123!"}).json()["access_token"]
+            + c.post("/api/login", json={"username": "alice", "password": TEST_PASSWORD}).json()["access_token"]
         }
         assert c.post("/api/tenants", headers=u, json={"slug": "alice-project"}).status_code == 201
         assert (

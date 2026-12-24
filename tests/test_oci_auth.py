@@ -1,4 +1,5 @@
 import base64
+from ephemeral_credentials import TEST_PASSWORD
 from test_core import auth
 
 
@@ -18,8 +19,7 @@ def test_oci_scoped_token_and_private_access(client):
         ).status_code
         == 200
     )
-    credentials = "Basic " + base64.b64encode(b"admin:StrongPassword123!").decode()
-    # The fixture may define different admin credentials; use its known default.
+    credentials = "Basic " + base64.b64encode(f"admin:{TEST_PASSWORD}".encode()).decode()
     response = client.get(
         "/auth/token",
         params={"service": "packsphere", "scope": "repository:registry/demo:pull"},

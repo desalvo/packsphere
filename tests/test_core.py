@@ -1,10 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
+from ephemeral_credentials import TEST_JWT_SECRET, TEST_PASSWORD, fresh_password
 from packsphere.app import create_app
 from packsphere.config import Settings
 from packsphere.security import encode_token, decode_token
 
-SECRET = "super-long-secret-value-for-testing-0123456789"
+SECRET = TEST_JWT_SECRET
 
 
 @pytest.fixture
@@ -14,7 +15,7 @@ def client(tmp_path):
         storage_root=str(tmp_path / "storage"),
         jwt_secret=SECRET,
         bootstrap_user="admin",
-        bootstrap_password="StrongPassword123!",
+        bootstrap_password=TEST_PASSWORD,
         max_upload_bytes=10000,
     )
     with TestClient(create_app(settings)) as c:
@@ -22,7 +23,7 @@ def client(tmp_path):
 
 
 def auth(client):
-    r = client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"})
+    r = client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD})
     assert r.status_code == 200
     return {"Authorization": "Bearer " + r.json()["access_token"]}
 
@@ -67,10 +68,9 @@ def test_private_and_tenant_isolation(client):
     assert client.get("/files/other/secret").status_code == 401
     assert client.get("/files/other/secret", headers=h).content == b"private"
     assert (
-        client.post("/api/users", headers=h, json={"username": "reader", "password": "StrongPassword123!"}).status_code
-        == 201
+        client.post("/api/users", headers=h, json={"username": "reader", "password": TEST_PASSWORD}).status_code == 201
     )
-    r = client.post("/api/login", json={"username": "reader", "password": "StrongPassword123!"})
+    r = client.post("/api/login", json={"username": "reader", "password": TEST_PASSWORD})
     rh = {"Authorization": "Bearer " + r.json()["access_token"]}
     assert client.get("/api/tenants/other/artifacts", headers=rh).status_code == 403
     assert (
@@ -89,10 +89,11 @@ def test_token():
 
 
 def test_password_rotation(client):
+    replacement = fresh_password()
     h = auth(client)
     assert (
         client.post(
-            "/api/me/password", headers=h, json={"current_password": "wrong", "new_password": "NewPassword123!"}
+            "/api/me/password", headers=h, json={"current_password": "wrong", "new_password": replacement}
         ).status_code
         == 403
     )
@@ -100,9 +101,9 @@ def test_password_rotation(client):
         client.post(
             "/api/me/password",
             headers=h,
-            json={"current_password": "StrongPassword123!", "new_password": "NewPassword123!"},
+            json={"current_password": TEST_PASSWORD, "new_password": replacement},
         ).status_code
         == 200
     )
-    assert client.post("/api/login", json={"username": "admin", "password": "StrongPassword123!"}).status_code == 401
-    assert client.post("/api/login", json={"username": "admin", "password": "NewPassword123!"}).status_code == 200
+    assert client.post("/api/login", json={"username": "admin", "password": TEST_PASSWORD}).status_code == 401
+    assert client.post("/api/login", json={"username": "admin", "password": replacement}).status_code == 200
