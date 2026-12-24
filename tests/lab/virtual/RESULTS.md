@@ -34,3 +34,14 @@ Le prove non aggiornano il punteggio storico del prodotto. I file JSON sono cont
 On one physical machine, each of two independent VM pairs retained both acknowledged queue jobs. The virtual switch dropped all inter-guest frames in both directions. The transient partition delayed acknowledgement until replay resumed. During the persistent partition, the direct writer kept modifying its synthetic disk. After the controller terminated the original VM, the old writer stopped, the disk became available and the standby took over. The unacknowledged marker was absent. The second pair exercised sudden guest loss.
 
 The measured intervals from guest stop request to manually initiated promotion were 3.880 s with QMP and 2.785 s with forced guest loss. These are isolated observations. The tests do not establish production RTO, physical power fencing, host independence or behavior of stale clients on a shared filesystem. The lease timeout was accelerated after checking the original lease. No actual publication, service deployment or real hardware shutdown took place.
+
+## GitHub Actions · ad9f224
+
+Il 24 dicembre 2026 il [workflow HA](https://github.com/desalvo/packsphere/actions/runs/51587991207) ha superato i tre job su Ubuntu 24.04 con QEMU TCG 8.2.2 e PostgreSQL 16.2. Ogni coppia ha condiviso il proprio runner. Durante la prima partizione sono stati scartati 6 frame in ciascuna direzione, durante la seconda 5 per direzione. Nessun frame è stato inoltrato tra i guest durante le due interruzioni. Il contatore del writer è salito da 41 a 52 durante la seconda partizione e si è fermato dopo lo spegnimento QMP. La promozione ha richiesto 1,399 s dopo la richiesta QMP e 1,377 s nella prova di arresto improvviso. Entrambi gli intervalli includono 1,2 s di osservazione. Ogni coppia ha completato entrambi i lavori una sola volta.
+
+The [fence](../../../docs/validation/r328/ha-virtual-ci/fence.json) and [crash](../../../docs/validation/r328/ha-virtual-ci/crash.json) reports reproduce the JSON printed in the [fence job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047698) and [crash job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047170). The [third job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446454478) verified both artifacts. The following command checks the archived reports from the repository root. Future workflow runs use their own fresh reports. Physical qualification remains open.
+
+```bash
+GITHUB_SHA=ad9f2240b055391900d17f47ff032aba06dfadda GITHUB_RUN_ID=51587991207 \
+  python -O tests/lab/virtual/validate.py docs/validation/r328/ha-virtual-ci --ci
+```

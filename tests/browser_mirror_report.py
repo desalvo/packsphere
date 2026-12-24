@@ -68,8 +68,30 @@ def test_authenticated_mirror_download(local_server):
             page.locator("#mirrorConfig").fill(
                 json.dumps({"mirrors": [{"name": "sample", "protocol": "https", "url": "https://example.invalid/"}]})
             )
-            page.locator("#mirrorSave").click()
-            page.locator("#mirrorList").get_by_role("button", name="Preview").click()
+            # Hold the post-save history request while the list loads. Preview
+            # must not accept a click that the still-busy form would discard.
+            expect(page.locator("#mirrorJobs")).to_contain_text("No records yet")
+            pending = []
+
+            def hold_history(route):
+                pending.append(route)
+                page.evaluate("window.historyPending = true")
+
+            page.route(url + "/api/admin/mirrors/jobs", hold_history, times=1)
+            preview = page.locator("#mirrorList").get_by_role("button", name="Preview")
+            with page.expect_response(
+                lambda r: r.url == url + "/api/admin/mirrors" and r.request.method == "GET"
+            ) as listing:
+                page.locator("#mirrorSave").click()
+            assert listing.value.ok
+            page.wait_for_function("window.historyPending === true")
+            try:
+                assert not preview.is_visible() or preview.is_disabled()
+            finally:
+                pending[0].continue_()
+            with page.expect_response(url + "/api/admin/mirrors/sample/run?dry_run=true") as queued:
+                preview.click()
+            assert queued.value.ok and queued.value.request.method == "POST"
             expect(page.locator("#mirrorJobs")).to_contain_text("#1")
             # A fresh UI view must display existing jobs without a manual refresh.
             page.reload()

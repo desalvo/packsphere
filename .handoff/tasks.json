@@ -61,7 +61,8 @@
       "r328 tested PostgreSQL 16.2 migrations through 0016 and writer contention. Single-host restore recovered 2 of 2 test objects from PostgreSQL, Garage and POSIX after a simulated lost S3 response.",
       "Baseline 09dc138 passed all six jobs including PostgreSQL, Chromium, quality and packaging. https://github.com/desalvo/packsphere/actions/runs/51580932770",
       "Local r328 VM evidence in tests/lab/virtual/RESULTS.md. Two pairs on one physical host, virtual Ethernet isolation, QMP termination and abrupt guest loss. Each recovered two jobs with six audit events and rejected the old lease. Direct writes continued during isolation and stopped on guest loss.",
-      "24 regression checks passed on the evidence validator. The Virtual HA lab workflow requires fresh evidence for the workflow run and commit. Check Actions for execution status. Physical B16 and B18 remain open."
+      "24 regression checks passed on the evidence validator. The Virtual HA lab workflow requires fresh evidence for the workflow run and commit. Check Actions for execution status. Physical B16 and B18 remain open.",
+      "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified."
     ]
   },
   {
@@ -89,7 +90,9 @@
       "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
       "Twelve r328 manuals regenerated and validated. Recheck the exact commit CI including the browser job and DEB, RPM and Docker artifacts.",
       "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
-      "After correction the two Chromium scenarios, eight UI/API regressions and four HTTPS registry tests passed locally. The PostgreSQL direct client could neither write nor reconnect after revocation. Garage returned 403 before and after writer replacement. Tested on one host. No physical fencing claim."
+      "After correction the two Chromium scenarios, eight UI/API regressions and four HTTPS registry tests passed locally. The PostgreSQL direct client could neither write nor reconnect after revocation. Garage returned 403 before and after writer replacement. Tested on one host. No physical fencing claim.",
+      "Quality and packages https://github.com/desalvo/packsphere/actions/runs/51587991206 on ad9f224 passed PostgreSQL and quality (1706 passed, 12 skipped, 79.10% coverage). The browser missed a Preview click after saving a mirror and packaging was skipped.",
+      "Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint."
     ]
   }
 ]

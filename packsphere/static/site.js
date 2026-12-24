@@ -371,7 +371,6 @@ async function render() {
       if(id===generation){ $('view').innerHTML=html.html ?? html; if(html.after) await html.after(); }
     }
     if(id!==generation)return;
-    if(current==='mirrors') await refreshMirrorJobs();
     if(current==='files') enableFilter();
   } catch(error) {
     if (id===generation) {
@@ -909,7 +908,8 @@ async function backups() {
       table([nameLabel(),t('Date','Data'),sizeLabel(),stateLabel(),''],rows));
 }
 async function mirrors() {
-  const list=await api('/api/admin/mirrors');
+  // Publish controls and history together so the first Preview click is actionable.
+  const [list,history]=await Promise.all([api('/api/admin/mirrors'),api('/api/admin/mirrors/jobs')]);
   const run=async(name,dry)=>{
     if(!dry&&!confirm(t('Run mirror','Eseguire il mirror')+' '+name+'?'))return;
     const job=await api('/api/admin/mirrors/'+enc(name)+'/run?dry_run='+dry,'POST');
@@ -931,7 +931,7 @@ async function mirrors() {
     });
   return panel(t('Configured mirrors','Mirror configurati'),'<div id="mirrorList">'+table([nameLabel(),t('Protocol','Protocollo'),stateLabel(),''],rows)+'</div>'+
     (list.length?details(t('View public configuration','Vedi configurazione pubblica'),raw(list.map(m=>m.configuration))):''))+
-    panel(t('Job history','Cronologia attività'),'<div id="mirrorJobs"></div><p id="mirrorResult" role="status"></p>'+
+    panel(t('Job history','Cronologia attività'),'<div id="mirrorJobs">'+mirrorJobRows(history)+'</div><p id="mirrorResult" role="status"></p>'+
       row(btn(t('Refresh jobs','Aggiorna attività'),refreshMirrorJobs)))+
     panel(t('Configuration','Configurazione'),editor);
 }
@@ -979,11 +979,14 @@ async function downloadMirrorReport(jobId, button) {
 }
 
 async function refreshMirrorJobs() {
-  const root='/api/admin/mirrors/jobs';
   const panel=$('mirrorJobs');
   if(!panel)return;
-  const data=await api(root);
-  panel.innerHTML=data.jobs.map(job=>{
+  const data=await api('/api/admin/mirrors/jobs');
+  if(panel===$('mirrorJobs'))panel.innerHTML=mirrorJobRows(data);
+}
+function mirrorJobRows(data) {
+  const root='/api/admin/mirrors/jobs';
+  return data.jobs.map(job=>{
     const view=btn(t('Progress','Avanzamento'),async()=>{
       const report=await api(root+'/'+job.id+'/report');
       const progress=report.progress || {};

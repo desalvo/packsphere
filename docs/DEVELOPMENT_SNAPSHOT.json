@@ -344,6 +344,8 @@
     "local_replication_evidence": "docs/validation/r328/postgres-failover.json",
     "virtual_lab": "tests/lab/virtual/RESULTS.md",
     "virtual_lab_workflow": ".github/workflows/ha-virtual.yml",
-    "physical_fencing_verified": false
+    "physical_fencing_verified": false,
+    "virtual_lab_ci": "https://github.com/desalvo/packsphere/actions/runs/51587991207",
+    "virtual_lab_ci_commit": "ad9f2240b055391900d17f47ff032aba06dfadda"
   }
 }

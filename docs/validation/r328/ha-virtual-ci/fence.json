@@ -1,0 +1,109 @@
+{
+  "before": {
+    "jobs_replicated": 2,
+    "queued_id": 2,
+    "replay_lsn": "0/30E3988",
+    "running_id": 1
+  },
+  "completed": "2026-12-24T12:47:13.059651+00:00",
+  "data_link": "private virtual Ethernet, separate per-guest management adapters",
+  "guest_boot_ids": [
+    "4477ac28-7848-4dd2-92fd-f1c0af93a141",
+    "66db2365-8d1d-496c-8364-0bb0937ea235"
+  ],
+  "loss_to_manual_promotion_seconds": 1.399,
+  "mode": "fence",
+  "pgdata": "ephemeral guest memory",
+  "physical_fencing_tested": false,
+  "physical_hosts": 1,
+  "postgres": "16.2",
+  "queue": {
+    "artificial_expiry": true,
+    "attempts": [
+      2,
+      1
+    ],
+    "audit_events_verified": 6,
+    "duplicate_finish_denied": true,
+    "expiry_method": "Scoped SQL backdate after promotion and live lease check",
+    "jobs_completed": 2,
+    "jobs_preserved": 2,
+    "lease_seconds": 180,
+    "live_lease_blocked_admission": true,
+    "new_publication_guard_passed": true,
+    "publication_performed": false,
+    "replacement_lease_distinct": true,
+    "stale_actions_denied": [
+      "renew",
+      "finish",
+      "publication_guard"
+    ]
+  },
+  "replication": "remote_apply",
+  "result": "pass",
+  "run_attempt": "1",
+  "run_id": "51587991207",
+  "source_sha": "ad9f2240b055391900d17f47ff032aba06dfadda",
+  "started": "2026-12-24T12:46:56.791982+00:00",
+  "sustained_partition": {
+    "both_kernels_and_databases_live": true,
+    "client_outcome": "disconnected",
+    "dropped_frames": [
+      5,
+      5
+    ],
+    "forwarded_frames": [
+      0,
+      0
+    ],
+    "lab_promotion_guard_denied": true,
+    "no_premature_ack": true,
+    "old_writer_progress": [
+      41,
+      52
+    ],
+    "seconds_observed": 2.178,
+    "standby_read_only": true,
+    "unconfirmed_marker_absent": true,
+    "wait_event": "SyncRep"
+  },
+  "switch_forwarded_frames": [
+    24947,
+    1764
+  ],
+  "transient_partition": {
+    "acks": 1,
+    "both_kernels_and_databases_live": true,
+    "dropped_frames": [
+      6,
+      6
+    ],
+    "forwarded_frames": [
+      0,
+      0
+    ],
+    "lab_promotion_guard_denied": true,
+    "no_premature_ack": true,
+    "old_writer_progress": [
+      24,
+      35
+    ],
+    "seconds_observed": 2.206,
+    "standby_read_only": true,
+    "visible_after_repair": true,
+    "wait_event": "SyncRep"
+  },
+  "writer_exclusion": {
+    "B_counter_range": [
+      1,
+      2
+    ],
+    "exclusive_lock_held_before": true,
+    "exclusive_lock_released_after": true,
+    "guest_control_port_closed": true,
+    "last_A_counter": 52,
+    "mode": "QMP quit",
+    "process_return_code": 0,
+    "quiet_seconds": 1.2
+  }
+}

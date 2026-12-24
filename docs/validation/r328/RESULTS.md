@@ -1,5 +1,11 @@
 # PackSphere r328 · 24 December 2026
 
+### r328 · VM evidence and mirror history
+
+[Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](../../../tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. B16 and B18 still require physical validation.
+
+[Quality and packages](https://github.com/desalvo/packsphere/actions/runs/51587991206) passed PostgreSQL and quality at 79.10% coverage. Chromium found a dropped Preview click after saving mirror settings. Packaging was skipped. The new regression holds the history response until it checks that Preview cannot accept a click, then verifies the first preview POST and the authenticated download. It failed before the fix and passed locally with the list and job history rendered together. Check both workflow runs for the commit containing this change. No change to release channel or completion points.
+
 ### r328 · Follow-up after the first workflow
 
 r328 follow-up preserves navigation during a workspace or language refresh, restores the initial loading status, isolates anonymous Skopeo authentication and checks revocation for direct SQL and S3 clients.

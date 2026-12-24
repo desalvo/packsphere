@@ -385,7 +385,8 @@
       "finding": "Il pulsante usa window.location.href senza Authorization; l’endpoint protetto richiede Bearer e senza header torna 401.",
       "evidence": "packsphere/static/site.js:refreshMirrorJobs; packsphere/app.py:511",
       "acceptance": "Download via fetch autenticata e Blob o meccanismo equivalente, verificato con sessione UI ordinaria.",
-      "r327_update": "Chromium 158 and Playwright verified login, reload, authenticated mirror report download, safe JSON, error handling and locale change."
+      "r327_update": "Chromium 158 and Playwright verified login, reload, authenticated mirror report download, safe JSON, error handling and locale change.",
+      "r328_ci": "Mirror settings and job history render together. Chromium holds the jobs response, then verifies the first preview POST and authenticated report download."
     },
     {
       "id": "B32",
