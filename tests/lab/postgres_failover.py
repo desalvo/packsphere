@@ -155,7 +155,8 @@ def interrupt_stream(primary, standby):
             db.execute(text("SET LOCAL application_name = 'packsphere_lab_submit'"))
             db.execute(text("SET LOCAL statement_timeout = '35s'"))
             require(db.scalar(text("SHOW synchronous_commit")) == "remote_apply", "Missing synchronous commit setting")
-            return enqueue(db, "mirror", {"lab": 1}), time.monotonic()
+            xid = db.scalar(text("SELECT pg_current_xact_id()::xid::text"))
+            return enqueue(db, "mirror", {"lab": 1}), time.monotonic(), xid
 
     def blocked():
         return (
@@ -192,17 +193,19 @@ def interrupt_stream(primary, standby):
             if auto.read_bytes() != original:
                 auto.write_bytes(original)
                 command("pg_ctl", "-D", standby.home, "reload")
-        jid, acknowledged = result.result(timeout=15)
+        jid, acknowledged, xid = result.result(timeout=15)
         require(acknowledged > checked, "Premature transaction response")
-        replay_after = standby.scalar("SELECT pg_last_wal_replay_lsn()::text")
-        require(
-            standby.scalar("SELECT pg_last_wal_replay_lsn() >= CAST(:lsn AS pg_lsn)", lsn=target),
-            "Acknowledged before replica catch-up",
+        # No retry or grace period for the acknowledged transaction. A global flush
+        # sample taken after SyncRep can include unrelated, later WAL records.
+        replay_after = standby.scalar(
+            """SELECT pg_last_wal_replay_lsn()::text FROM global_jobs
+               WHERE id=:job AND status='queued' AND xmin::text=:xid
+                 AND pg_last_wal_replay_lsn() > CAST(:before AS pg_lsn)""",
+            job=jid,
+            xid=xid,
+            before=replay_before,
         )
-        require(
-            standby.scalar("SELECT count(*) FROM global_jobs WHERE id=:job AND status='queued'", job=jid) == 1,
-            "Acknowledged job missing from standby",
-        )
+        require(replay_after, "Acknowledged transaction absent or replay stalled on standby")
         require(
             primary.scalar("SELECT count(*) FROM global_jobs") == 1
             and standby.scalar("SELECT count(*) FROM global_jobs") == 1,
@@ -216,6 +219,7 @@ def interrupt_stream(primary, standby):
             "configured_recovery_min_apply_delay_seconds": 8,
             "sync_rep_wait_after_receive": True,
             "acknowledged_after_replay": True,
+            "acknowledged_xid_verified": True,
             "primary_flush_lsn_while_waiting": target,
             "standby_receive_lsn_before_ack": received,
             "standby_replay_lsn_before_ack": replay_before,
@@ -320,6 +324,16 @@ def drill(root):
         jid, interruption = interrupt_stream(primary, standby)
         with session_factory(primary.engine)() as db:
             queued = enqueue(db, "backup", {"lab": 2})
+            # The next synchronous transaction necessarily follows the global
+            # sample. Check the original upper bound too, before obtaining a lease.
+            require(
+                standby.scalar(
+                    "SELECT pg_last_wal_replay_lsn() >= CAST(:lsn AS pg_lsn)",
+                    lsn=interruption["primary_flush_lsn_while_waiting"],
+                ),
+                "Replica did not catch up through the sampled WAL position",
+            )
+            interruption["global_sample_replayed_before_claim"] = True
             first = claim(db, default_concurrency=1, lease_seconds=8)
             require(first.id == jid and first.attempts == 1, "Unexpected first lease")
             token, deadline = first.lease_token, first.lease_until

@@ -164,7 +164,11 @@
       "3720e19 https://github.com/desalvo/packsphere/actions/runs/51610762562",
       "CI passed 1757 general tests at 79.36% coverage plus the environment-specific cases, virtual HA, both cold restores, OCI clients, Chromium and all 32 native steps. Independent downloads matched the package digests from both baselines. Rocky Linux 9.9 and 10.2, Debian 13 and Ubuntu 24.04 passed.",
       "Docker and Podman preserved data and usage on restart. The Kubernetes API entered CrashLoopBackOff while five workers ran. The launcher fails on a Service link URL in PACKSPHERE_PORT. Disable service links for that pod and declare the numerical port explicitly. Both the checked-in manifest and the generated setup are covered by 23 focused checks.",
-      "The isolated runtime job now starts alongside the other tests and creates the Service first. Require the exact RC qualification run with the replacement pod before accepting any build."
+      "The isolated runtime job now starts alongside the other tests and creates the Service first. Require the exact RC qualification run with the replacement pod before accepting any build.",
+      "85403da https://github.com/desalvo/packsphere/actions/runs/51613592783",
+      "Kubernetes passed with the Service created first. API, queue and outbox rolled out successfully. The replacement API pod preserved the private payload, quota and range accounting. Docker, Podman, Chromium, both VM scenarios, OCI and 1758 general tests at 79.36% coverage also passed.",
+      "The isolated PostgreSQL drill stopped at its global flush comparison before checking the actual row. That global position may include unrelated WAL. The revised drill checks the submitting transaction ID, replay advancement, visibility and uniqueness immediately after acknowledgement, with no grace period. The next synchronous write must cover the original global position before any lease is claimed.",
+      "Two local PostgreSQL 16.2 failover drills passed, each preserving two jobs and rebuilding a standby. Repeat the full CI including all 32 native steps on this source."
     ]
   }
 ]
