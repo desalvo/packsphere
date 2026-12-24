@@ -4,7 +4,7 @@ Il canale early comprende gestione di utenti e credenziali, sostituzione e cesti
 
 Consultare le [istruzioni di aggiornamento](docs/OPERATIONS_R328_IT.md), la [guida della console](docs/UI_FEATURES_IT.md), il [contratto della sandbox](docs/COMMERCIAL_SANDBOX.md), i [manuali](docs/MANUALS.md) e le [prove](docs/validation/r328/RESULTS.md). Dalla r327 arrestare i writer, verificare il backup e controllare il piano con `python scripts/migrate_postgres.py`. Aggiungere `--apply` per le migrazioni 0014–0016. Verificare che il piano risulti vuoto prima del riavvio. I file e i backup supportano S3. OCI e repository usano POSIX.
 
-Rimangono aperti il collaudo distribuito e la matrice completa di conformità OCI. Seguono le revisioni precedenti.
+Il [collaudo HA virtuale](tests/lab/virtual/README.md) soddisfa i requisiti HA per RC e produzione. Le prove su host fisici e lo spegnimento hardware sono facoltativi. Restano separati il ripristino di sito e la conformità OCI completa. Seguono le revisioni precedenti.
 
 ## PackSphere 0.1.0-r327 · 24 dicembre 2026
 

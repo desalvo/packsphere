@@ -1,10 +1,14 @@
 # PackSphere 0.1.0 r328 · Prove di alta disponibilità
 
-**24 dicembre 2026 · Due scenari virtuali superati. Qualifica fisica ancora aperta.**
+**24 dicembre 2026 · Due scenari virtuali superati. Requisito HA soddisfatto per RC e produzione con la [prova virtuale](README.md).**
 
 Codice verificato su [desalvo/packsphere, commit 09dc138](https://github.com/desalvo/packsphere/commit/09dc1380b49cc233ca2f3adef3b1bc6d3c8b8a28). Le misure provengono dal laboratorio locale del 24 dicembre. La precedente [CI della r328](https://github.com/desalvo/packsphere/actions/runs/51580932770) è distinta da queste prove. Nessun server in uso è stato coinvolto.
 
-## Che cosa è accaduto
+## CI · 957a98c
+
+Il [secondo collaudo HA](https://github.com/desalvo/packsphere/actions/runs/51588788656) ha superato i tre job. Le due partizioni hanno bloccato tutti i 24 frame osservati. Durante la seconda il contatore del writer è passato da 54 a 69. Dopo il fencing QMP il contatore si è fermato e la promozione ha richiesto 1,388 s. La prova di perdita improvvisa della VM ha richiesto 1,381 s. Entrambe le coppie hanno completato due lavori senza duplicati. I tempi comprendono 1,2 s di osservazione e la promozione esplicita. Il test copre l'autorizzazione alla pubblicazione.
+
+## Misure locali · 09dc138
 
 | Prova | Risultato misurato | Evidenza |
 | --- | --- | --- |
@@ -25,7 +29,7 @@ In ciascuno scenario la replica ha conservato due lavori, uno già assegnato e u
 
 Le due coppie sono state eseguite su un unico host con QEMU TCG 10.0.13, Linux 6.12.117, PostgreSQL 16.2 e replica sincrona remote_apply. Le VM hanno quattro identificativi di boot distinti. I guest usano dati PostgreSQL effimeri in RAM. Un disco sintetico esclusivo di 8 MiB serve a osservare il writer che ignora i blocchi applicativi.
 
-Per chiudere la qualifica fisica delle voci B16 e B18 occorrono un primario e una replica collocati su host fisici distinti, un osservatore fuori dai due domini di guasto, una rete dati di laboratorio separata dalla gestione e un percorso di alimentazione o esclusione dello storage verificabile dall'esterno. Il controllo fisico richiede autorizzazione esplicita per gli apparati coinvolti. Servono ancora prove dei descrittori rimasti aperti sullo storage effettivo, della perdita di un host fisico e del rientro del vecchio nodo senza doppia scrittura. Il ripristino di sito resta separato.
+Per ripetere facoltativamente le prove su apparati fisici occorrono un primario e una replica collocati su host fisici distinti, un osservatore fuori dai due domini di guasto, una rete dati di laboratorio separata dalla gestione e un percorso di alimentazione o esclusione dello storage verificabile dall'esterno. Il controllo fisico richiede autorizzazione esplicita per gli apparati coinvolti. Le prove virtuali non misurano il comportamento dei descrittori rimasti aperti sullo storage effettivo, la perdita di un host fisico o il rientro del vecchio nodo. Il ripristino di sito resta separato.
 
 Le prove non aggiornano il punteggio storico del prodotto. I file JSON sono controllati da [validate.py](validate.py). I comandi e i requisiti si trovano nel [README](README.md).
 
@@ -39,7 +43,7 @@ The measured intervals from guest stop request to manually initiated promotion w
 
 Il 24 dicembre 2026 il [workflow HA](https://github.com/desalvo/packsphere/actions/runs/51587991207) ha superato i tre job su Ubuntu 24.04 con QEMU TCG 8.2.2 e PostgreSQL 16.2. Ogni coppia ha condiviso il proprio runner. Durante la prima partizione sono stati scartati 6 frame in ciascuna direzione, durante la seconda 5 per direzione. Nessun frame è stato inoltrato tra i guest durante le due interruzioni. Il contatore del writer è salito da 41 a 52 durante la seconda partizione e si è fermato dopo lo spegnimento QMP. La promozione ha richiesto 1,399 s dopo la richiesta QMP e 1,377 s nella prova di arresto improvviso. Entrambi gli intervalli includono 1,2 s di osservazione. Ogni coppia ha completato entrambi i lavori una sola volta.
 
-The [fence](../../../docs/validation/r328/ha-virtual-ci/fence.json) and [crash](../../../docs/validation/r328/ha-virtual-ci/crash.json) reports reproduce the JSON printed in the [fence job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047698) and [crash job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047170). The [third job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446454478) verified both artifacts. The following command checks the archived reports from the repository root. Future workflow runs use their own fresh reports. Physical qualification remains open.
+The [fence](../../../docs/validation/r328/ha-virtual-ci/fence.json) and [crash](../../../docs/validation/r328/ha-virtual-ci/crash.json) reports reproduce the JSON printed in the [fence job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047698) and [crash job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446047170). The [third job](https://github.com/desalvo/packsphere/actions/runs/51587991207/job/159446454478) verified both artifacts. The following command checks the archived reports from the repository root. Future workflow runs use their own fresh reports. The [accepted HA criteria](README.md) treat physical testing as optional for RC and production.
 
 ```bash
 GITHUB_SHA=ad9f2240b055391900d17f47ff032aba06dfadda GITHUB_RUN_ID=51587991207 \

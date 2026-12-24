@@ -2,7 +2,7 @@
 
 ### r328 · VM evidence and mirror history
 
-[Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](../../../tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. B16 and B18 still require physical validation.
+[Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](../../../tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. The [HA decision](../../../tests/lab/virtual/README.md) accepts both scenarios for RC and production. Physical testing is optional.
 
 [Quality and packages](https://github.com/desalvo/packsphere/actions/runs/51587991206) passed PostgreSQL and quality at 79.10% coverage. Chromium found a dropped Preview click after saving mirror settings. Packaging was skipped. The new regression holds the history response until it checks that Preview cannot accept a click, then verifies the first preview POST and the authenticated download. It failed before the fix and passed locally with the list and job history rendered together. Check both workflow runs for the commit containing this change. No change to release channel or completion points.
 
@@ -31,8 +31,8 @@ The [last r327 run](https://github.com/desalvo/packsphere/actions/runs/515740818
 
 Run `python .handoff/validate.py`, `python -O scripts/check_release.py`, `ruff check .`, `python scripts/build_manuals.py --check` and `python -m pytest --cov=packsphere --cov-fail-under=70` with the development dependencies. The regular suite skips tests that need a dedicated environment. Use the independent PostgreSQL, registry and browser jobs in [CI](../../../.github/workflows/ci.yml) and the [isolated laboratory protocol](../../../tests/lab/README.md) for those tests. The laboratory uses disposable data only.
 
-For production qualification, independently verify loss of a host, a network partition, fencing of non-cooperating writers and site restoration. Review the remaining [weighted criteria](../../PRODUCT_COMPLETION_BASELINE_V1.json). Repository and OCI storage remains POSIX. Generic files and backups support S3. Retain the early channel pending acceptance.
+The [HA workflow on 957a98c](https://github.com/desalvo/packsphere/actions/runs/51588788656) passed all three jobs. Independently verify site restoration and retain operational safeguards for non-cooperating writers. Review the remaining [weighted criteria](../../PRODUCT_COMPLETION_BASELINE_V1.json). Repository and OCI storage remains POSIX. Generic files and backups support S3. Retain the early channel pending acceptance.
 
 ## Italiano
 
-Il laboratorio ha verificato le funzioni applicative, il blocco dei processi cooperanti e il ripristino di un file e un blob OCI. Le istanze condividono l'host. Restano da provare perdita di un nodo indipendente, partizione di rete, esclusione dei client esterni e ripristino di sito. La matrice dei client OCI è parziale. Il simulatore commerciale è isolato, i documenti sono NON_FISCAL e non sono previsti incassi o invii reali. Nessun tag, rilascio o deploy.
+Il laboratorio ha verificato le funzioni applicative, il blocco dei processi cooperanti e il ripristino di un file e un blob OCI. Le istanze condividono l'host. La prova virtuale di perdita del nodo, partizione di rete e fencing soddisfa i requisiti HA per RC e produzione. Le prove su apparati fisici sono facoltative. Il ripristino di sito resta separato. La matrice dei client OCI è parziale. Il simulatore commerciale è isolato, i documenti sono NON_FISCAL e non sono previsti incassi o invii reali. Nessun tag, rilascio o deploy.

@@ -10,6 +10,8 @@ on:
       - 'packsphere/queue_worker.py'
       - 'packsphere/db.py'
       - 'packsphere/writer_fencing.py'
+      - 'packsphere/production_gates.py'
+      - 'packsphere/publication_barrier.py'
 
 permissions:
   contents: read
@@ -66,4 +68,15 @@ jobs:
       - name: Require this run, four unique boots and exclusive writer handoff
         run: |
           set -euo pipefail
-          python3 -O tests/lab/virtual/validate.py "$RUNNER_TEMP/ha-reports" --ci | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -O tests/lab/virtual/validate.py "$RUNNER_TEMP/ha-reports" --ci --export-evidence | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save RC and production HA evidence with both source reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: ha-acceptance
+          path: |
+            ${{ runner.temp }}/ha-reports/ha-evidence.json
+            ${{ runner.temp }}/ha-reports/crash.json
+            ${{ runner.temp }}/ha-reports/fence.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

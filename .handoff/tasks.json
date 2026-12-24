@@ -46,7 +46,7 @@
   },
   {
     "id": "PS-05",
-    "title": "Validate independent host loss, network partition, physical fencing, site restore objectives and native deployment matrix.",
+    "title": "Validate site restore objectives and the native deployment matrix. HA acceptance is tracked in PS-09.",
     "status": "in_progress",
     "evidence": [
       "The two PostgreSQL instances and Garage drill shared a host. No authorization to act on an external cluster.",
@@ -62,7 +62,8 @@
       "Baseline 09dc138 passed all six jobs including PostgreSQL, Chromium, quality and packaging. https://github.com/desalvo/packsphere/actions/runs/51580932770",
       "Local r328 VM evidence in tests/lab/virtual/RESULTS.md. Two pairs on one physical host, virtual Ethernet isolation, QMP termination and abrupt guest loss. Each recovered two jobs with six audit events and rejected the old lease. Direct writes continued during isolation and stopped on guest loss.",
       "24 regression checks passed on the evidence validator. The Virtual HA lab workflow requires fresh evidence for the workflow run and commit. Check Actions for execution status. Physical B16 and B18 remain open.",
-      "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified."
+      "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified.",
+      "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md."
     ]
   },
   {
@@ -84,7 +85,7 @@
   },
   {
     "id": "PS-08",
-    "title": "Verify remaining OCI clients, upstream conformance, native upgrade, extended failure matrix and multi-host gates before RC qualification.",
+    "title": "Verify remaining OCI clients, upstream conformance, native upgrade and extended recovery scenarios before RC qualification.",
     "status": "in_progress",
     "evidence": [
       "Local HTTPS with ORAS 1.2.3, crane 0.20.3, Skopeo 1.18.0, a 129 MiB registry transfer, Paramiko SFTP and Chromium IT/EN workflows. See docs/validation/r328/RESULTS.md.",
@@ -92,7 +93,19 @@
       "https://github.com/desalvo/packsphere/actions/runs/51580099298 on 6598e76 failed the initial loading regression, two Chromium navigation checks and Skopeo access to the runner credential directory. Quality reported 1681 passed and 79.10% coverage. Package jobs were skipped.",
       "After correction the two Chromium scenarios, eight UI/API regressions and four HTTPS registry tests passed locally. The PostgreSQL direct client could neither write nor reconnect after revocation. Garage returned 403 before and after writer replacement. Tested on one host. No physical fencing claim.",
       "Quality and packages https://github.com/desalvo/packsphere/actions/runs/51587991206 on ad9f224 passed PostgreSQL and quality (1706 passed, 12 skipped, 79.10% coverage). The browser missed a Preview click after saving a mirror and packaging was skipped.",
-      "Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint."
+      "Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint.",
+      "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656",
+      "Quality and packages on 957a98c passed 6/6 jobs. 1706 general tests, 79.10% coverage, 12 environment-dependent cases exercised separately and 9 Chromium scenarios. https://github.com/desalvo/packsphere/actions/runs/51588788611"
+    ]
+  },
+  {
+    "id": "PS-09",
+    "title": "Accept virtual HA evidence for RC and production, covering the HA criteria in B16 and B18.",
+    "status": "done",
+    "evidence": [
+      "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656",
+      "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md.",
+      "53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact."
     ]
   }
 ]

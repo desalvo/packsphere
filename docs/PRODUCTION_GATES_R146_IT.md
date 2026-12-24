@@ -1,3 +1,5 @@
 # Gate delle evidenze di produzione (r146)
 
+Il [collaudo HA virtuale](../tests/lab/virtual/README.md) soddisfa i requisiti HA per RC e produzione. Le prove su host fisici e lo spegnimento hardware sono facoltativi. Restano separati il ripristino di sito e la conformità OCI completa.
+
 Eseguire `python -m packsphere.production_gates evidence.json` per valutare separatamente sicurezza repository, disaster recovery e HA/billing. Il JSON usa i nomi definiti in `REQUIRED` nel modulo `packsphere/production_gates.py`. Ogni riscontro richiede `passed: true`, identificativo del verificatore `verifier`, `run_id`, digest del rapporto SHA-256 di 64 caratteri e data `verified_at` con fuso orario non antecedente a 30 giorni. Verifiche mancanti, future, malformate o negative impediscono l'ammissione. Il comando opera in sola lettura e restituisce codice 0 se tutti i controlli passano, 1 per evidenze mancanti, 2 per formato non valido. Le asserzioni fornite non provano che il collaudo sia stato realmente eseguito: l'operatore deve autenticare e verificare indipendentemente i rapporti. Questo strumento non effettua collaudi esterni né certifica da solo l'uso in produzione.

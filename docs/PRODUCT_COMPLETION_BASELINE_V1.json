@@ -646,5 +646,6 @@
   "r322_note": "B10 mirror path GET/HEAD/Range metering verified locally; real socket delivery unverified.",
   "r325_note": "B11 +1.00 weighted point (4*(0.80-0.55)), weights and denominator unchanged; local managed sampling workflow implemented, infrastructure/exact temporal accounting not certified.",
   "r327_note": "Adjusted only B items with new implementation or acceptance evidence. The 24 C items retain their original weight. The 194-point scope includes optional and commercial features.",
-  "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit."
+  "r328_note": "Weights and scope unchanged. Sandbox operations receive partial credit against full commercial acceptance. Native S3 for repositories and physical fencing receive no credit.",
+  "r328_ha_decision": "The original model includes hardware validation for comparison. From 2026-12-24, virtual HA satisfies the RC and production requirements in B16 and B18. Physical tests are optional. See tests/lab/virtual/README.md. No change to v1 points or weights."
 }

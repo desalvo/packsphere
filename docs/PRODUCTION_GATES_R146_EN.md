@@ -1,3 +1,5 @@
 # Production evidence gate (r146)
 
+The [virtual HA lab](../tests/lab/virtual/README.md) satisfies the HA criteria for both RC and production. Physical host and power tests are optional. Full registry conformance and site recovery remain separate.
+
 Run `python -m packsphere.production_gates evidence.json` to evaluate three independent production readiness domains: repository security, disaster recovery, and HA/billing. Evidence is JSON indexed by the names in `REQUIRED` of `packsphere/production_gates.py`. Each assertion must contain `passed: true`, a named `verifier`, `run_id`, a 64-character hexadecimal `sha256` report digest, and a timezone-aware `verified_at` timestamp no older than 30 days. Missing, future-dated, malformed, or unsuccessful checks block admission. The tool is read-only and returns exit code 0 for admitted, 1 for missing evidence, 2 for malformed input. An evidence assertion is not proof that the underlying test was actually run: operators must independently authenticate/verifiy referenced reports. This tool does not perform external tests or authorize production use by itself. No macroarea is certified solely by this gate.

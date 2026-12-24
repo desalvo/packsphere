@@ -104,7 +104,7 @@
     "B09 journal-based POSIX OCI accounting recovery (dry-run by default, --apply opt-in); digest/size/path verification; ledger/outbox idempotence",
     "10 local targeted tests passed; RC gates still blocked"
   ],
-  "release_candidate_status": "Unqualified. See docs/validation/r328/RESULTS.md.",
+  "release_candidate_status": "Early. HA accepted for RC and production. Other release criteria remain separate. See docs/validation/r328/RESULTS.md.",
   "r316_changes": [
     "Bounded OCI upload accounting key derived deterministically for long repository names, preserving original keys for shorter names",
     "Shared identity function used in OCI upload and reconciliation",
@@ -345,7 +345,19 @@
     "virtual_lab": "tests/lab/virtual/RESULTS.md",
     "virtual_lab_workflow": ".github/workflows/ha-virtual.yml",
     "physical_fencing_verified": false,
-    "virtual_lab_ci": "https://github.com/desalvo/packsphere/actions/runs/51587991207",
-    "virtual_lab_ci_commit": "ad9f2240b055391900d17f47ff032aba06dfadda"
+    "virtual_lab_ci": "https://github.com/desalvo/packsphere/actions/runs/51588788656",
+    "virtual_lab_ci_commit": "957a98c823f19add3bfb793ead255600949f4c58",
+    "ha_acceptance": {
+      "decision_date": "2026-12-24",
+      "rc": "accepted",
+      "production": "accepted",
+      "method": "virtual",
+      "physical_tests_required": false,
+      "criteria": [
+        "multiworker_failover",
+        "split_brain_fencing"
+      ],
+      "policy": "tests/lab/virtual/README.md"
+    }
   }
 }

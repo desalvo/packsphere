@@ -12,7 +12,7 @@ The `docs/.pdf-parts/` directory holds internal reconstruction fragments only. A
 
 Review [upgrade steps](docs/OPERATIONS_R328_EN.md), [console workflows](docs/UI_FEATURES_EN.md), [storage rules](docs/FILE_LIFECYCLE.md), [registry support](docs/OCI_LIFECYCLE.md), [sandbox contract](docs/COMMERCIAL_SANDBOX.md) and [validation](docs/validation/r328/RESULTS.md). Before upgrading r327, stop writers and verify the backup. Set PACKSPHERE_DATABASE_URL. Review `python scripts/migrate_postgres.py` and add `--apply` to install migrations 0014–0016. Check that the plan is empty before restarting all services at the same revision.
 
-The commercial lab uses simulated EUR amounts and NON_FISCAL documents only. No live payments, outgoing callbacks or fiscal submission. S3 covers generic files and backups. OCI and repositories require POSIX. Multi-host failure, direct writer fencing and full registry conformance remain unqualified. Earlier entries below preserve prior checkpoints.
+The commercial lab uses simulated EUR amounts and NON_FISCAL documents only. No live payments, outgoing callbacks or fiscal submission. S3 covers generic files and backups. OCI and repositories require POSIX. The [virtual HA lab](tests/lab/virtual/README.md) satisfies the HA criteria for both RC and production. Physical host and power tests are optional. Full registry conformance and site recovery remain separate. Earlier entries below preserve prior checkpoints.
 
 ## PackSphere 0.1.0-r327 · 24 December 2026
 

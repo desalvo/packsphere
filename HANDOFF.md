@@ -1,8 +1,14 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### HA accepted for release candidates and production · 24 December 2026
+
+The owner accepts the [virtual HA workflow](tests/lab/virtual/README.md) for RC and production. Both HA criteria passed on `957a98c` in [three HA jobs](https://github.com/desalvo/packsphere/actions/runs/51588788656). [All six general jobs](https://github.com/desalvo/packsphere/actions/runs/51588788611) passed, including 1,706 general tests, dedicated coverage for 12 skipped cases and nine Chromium scenarios. Hardware tests are optional. This decision supersedes earlier physical test requirements in the historical checkpoints. Keep operational fencing in place for writers outside PackSphere.
+
+Use the new `ha-acceptance` artifact for the two HA checks only. The remaining production checks are unchanged. The channel stays early and the v1 estimate stays at 160/194 (82.5%). Site recovery, broader OCI compatibility and native upgrade verification remain separate.
+
 ### r328 · VM evidence and mirror history
 
-[Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. B16 and B18 still require physical validation.
+[Virtual HA lab](https://github.com/desalvo/packsphere/actions/runs/51587991207) passed all three jobs on `ad9f224`. [The archived reports](tests/lab/virtual/RESULTS.md) cover virtual network isolation and guest loss. Each pair recovered both acknowledged jobs once. Physical testing of B16 and B18 is now optional.
 
 [Quality and packages](https://github.com/desalvo/packsphere/actions/runs/51587991206) passed PostgreSQL and quality at 79.10% coverage. Chromium found a dropped Preview click after saving mirror settings. Packaging was skipped. The new regression holds the history response until it checks that Preview cannot accept a click, then verifies the first preview POST and the authenticated download. It failed before the fix and passed locally with the list and job history rendered together. Check both workflow runs for the commit containing this change. No change to release channel or completion points.
 
@@ -10,7 +16,7 @@
 
 [Quality and packages](https://github.com/desalvo/packsphere/actions/runs/51580932770) passed all six jobs at `09dc138`. [The local r328 lab](tests/lab/virtual/RESULTS.md) passed both VM scenarios on one host. Direct disk writes continued during loss of connectivity. The new [virtual HA workflow](.github/workflows/ha-virtual.yml) runs a fresh pair for each fault and verifies both reports against the triggering commit and run. The 24 evidence regression checks passed locally. Check both workflows on this checkpoint for the remote result.
 
-[Instructions in English and Italian](tests/lab/virtual/README.md). B16 and B18 still require independent physical hosts, separate control and data networks, and proof that old storage clients are excluded. The supervisor promotes explicitly. Product estimate remains 160/194 (82.5%). No release, deploy or physical shutdown.
+[Instructions in English and Italian](tests/lab/virtual/README.md). Physical failure domains remain unmeasured. The supervisor promotes explicitly. Product estimate remains 160/194 (82.5%). No release, deploy or physical shutdown.
 
 ### r328 · Follow-up after the first workflow
 
@@ -22,11 +28,11 @@ r328 follow-up preserves navigation during a workspace or language refresh, rest
 
 r328 adds file and OCI lifecycle, authenticated streaming replication, SFTP and DAV virtual access, user and credential revocation, shared job admission, audit, capture guards, HA templates, bilingual administration and an isolated subscription and invoice simulator.
 
-**Estimated product scope 82.5%** (160/194, previously 114.85/194). Model v1 retains all 24 capabilities and 41 weighted objectives, including the unimplemented S3-native registry, commercial production operations and multi-host qualification. The user authorized local tests and simulated commercial actions only. The channel stays early. No tag, release or production deployment.
+**Estimated product scope 82.5%** (160/194, previously 114.85/194). Model v1 retains all 24 capabilities and 41 weighted objectives, including the unimplemented S3-native registry, commercial production operations and optional hardware testing. The user authorized local tests and simulated commercial actions only. The channel stays early. No tag, release or production deployment.
 
 [The r327 baseline](https://github.com/desalvo/packsphere/actions/runs/51574081812) passed all five jobs on `4b9f8b1`, including the Rocky 10.2 DNF post-install check. The r328 working tree passed local migrations, recovery, three OCI clients, Paramiko, browser workflows, signed sandbox retries and manual checks. Verify the Quality and packages run on the commit containing this checkpoint for the full results. See [test evidence](docs/validation/r328/RESULTS.md), [upgrade instructions](docs/OPERATIONS_R328_EN.md), [commercial sandbox](docs/COMMERCIAL_SANDBOX.md), [Italian manual](docs/OPERATIONS_R328_IT.md) and [backlog](docs/DEVELOPMENT_BACKLOG.json).
 
-Next validate independent host loss, network partitions, external writer exclusion, site restore, broader OCI interoperability and native package upgrade scenarios. Keep external environments and real payments untouched without explicit authorization. GitHub main remains authoritative.
+Next validate site restore, broader OCI interoperability and native package upgrade scenarios. Keep external environments and real payments untouched without explicit authorization. GitHub main remains authoritative.
 
 ### Prior checkpoints
 

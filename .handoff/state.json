@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "ad9f2240b055391900d17f47ff032aba06dfadda",
+  "baseline_source_commit": "957a98c823f19add3bfb793ead255600949f4c58",
   "status": "active",
   "updated_at": "2026-12-24",
   "last_agent": "Codex",
-  "summary": "r328 preserves verified VM workflow evidence and fixes dropped mirror Preview clicks during the post-save reload.",
+  "summary": "Virtual HA evidence accepted for RC and production. Physical tests are optional. The CI exports only the two HA checks with their original report files.",
   "progress_percent": 82.5,
-  "progress_basis": "160 of 194 planning points, unchanged v1 weights across 24 capabilities and 41 backlog objectives. Sandbox is partial against production acceptance. No credit for native registry S3 or physical fencing.",
-  "ci_status": "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified. Quality and packages https://github.com/desalvo/packsphere/actions/runs/51587991206 on ad9f224 passed PostgreSQL and quality (1706 passed, 12 skipped, 79.10% coverage). The browser missed a Preview click after saving a mirror and packaging was skipped. Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint.",
+  "progress_basis": "160 of 194 planning points, v1 weights across 24 capabilities and 41 objectives. The historical scope includes optional physical tests. Accepting virtual HA for release adds no implementation points.",
+  "ci_status": "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656 Quality and packages on 957a98c passed 6/6 jobs. 1706 general tests, 79.10% coverage, 12 environment-dependent cases exercised separately and 9 Chromium scenarios. https://github.com/desalvo/packsphere/actions/runs/51588788611 53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -58,7 +58,11 @@
     "24 regression checks passed on the evidence validator. The Virtual HA lab workflow requires fresh evidence for the workflow run and commit. Check Actions for execution status. Physical B16 and B18 remain open.",
     "Virtual HA lab https://github.com/desalvo/packsphere/actions/runs/51587991207 passed all three jobs on ad9f224. The two independent VM pairs retained 2/2 jobs each. No frame passed during either virtual partition. A raw writer continued during isolation and stopped on guest loss. Physical fencing remains unverified.",
     "Quality and packages https://github.com/desalvo/packsphere/actions/runs/51587991206 on ad9f224 passed PostgreSQL and quality (1706 passed, 12 skipped, 79.10% coverage). The browser missed a Preview click after saving a mirror and packaging was skipped.",
-    "Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint."
+    "Holding the history response reproduced a visible, enabled but inactive Preview button. After rendering configuration and jobs together, the delayed-response Chromium check and three related tests passed locally. Check both new workflows on this checkpoint.",
+    "Virtual HA lab on 957a98c passed 3/3 jobs. Four distinct VM boots, two bidirectional partitions, QMP fencing and abrupt loss. Both pairs completed both queue jobs once. https://github.com/desalvo/packsphere/actions/runs/51588788656",
+    "Quality and packages on 957a98c passed 6/6 jobs. 1706 general tests, 79.10% coverage, 12 environment-dependent cases exercised separately and 9 Chromium scenarios. https://github.com/desalvo/packsphere/actions/runs/51588788611",
+    "2026-12-24 owner decision. Verified virtual failover and fencing meet both HA criteria for RC and production. Physical tests are optional. Keep independent controls over direct writers in operation. See tests/lab/virtual/README.md.",
+    "53 targeted checks passed. The strict production evaluator accepted both HA rows for the CI pair and left the other controls outstanding. Check the workflow on this checkpoint for the ha-acceptance artifact."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

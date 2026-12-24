@@ -207,13 +207,14 @@
       "id": "B16",
       "priority": "P1",
       "scope": "infrastructure",
-      "title": "Fencing fisico dei writer esterni",
-      "status": "Da collaudare, vedere r328_update",
+      "title": "Fencing dei writer esterni durante il failover HA",
+      "status": "Requisito HA soddisfatto per RC e produzione con il laboratorio virtuale",
       "finding": "I lock advisory sono cooperativi e non impediscono scritture dirette PostgreSQL/POSIX/S3; la freeze assertion è fornita dall’esterno.",
       "evidence": "packsphere/writer_fencing.py; packsphere/coordinated_capture.py:139-158",
-      "acceptance": "Barriera esterna concreta documentata e testata, inclusi writer non cooperanti e generazioni/revoche.",
+      "acceptance": "Verifica virtuale della scrittura diretta durante la partizione e della sua cessazione prima della promozione, con rilascio del disco e subentro esclusivo. Restano necessari i controlli operativi sullo storage in uso.",
       "r328_update": "Direct SQL and Garage privileges revoked and replacement validated in disposable instances. No credit for physical fencing until independent hosts and storage clients are isolated.",
-      "r328_vm": "A direct guest writer continued during partition and stopped after QMP fencing. The synthetic disk changed owner after exclusion. Independent physical and shared storage fencing remain open."
+      "r328_vm": "A direct guest writer continued during partition and stopped after QMP fencing. The synthetic disk changed owner after exclusion. Independent physical and shared storage fencing remain open.",
+      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656"
     },
     {
       "id": "B17",
@@ -232,14 +233,15 @@
       "priority": "P1",
       "scope": "infrastructure",
       "title": "HA e failover multinodo",
-      "status": "Parziale, vedere r328_update",
+      "status": "Requisito HA soddisfatto per RC e produzione con il laboratorio virtuale",
       "finding": "Lease e lock esistono, ma non c’è dimostrazione di split-brain/failover; esempio Kubernetes API singola e PVC ReadWriteOnce con quattro queue worker.",
       "evidence": "packsphere/jobqueue.py; packsphere/publication_barrier.py; deploy/kubernetes.yaml:13,20,112",
-      "acceptance": "Topologia realmente HA con storage/database appropriati, perdita nodo/rete/DB e ripresa senza pubblicazioni concorrenti.",
+      "acceptance": "Verifica virtuale della perdita improvvisa del primario, della partizione bidirezionale e della ripresa dei due lavori senza duplicati. Il vecchio lease deve essere respinto.",
       "r327_update": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
       "r327_stream_evidence": "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
       "r328_update": "Optional HA wizard spreads API, queue and outbox with external PostgreSQL and shared POSIX storage. Single-host promotion passed. Host failure, partition and real Kubernetes scheduling remain open.",
-      "r328_vm": "Virtual Ethernet partitions, QMP shutdown and abrupt virtual node loss passed on one host. Each pair recovered 2/2 queue jobs. See tests/lab/virtual/RESULTS.md. Independent physical nodes still required."
+      "r328_vm": "Virtual Ethernet partitions, QMP shutdown and abrupt virtual node loss passed on one host. Each pair recovered 2/2 queue jobs. See tests/lab/virtual/RESULTS.md. Independent physical nodes still required.",
+      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656"
     },
     {
       "id": "B19",
