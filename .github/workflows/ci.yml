@@ -412,7 +412,7 @@ jobs:
 
   lxc:
     name: Proxmox template and unprivileged LXC boot
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '076752931ec6e9d0e17b240a000d94420ece18e3' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '11bf641dd473fc249a5fbadb491ef20a9a602290' && contains(github.event.head_commit.message, '[release v0.1.0]')
     runs-on: ubuntu-24.04
     permissions: {contents: read, actions: read}
     timeout-minutes: 25
@@ -442,7 +442,7 @@ jobs:
 
   release-image:
     name: OCI Linux ${{ matrix.arch }}
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '076752931ec6e9d0e17b240a000d94420ece18e3' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '11bf641dd473fc249a5fbadb491ef20a9a602290' && contains(github.event.head_commit.message, '[release v0.1.0]')
     strategy:
       fail-fast: false
       matrix:
@@ -467,7 +467,7 @@ jobs:
   publish:
     name: Publish stable PackSphere 0.1.0
     needs: [qualification, lxc, release-image]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '076752931ec6e9d0e17b240a000d94420ece18e3' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == '11bf641dd473fc249a5fbadb491ef20a9a602290' && contains(github.event.head_commit.message, '[release v0.1.0]')
     runs-on: ubuntu-24.04
     permissions: {contents: write, packages: write, actions: read}
     timeout-minutes: 30

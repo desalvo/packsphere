@@ -62,3 +62,13 @@ for version in latest 0.1.0 0.1.0-r333; do
     docker buildx imagetools inspect "$repo:$version" --raw | jq -S '.manifests' | diff -u <(jq -S '.manifests' "$out/oci-index.json") -
 done
 echo "Verified $tag at $GITHUB_SHA, $repo@$digest" >>"$GITHUB_STEP_SUMMARY"
+
+# Probe public access separately from the authenticated push. Never log the registry token.
+anonymous=$(curl -fsS 'https://ghcr.io/token?service=ghcr.io&scope=repository:desalvo/packsphere:pull' | jq -er .token) || anonymous=
+if [[ -n "$anonymous" ]] && curl -fsSI -H "Authorization: Bearer $anonymous" \
+    -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+    "https://ghcr.io/v2/desalvo/packsphere/manifests/0.1.0" | grep -Fiq "docker-content-digest: $digest"; then
+    echo "Anonymous GHCR digest verified"
+else
+    echo "Anonymous GHCR access not confirmed. Check package visibility."
+fi

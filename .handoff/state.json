@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "076752931ec6e9d0e17b240a000d94420ece18e3",
+  "baseline_source_commit": "11bf641dd473fc249a5fbadb491ef20a9a602290",
   "status": "active",
   "updated_at": "2026-12-25",
   "last_agent": "Codex",
-  "summary": "Verify LXC with the packaged Python ABI and clean up only the lab ID range",
+  "summary": "Enforce root ownership in the LXC archive and verify default OCI startup and registry access",
   "progress_percent": 100,
   "progress_basis": "Product profile v2, 194/194 verified on the unchanged r333 application. Distribution is tracked separately.",
-  "ci_status": "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
+  "ci_status": "[CI 11bf641](https://github.com/desalvo/packsphere/actions/runs/51802133326) · Unprivileged LXC passed all three boots, HTTPS, persistent retrieval and distinct credentials. Independent inspection found UID 1001 on the tar root. Supersede that unpublished candidate, ensure the root is 0:0 with mode 0755 and test the extracted permissions before ID translation.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -161,7 +161,9 @@
     "[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.",
     "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.",
     "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
-    "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
+    "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.",
+    "[CI 11bf641](https://github.com/desalvo/packsphere/actions/runs/51802133326) · Unprivileged LXC passed all three boots, HTTPS, persistent retrieval and distinct credentials. Independent inspection found UID 1001 on the tar root. Supersede that unpublished candidate, ensure the root is 0:0 with mode 0755 and test the extracted permissions before ID translation.",
+    "Test the OCI default database path in the writable application volume on both architectures. Verify anonymous GHCR access separately after publication. Check the final tag and asset hashes."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",

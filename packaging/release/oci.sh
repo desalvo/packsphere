@@ -16,7 +16,7 @@ docker run --rm --entrypoint sh "$image" -ec '
 export PACKSPHERE_JWT_SECRET
 PACKSPHERE_JWT_SECRET=$(openssl rand -hex 48)
 # The CLI defaults to a relative SQLite URL. Use the writable application volume.
-ct=$(docker run -d -e PACKSPHERE_JWT_SECRET -e PACKSPHERE_DATABASE_URL=sqlite:////var/lib/packsphere/packsphere.db \
+ct=$(docker run -d -e PACKSPHERE_JWT_SECRET \
     -p 127.0.0.1::8000 "$image")
 trap 'docker rm -fv "$ct" >/dev/null' EXIT
 port=$(docker port "$ct" 8000/tcp | cut -d: -f2)

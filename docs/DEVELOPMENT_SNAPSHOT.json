@@ -554,8 +554,8 @@
       "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
     ],
     "publication_checkpoint": [
-      "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
-      "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
+      "[CI 11bf641](https://github.com/desalvo/packsphere/actions/runs/51802133326) · Unprivileged LXC passed all three boots, HTTPS, persistent retrieval and distinct credentials. Independent inspection found UID 1001 on the tar root. Supersede that unpublished candidate, ensure the root is 0:0 with mode 0755 and test the extracted permissions before ID translation.",
+      "Test the OCI default database path in the writable application volume on both architectures. Verify anonymous GHCR access separately after publication. Check the final tag and asset hashes."
     ],
     "template": "packaging/proxmox/README.md"
   },

@@ -24,6 +24,8 @@ attach() { lxc-attach -P "$work" -n "$ct" --clear-env -- "$@"; }
 unpack() {
     mkdir -p "$root"
     tar --numeric-owner -C "$root" --zstd -xf "$archive"
+    test "$(stat -c '%u:%g:%a' "$root")" = 0:0:755
+    test "$(stat -c '%u:%g:%a' "$root/etc/packsphere")" = 0:0:700
     test ! -s "$root/etc/machine-id"
     test ! -e "$root/etc/packsphere/packsphere.env"
     test ! -e "$root/etc/packsphere/tls.key"

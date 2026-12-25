@@ -22,9 +22,11 @@ container=$(docker create packsphere-lxc:build)
 docker cp "$container:/usr/share/doc/packsphere/lxc-packages.txt" "$out/lxc-packages.txt"
 docker export "$container" | zstd -T2 -6 -o "$tmp/root.tar.zst"
 # Strip Docker metadata, engine-provided files and devices. Keep an empty /dev.
-mkdir "$tmp/fs"
+sudo install -d -o root -g root -m 0755 "$tmp/fs"
 sudo tar --numeric-owner --zstd -C "$tmp/fs" -xf "$tmp/root.tar.zst" \
     --exclude=.dockerenv --exclude='dev/*' --exclude=etc/hosts --exclude=etc/hostname --exclude=etc/resolv.conf
+sudo chown 0:0 "$tmp/fs"
+sudo chmod 0755 "$tmp/fs"
 sudo mkdir -p "$tmp/fs"/{dev,proc,sys,run}
 printf '127.0.0.1 localhost\n::1 localhost ip6-localhost\n' | sudo tee "$tmp/fs/etc/hosts" >/dev/null
 echo packsphere | sudo tee "$tmp/fs/etc/hostname" >/dev/null

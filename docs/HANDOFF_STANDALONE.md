@@ -1,5 +1,13 @@
 ### r333 · Share pinned invoice schemas with both Ruff previews and correct PDF refresh metadata
 
+### 0.1.0 · Enforce root ownership in the LXC archive and verify default OCI startup and registry access
+
+[CI 11bf641](https://github.com/desalvo/packsphere/actions/runs/51802133326) · Unprivileged LXC passed all three boots, HTTPS, persistent retrieval and distinct credentials. Independent inspection found UID 1001 on the tar root. Supersede that unpublished candidate, ensure the root is 0:0 with mode 0755 and test the extracted permissions before ID translation.
+
+Test the OCI default database path in the writable application volume on both architectures. Verify anonymous GHCR access separately after publication. Check the final tag and asset hashes.
+
+Earlier entries are historical.
+
 ### 0.1.0 · Verify LXC with the packaged Python ABI and clean up only the lab ID range
 
 [CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.
