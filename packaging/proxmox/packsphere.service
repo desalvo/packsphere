@@ -1,0 +1,20 @@
+[Unit]
+Description=PackSphere API and console
+Requires=packsphere-init.service
+After=packsphere-init.service network.target
+
+[Service]
+User=packsphere
+Group=packsphere
+EnvironmentFile=/etc/packsphere/packsphere.env
+Environment=HOME=/var/lib/packsphere PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/var/lib/packsphere
+UMask=0077
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=5
+ExecStart=/usr/bin/packsphere
+ExecStartPost=/usr/bin/curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8000/readyz
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Prepare private PackSphere configuration for this container
+After=local-fs.target
+Before=packsphere.service nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/packsphere-init
+RemainAfterExit=yes

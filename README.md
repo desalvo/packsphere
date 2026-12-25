@@ -1,8 +1,10 @@
 # PackSphere 0.1.0 · Stable build r333
 
-**Stable build · 100% · 194/194.** All 13 jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Verified results, audits and package checksums](docs/validation/r333/RESULTS.md). Publication and deployment remain separate.
+[PackSphere 0.1.0 downloads](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Proxmox VE template and first login](packaging/proxmox/README.md) · [Package selection](packaging/release/NOTES.md)
 
-Prepare and verify this build with [release notes](docs/RELEASE_0.1.0.md) and [manuals](docs/MANUALS.md). Publication is pending separate authorization. Check the matching qualification artifact for all 65 objectives, coverage, VM failover, fencing and package digests. The free default, simulated Stripe tests and local XML scope remain unchanged.
+**Stable build · 100% · 194/194.** All 13 jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Verified results, audits and package checksums](docs/validation/r333/RESULTS.md). Deployment is a separate operation.
+
+Prepare and verify this build with [release notes](docs/RELEASE_0.1.0.md) and [manuals](docs/MANUALS.md). Check the release page for distribution status. Check the matching qualification artifact for all 65 objectives, coverage, VM failover, fencing and package digests. The free default, simulated Stripe tests and local XML scope remain unchanged.
 
 ## Revision history
 

@@ -1,8 +1,10 @@
 # PackSphere 0.1.0 · Build stabile r333
 
-**Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](docs/validation/r333/RESULTS.md). La versione resta da pubblicare.
+[Download PackSphere 0.1.0](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Template Proxmox VE e primo accesso](packaging/proxmox/README.md) · [Scelta dei pacchetti](packaging/release/NOTES.md)
 
-Consultare le [note della versione](docs/RELEASE_0.1.0.md) e i [manuali](docs/MANUALS.md). La pubblicazione richiede un’autorizzazione separata. Il rapporto della CI verifica i 65 obiettivi, la copertura, il failover e il fencing in VM e le impronte dei pacchetti. Restano invariati l’avvio gratuito, le prove Stripe simulate e la generazione XML in locale.
+**Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](docs/validation/r333/RESULTS.md). Consultare la pagina della release per lo stato della distribuzione.
+
+Consultare le [note della versione](docs/RELEASE_0.1.0.md) e i [manuali](docs/MANUALS.md). Il deploy rimane separato. Il rapporto della CI verifica i 65 obiettivi, la copertura, il failover e il fencing in VM e le impronte dei pacchetti. Restano invariati l’avvio gratuito, le prove Stripe simulate e la generazione XML in locale.
 
 ## Cronologia
 

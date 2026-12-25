@@ -1,10 +1,12 @@
 # PackSphere 0.1.0 · Stable build r333
 
-**Stable build · 100% · 194/194.** All 13 jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Verified results, audits and package checksums](validation/r333/RESULTS.md). Publication and deployment remain separate.
+[PackSphere 0.1.0 downloads](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Proxmox VE template and first login](../packaging/proxmox/README.md) · [Package selection](../packaging/release/NOTES.md)
 
-**Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](validation/r333/RESULTS.md). La versione resta da pubblicare.
+**Stable build · 100% · 194/194.** All 13 jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Verified results, audits and package checksums](validation/r333/RESULTS.md). Deployment is a separate operation.
 
-25 December 2026 · EUPL-1.2 · Prepared for review. Publication and deployment require separate authorization.
+**Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](validation/r333/RESULTS.md). Consultare la pagina della release per lo stato della distribuzione.
+
+25 December 2026 · EUPL-1.2 · Stable distribution. Deployment remains separate.
 
 [Operator guide](OPERATIONS_R333_EN.md) · [Italiano](OPERATIONS_R333_IT.md) · [Manuals](MANUALS.md) · [Acceptance criteria](PRODUCT_STATUS_R332.md)
 
@@ -42,4 +44,4 @@ Verificare commit, identificativo della CI, file di qualifica e impronte prima d
 
 ## Audit
 
-Il controllo locale del 25 dicembre sulle 39 distribuzioni Python esterne non ha trovato vulnerabilità note. Il rapporto collegato documenta anche il controllo dei tre pacchetti nativi della CI. Per la futura distribuzione conservare le licenze dei terzi e il codice sorgente corrispondente dei componenti LGPL. L’inventario esclude sistema operativo e strumenti di sistema. I due avvisi alti di Bandit riguardano FTP anonimo in chiaro. Preferire HTTPS o FTPS. Gli altri 21 avvisi sono di livello basso. Pubblicazione, deploy, transazioni reali ed emissione fiscale restano esclusi.
+Il controllo locale del 25 dicembre sulle 39 distribuzioni Python esterne non ha trovato vulnerabilità note. Il rapporto collegato documenta anche il controllo dei tre pacchetti nativi della CI. Per la futura distribuzione conservare le licenze dei terzi e il codice sorgente corrispondente dei componenti LGPL. L’inventario esclude sistema operativo e strumenti di sistema. I due avvisi alti di Bandit riguardano FTP anonimo in chiaro. Preferire HTTPS o FTPS. Gli altri 21 avvisi sono di livello basso. Deploy, transazioni reali ed emissione fiscale restano esclusi.

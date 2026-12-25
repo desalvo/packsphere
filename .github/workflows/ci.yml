@@ -396,7 +396,7 @@ jobs:
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: "!*.dockerbuild"
+          pattern: "@(product-*|oci-*|site-recovery|runtime|ha-*|packsphere-*)"
           path: ${{ runner.temp }}/evidence
       - name: Verify this commit, reports and package digests
         run: |
@@ -409,3 +409,103 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 30
+
+  lxc:
+    name: Proxmox template and unprivileged LXC boot
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == 'feb356ea3a6908362a1d23e7e63fadc341a5332a' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, actions: read}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packsphere-debian13
+          run-id: 51722131561
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/input
+      - run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lxc-utils uidmap zstd
+          bash packaging/proxmox/build.sh "$RUNNER_TEMP/input/packsphere-debian13.deb" "$RUNNER_TEMP/lxc"
+          sudo env GITHUB_ACTIONS=true GITHUB_SHA="$GITHUB_SHA" bash packaging/proxmox/probe.sh "$RUNNER_TEMP"/lxc/*.tar.zst "$RUNNER_TEMP/lxc/lxc-test.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: stable-lxc
+          path: ${{ runner.temp }}/lxc/
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
+  release-image:
+    name: OCI Linux ${{ matrix.arch }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == 'feb356ea3a6908362a1d23e7e63fadc341a5332a' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, arch: amd64}
+          - {os: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false, fetch-depth: 0}
+      - run: bash packaging/release/oci.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: stable-oci-${{ matrix.arch }}
+          path: ${{ runner.temp }}/oci/
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    name: Publish stable PackSphere 0.1.0
+    needs: [qualification, lxc, release-image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'desalvo/packsphere' && github.actor == 'desalvo' && github.event.before == 'feb356ea3a6908362a1d23e7e63fadc341a5332a' && contains(github.event.head_commit.message, '[release v0.1.0]')
+    runs-on: ubuntu-24.04
+    permissions: {contents: write, packages: write, actions: read}
+    timeout-minutes: 30
+    concurrency: packsphere-stable-0-1-0
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: 'packsphere-*'
+          run-id: 51722131561
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: stable-lxc
+          path: ${{ runner.temp }}/lxc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: stable-oci-amd64
+          path: ${{ runner.temp }}/amd64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: stable-oci-arm64
+          path: ${{ runner.temp }}/arm64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: rc-qualification
+          path: ${{ runner.temp }}/current
+      - name: Match original release bytes and current verification
+        run: bash packaging/release/assemble.sh
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish tested images, annotated tag and verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash packaging/release/publish.sh

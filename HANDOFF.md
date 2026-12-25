@@ -1,5 +1,15 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### 0.1.0 · Build the Proxmox template and gate 0.1.0 distribution on verified packages and OCI images
+
+The [four workflows on feb356e](https://github.com/desalvo/packsphere/commit/feb356ea3a6908362a1d23e7e63fadc341a5332a/checks) succeeded, including [13 main CI jobs](https://github.com/desalvo/packsphere/actions/runs/51726658592). The r333 archive passed independent offline verification.
+
+The owner authorized main, CI, tag v0.1.0 and publication to GitHub and GHCR. No deployment or provider operations. Publish the exact five packages from run 51722131561 after matching their digests and application tree.
+
+The new CI builds two OCI architectures and boots the Debian 13 template on unprivileged LXC before release. Verify CI, the public assets, annotated tag and registry digests before marking publication complete. No Proxmox cluster or physical host was modified.
+
+Earlier entries are historical.
+
 ### r333 · Share pinned invoice schemas with both Ruff previews and correct PDF refresh metadata
 
 [Main CI](https://github.com/desalvo/packsphere/actions/runs/51724424968) passed 13/13 on a979e56 with 2,013 general tests and 90.92% combined coverage. The two optional Ruff previews failed their FatturaPA tests because the XSD setup only ran in the main workflow.

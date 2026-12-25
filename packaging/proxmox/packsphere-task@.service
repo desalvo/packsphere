@@ -1,0 +1,21 @@
+[Unit]
+Description=PackSphere %i
+Wants=packsphere.service
+After=packsphere.service
+Requires=packsphere-init.service
+After=packsphere-init.service
+
+[Service]
+User=packsphere
+Group=packsphere
+EnvironmentFile=/etc/packsphere/packsphere.env
+Environment=HOME=/var/lib/packsphere PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/var/lib/packsphere
+UMask=0077
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=5
+ExecStart=/opt/packsphere/venv/bin/packsphere-%i
+
+[Install]
+WantedBy=multi-user.target
