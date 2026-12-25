@@ -1,5 +1,17 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r333 · Share pinned invoice schemas with both Ruff previews and correct PDF refresh metadata
+
+[Main CI](https://github.com/desalvo/packsphere/actions/runs/51724424968) passed 13/13 on a979e56 with 2,013 general tests and 90.92% combined coverage. The two optional Ruff previews failed their FatturaPA tests because the XSD setup only ran in the main workflow.
+
+Product v2 remains 194/194 on source 2a69437. The qualified packages and the application tree are unchanged.
+
+The [PDF job](https://github.com/desalvo/packsphere/actions/runs/51724425134) regenerated 12 manuals at d279396. Its old commit title mentioned r326. All 12 PDF texts match a979e56 and report r333. Workflow-only changes now verify manuals without writing them back. Future regeneration uses REVISION.
+
+All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission.
+
+Earlier entries are historical.
+
 ### r333 · Verify the first stable PackSphere 0.1.0 build and archive the package audits
 
 All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests.

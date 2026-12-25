@@ -29,6 +29,8 @@ jobs:
       - name: Count remaining Ruff findings after formatting
         continue-on-error: true
         run: ruff check . --statistics
+      - name: Prepare pinned XSD 1.2.3 for both FatturaPA profiles
+        run: bash scripts/prepare_invoice_xsd.sh
       - name: Run complete regression suite on proposed formatting
         run: python -m pytest -q
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

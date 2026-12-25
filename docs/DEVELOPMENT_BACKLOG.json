@@ -1444,6 +1444,11 @@
     },
     "production_authorized": false,
     "audit": "docs/validation/r333/audit/summary.json",
-    "native_phases": 96
+    "native_phases": 96,
+    "ci_followup": [
+      "[Main CI](https://github.com/desalvo/packsphere/actions/runs/51724424968) passed 13/13 on a979e56 with 2,013 general tests and 90.92% combined coverage. The two optional Ruff previews failed their FatturaPA tests because the XSD setup only ran in the main workflow.",
+      "The [PDF job](https://github.com/desalvo/packsphere/actions/runs/51724425134) regenerated 12 manuals at d279396. Its old commit title mentioned r326. All 12 PDF texts match a979e56 and report r333. Workflow-only changes now verify manuals without writing them back. Future regeneration uses REVISION.",
+      "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
+    ]
   }
 }

@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
@@ -25,9 +27,19 @@ jobs:
           python scripts/build_manuals.py
           python scripts/build_manuals.py --check
       - name: Commit verified current-revision PDF manuals
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            git rev-parse --verify "$BEFORE^{commit}" >/dev/null
+            if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- docs/.pdf-parts/ scripts/restore_pdf_manuals.py; then
+              echo "Workflow validation only. Manual sources are unchanged."
+              exit 0
+            fi
+          fi
           git add docs/PackSphere-*.pdf
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: refresh PackSphere r326 PDF metadata and manuals'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh PackSphere r$(cat REVISION) PDF metadata and manuals"
             git push origin HEAD:main
           fi

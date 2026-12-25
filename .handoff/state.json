@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+  "baseline_source_commit": "d2793962d8e34fe5f3dbfba54863b9641d8f8816",
   "status": "active",
   "updated_at": "2026-12-25",
   "last_agent": "Codex",
-  "summary": "Verify the first stable PackSphere 0.1.0 build and archive the package audits",
+  "summary": "Share pinned invoice schemas with both Ruff previews and correct PDF refresh metadata",
   "progress_percent": 100,
-  "progress_basis": "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
-  "ci_status": "All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests.",
+  "progress_basis": "Product v2 remains 194/194 on source 2a69437. The qualified packages and the application tree are unchanged.",
+  "ci_status": "[Main CI](https://github.com/desalvo/packsphere/actions/runs/51724424968) passed 13/13 on a979e56 with 2,013 general tests and 90.92% combined coverage. The two optional Ruff previews failed their FatturaPA tests because the XSD setup only ran in the main workflow.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -148,7 +148,11 @@
     "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
     "2013 general tests passed at 90.92% combined coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 96 native phases passed.",
     "See [r333 evidence](docs/validation/r333/RESULTS.md). The three native builds match Git. Their external Python dependencies passed pip-audit. The two high Bandit findings concern anonymous FTP. Prefer HTTPS or explicit FTPS.",
-    "This checkpoint pins the eight external Actions to verified Node 24 revisions. Recheck its CI on main. Keep the five original artifacts from the qualified SHA for the documented digests. No tag, published package, deploy, hardware operation, real provider transaction or fiscal transmission."
+    "This checkpoint pins the eight external Actions to verified Node 24 revisions. Recheck its CI on main. Keep the five original artifacts from the qualified SHA for the documented digests. No tag, published package, deploy, hardware operation, real provider transaction or fiscal transmission.",
+    "[Main CI](https://github.com/desalvo/packsphere/actions/runs/51724424968) passed 13/13 on a979e56 with 2,013 general tests and 90.92% combined coverage. The two optional Ruff previews failed their FatturaPA tests because the XSD setup only ran in the main workflow.",
+    "Product v2 remains 194/194 on source 2a69437. The qualified packages and the application tree are unchanged.",
+    "The [PDF job](https://github.com/desalvo/packsphere/actions/runs/51724425134) regenerated 12 manuals at d279396. Its old commit title mentioned r326. All 12 PDF texts match a979e56 and report r333. Workflow-only changes now verify manuals without writing them back. Future regeneration uses REVISION.",
+    "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
