@@ -23,7 +23,19 @@ fi
 "$scanner" version
 # Run from the empty temporary directory with upstream defaults. A repository
 # allowlist or inline suppression must not silently disable this gate.
-printf '[extend]\nuseDefault = true\n' >default.toml
+# The public v0.1.0 OCI digest in ac2c6d7 follows a word sequence which
+# triggers generic-api-key. Preserve the append-only history. Only accept that
+# literal sentence fragment in the eight reviewed handoff locations.
+cat >default.toml <<'TOML'
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Published PackSphere v0.1.0 OCI index in ac2c6d7"
+condition = "AND"
+paths = ['''^(tree/)?(HANDOFF\.md|\.handoff/(history\.jsonl|state\.json|tasks\.json)|docs/(HANDOFF_STANDALONE\.md|DEVELOPMENT_(INVENTORY|BACKLOG|SNAPSHOT)\.json))$''']
+regexTarget = "match"
+regexes = ['''^access verified for sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187\. ?$''']
+TOML
 : >empty.ignore
 opts=(--config "$work/default.toml" --gitleaks-ignore-path "$work/empty.ignore" --redact=100
       --ignore-gitleaks-allow --no-banner --no-color --report-format json --report-path "$work/findings.json")

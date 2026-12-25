@@ -1,5 +1,15 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### 0.1.0 · Disambiguate the published OCI index from credential findings in handoff records
+
+The [v0.1.0 release job](https://github.com/desalvo/packsphere/actions/runs/51802762004) passed 17/17 and the public artifacts remain unchanged. The follow-up [documentation scan](https://github.com/desalvo/packsphere/actions/runs/51805304634) flagged eight copies of the published OCI digest as generic-api-key.
+
+Reproduced all eight matches against the release body and manifest. Reworded current text. The append-only record and original commit require a match restricted to the literal published value with its surrounding phrase and the eight reviewed paths. No credential was exposed.
+
+Product v2 remains 194/194. Stable release v0.1.0 points to 9476696. Verify the new main CI separately. No tag or distribution changes.
+
+Earlier entries are historical.
+
 ### 0.1.0 · Record the stable release, verified package checksums and public multiarch registry
 
 [Stable v0.1.0](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) published on 25 December 2026. All [17 CI jobs](https://github.com/desalvo/packsphere/actions/runs/51802762004) passed on 94766961856119b4d36f8a7c1d6ba57052dc64f8. The annotated tag and latest GitHub release point to the verified commit.
@@ -8,7 +18,7 @@ Product v2 remains 194/194 across 65 objectives. The general suite passed 2,013 
 
 All 22 assets were verified against the draft and the published checksum manifest. Release downloads preserve the audited r333 packages from run 51722131561. Use the distribution-specific DEB filenames. The newly rebuilt packages are identified separately in rebuild-qualification.json.
 
-GHCR serves ghcr.io/desalvo/packsphere:0.1.0 for Linux amd64 and arm64. Anonymous registry access verified for sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187. The release also includes offline Docker archives.
+GHCR serves ghcr.io/desalvo/packsphere:0.1.0 for Linux amd64 and arm64. Anonymous pull verified. OCI index sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187. The release also includes offline Docker archives.
 
 The Debian 13 amd64 Proxmox template passed three unprivileged LXC boots on Ubuntu. Two clean instances generated different identities, credentials and TLS certificates. Private data survived a restart. Independent root filesystem inspection verified 0:0 mode 0755, clean secrets and the original application payload. The Debian slim image omits a duplicate documentation license and changelog. The full license is available at /opt/packsphere/LICENSE.
 
