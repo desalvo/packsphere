@@ -28,7 +28,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
       containers:
         - name: packsphere
-          image: ghcr.io/desalvo/packsphere:0.1.0-r332
+          image: ghcr.io/desalvo/packsphere:0.1.0-r333
           imagePullPolicy: IfNotPresent
           envFrom: [{secretRef: {name: packsphere-env}}]
           env:
@@ -80,7 +80,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: worker
-          image: ghcr.io/desalvo/packsphere:0.1.0-r332
+          image: ghcr.io/desalvo/packsphere:0.1.0-r333
           command: ["packsphere-worker", "--interval", "5"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
@@ -105,7 +105,7 @@ spec:
           securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
           containers:
             - name: backup
-              image: ghcr.io/desalvo/packsphere:0.1.0-r332
+              image: ghcr.io/desalvo/packsphere:0.1.0-r333
               command: ["packsphere-backup", "--once"]
               envFrom: [{secretRef: {name: packsphere-env}}]
               env: [{name: PACKSPHERE_STORAGE_ROOT, value: /var/lib/packsphere}]
@@ -125,7 +125,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001}
       containers:
         - name: queue
-          image: ghcr.io/desalvo/packsphere:0.1.0-r332
+          image: ghcr.io/desalvo/packsphere:0.1.0-r333
           command: ["packsphere-queue", "--interval", "3"]
           envFrom: [{secretRef: {name: packsphere-env}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 512Mi}}

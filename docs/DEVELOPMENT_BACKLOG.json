@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "version": "0.1.0-r332",
+  "version": "0.1.0-r333",
   "date": "2026-12-25",
   "baseline_archive_sha256": "df5633e3d50da77fc1a15cfcaa70fa93e02653c7e1c39d987360b7f0480effc7",
   "method": "Analisi statica sull’intero perimetro, letture manuali dei flussi principali, build wheel e sonde HTTP locali. Suite completa con coverage conclusa: 1471 test passati, 77.66% di coverage. Nessun cambiamento al software.",
@@ -1298,7 +1298,7 @@
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r319_update": "B10 OCI Range partial and B37 Kubernetes image tags; 55 selected tests passed; B08-B10 remain open",
-  "revision": "0.1.0-r332",
+  "revision": "0.1.0-r333",
   "r327_note": "Gli elementi r327_update descrivono le nuove prove. Le verifiche di base e local_probes sono risultati storici r301. I limiti dei test sono in docs/validation/r327/RESULTS.md.",
   "r328_note": "Le voci finding ed evidence descrivono il punto di partenza. Leggere l'ultimo aggiornamento di ogni voce. Sono autorizzati solo laboratorio isolato e simulatore commerciale.",
   "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
@@ -1392,5 +1392,11 @@
       "production_authorized": false
     },
     "production_authorized": false
+  },
+  "r333_stable": {
+    "channel": "stable",
+    "notes": "docs/RELEASE_0.1.0.md",
+    "criteria": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
+    "release_published": false
   }
 }

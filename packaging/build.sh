@@ -20,14 +20,18 @@ if [[ -n "${PACKSPHERE_DEBIAN_BUILD_IMAGE:-}" ]]; then
     --mount "type=bind,src=$wheel,dst=/input/$(basename "$wheel"),readonly" \
     "$PACKSPHERE_DEBIAN_BUILD_IMAGE" sh -ec '
       python3 -m venv /opt/packsphere/venv
+      /opt/packsphere/venv/bin/python -m pip install --no-compile --upgrade "pip>=26.3.1,<27"
       /opt/packsphere/venv/bin/python -m pip install --no-compile "$1"
+      /opt/packsphere/venv/bin/python -m pip check
     ' -- "/input/$(basename "$wheel")[$extras]"
   minor="$(sed -nE 's/^version = ([0-9]+[.][0-9]+).*/\1/p' "$base/venv/pyvenv.cfg")"
   [[ "$minor" == 3.13 ]] || exit 1
 else
   minor="$("$python_bin" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   "$python_bin" -m venv "$base/venv"
+  "$base/venv/bin/python" -m pip install --no-compile --upgrade "pip>=26.3.1,<27"
   "$base/venv/bin/python" -m pip install --no-compile "${wheels[0]}[$extras]"
+  "$base/venv/bin/python" -m pip check
 fi
 # EL9 defaults to Python 3.9. Pin the launcher to the installed wheel ABI.
 for name in python python3 "python$minor"; do

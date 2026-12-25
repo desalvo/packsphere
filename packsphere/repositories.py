@@ -592,7 +592,9 @@ def _publish_unlocked(
         manifest = []
         for file in sorted(stage.rglob("*")):
             if file.is_file():
-                manifest.append(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(stage)}")
+                with file.open("rb") as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                manifest.append(f"{digest}  {file.relative_to(stage)}")
         (stage / "SHA256SUMS").write_text("\n".join(manifest) + "\n")
         # Validate the staged checksums before the directory becomes visible.
         final = generations / generation

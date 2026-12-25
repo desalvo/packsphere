@@ -11,6 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = {
+    "332": "1086fc1d36f5b9a1446ffa39926b3fc8528730c1",
     "331": "c0087f5f26b139e453241c9fb866e30099bb9c81",
     "330": "3f8cb2b630575dae75ad164b9263793e6b29141a",
     "327": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
@@ -70,7 +71,7 @@ def qualify(root, output, sha, run):
     require(re.fullmatch("[0-9a-f]{40}", sha) and re.fullmatch("[1-9][0-9]*", run), "run identity")
     release = runpy.run_path(str(ROOT / "scripts/check_release.py"))["check"]()
     revision = (ROOT / "REVISION").read_text().strip()
-    require((ROOT / "RELEASE_CHANNEL").read_text().strip() == "rc", "channel is not rc")
+    require((ROOT / "RELEASE_CHANNEL").read_text().strip() == "stable", "stable channel required")
     files = {}
 
     def fetch(folder, filename, manifest=False):
@@ -122,6 +123,10 @@ def qualify(root, output, sha, run):
         folder = group if group in {"quality", "browser"} else "integration"
         cases[group] = fetch("product-" + folder, "cases-" + group + ".json")
     coverage = PRODUCT["verify"](cases)
+    stable = runpy.run_path(str(ROOT / "scripts/stable_checks.py"))
+    totals = fetch("product-quality", "coverage.json")["totals"]
+    require(stable["coverage"](totals) == totals, "coverage total mismatch")
+    python_packages = stable["distributions"](root, ROOT)
     signed_inputs = {}
     for fmt in ("deb", "rpm"):
         folder = "packsphere-upgrade-" + fmt
@@ -150,10 +155,12 @@ def qualify(root, output, sha, run):
         (output / path.name).write_bytes(path.read_bytes())
     summary = dict(
         release=release,
-        channel="rc",
+        channel="stable",
         source_sha=sha,
         run_id=run,
         package_sha256=packages,
+        python_package_sha256=python_packages,
+        coverage=totals,
         evidence_sha256={p.name: v for p, v in files.items()},
         product_checks=coverage,
         product_completion=completion,
@@ -162,7 +169,7 @@ def qualify(root, output, sha, run):
         production_authorized=False,
     )
     (output / "qualification.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"## PackSphere {release} · RC\n\nCommit `{sha}` · run {run} · {len(files)} verified reports")
+    print(f"## PackSphere {release} · stable preparation\n\nCommit `{sha}` · run {run} · {len(files)} verified reports")
     print(
         f"Product checks cover {coverage['objectives']} objectives. "
         f"Reverified {coverage['deferred_verified']} deferred cases in dedicated jobs."
@@ -171,7 +178,8 @@ def qualify(root, output, sha, run):
         f"Product v2 · {completion['earned']}/{completion['total']} points ({completion['percent']}%). "
         "Multi-node VM failover and fencing verified. Stripe simulated. Offline XML only."
     )
-    for name, digest in packages.items():
+    print(f"Combined coverage {totals['percent']:.2f}%. Publication disabled for this build.")
+    for name, digest in {**packages, **python_packages}.items():
         print(f"- `{name}` SHA-256 `{digest}`")
 
 

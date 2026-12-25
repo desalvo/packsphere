@@ -48,7 +48,7 @@ def exercise(port, settings, revision, version, seed):
     health = json.loads(request("/healthz", 200))
     require(health["revision"] == revision and health["version"] == version, "Incorrect running release")
     if int(revision) >= 329:
-        require(json.loads(request("/api/info", 200)).get("release_channel") == "rc", "Wrong release channel")
+        require(json.loads(request("/api/info", 200)).get("release_channel") == ("stable" if int(revision) >= 333 else "rc"), "Wrong release channel")
     credentials = {
         "username": settings["PACKSPHERE_BOOTSTRAP_USER"],
         "password": settings["PACKSPHERE_BOOTSTRAP_PASSWORD"],
@@ -150,7 +150,7 @@ def check(phase, revision, client, release, version):
 
 def report(fmt, work, baseline, head, revision, destination, old="327"):
     require(
-        old in ("327", "328", "329", "330", "331")
+        old in ("327", "328", "329", "330", "331", "332")
         and int(revision) > int(old)
         and baseline != head
         and all(re.fullmatch("[0-9a-f]{40}", s) for s in (baseline, head)),

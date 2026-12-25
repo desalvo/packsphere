@@ -1,6 +1,6 @@
 {
   "project": "PackSphere",
-  "revision": "r332",
+  "revision": "r333",
   "updated": "2026-12-25",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
@@ -225,7 +225,7 @@
   "product_completion_percent": 100,
   "percentage_reason": "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
   "completion_baseline_file": "docs/PRODUCT_COMPLETION_V2.json",
-  "version": "0.1.0-r332",
+  "version": "0.1.0-r333",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -328,5 +328,11 @@
       "production_authorized": false
     },
     "production_authorized": false
+  },
+  "r333_stable": {
+    "channel": "stable",
+    "notes": "docs/RELEASE_0.1.0.md",
+    "criteria": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
+    "release_published": false
   }
 }

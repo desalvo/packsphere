@@ -252,36 +252,39 @@ def replicate_backup(settings, filename, *, transport=None):
         return []
     if not settings.backup_peer_token or len(settings.backup_peer_token) < 32:
         raise ValueError("Backup peer token must contain at least 32 characters")
-    with read_file(settings, filename) as path:
-        content = path.read_bytes()
-    digest = hashlib.sha256(content).hexdigest()
-    results = []
-    opener = transport or urllib.request.build_opener(NoRedirect).open
-    for peer in peers:
-        parsed = urllib.parse.urlsplit(peer)
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.username
-            or parsed.password
-            or parsed.path not in ("", "/")
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("Backup peers require a bare HTTPS origin")
-        url = peer.rstrip("/") + "/api/replication/backups/" + filename
-        request = http_request(
-            url,
-            data=content,
-            method="PUT",
-            headers={
-                "Authorization": "Bearer " + settings.backup_peer_token,
-                "X-PackSphere-SHA256": digest,
-                "Content-Type": "application/octet-stream",
-            },
-        )
-        with opener(request, timeout=120) as response:
-            if response.status not in (200, 201):
-                raise RuntimeError("Backup replica rejected")
-        results.append(peer)
-    return results
+    # Keep one descriptor pinned for hashing and all peers, including temporary S3 downloads.
+    with read_file(settings, filename) as path, path.open("rb") as stream:
+        size = os.fstat(stream.fileno()).st_size
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        results = []
+        opener = transport or urllib.request.build_opener(NoRedirect).open
+        for peer in peers:
+            parsed = urllib.parse.urlsplit(peer)
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or parsed.username
+                or parsed.password
+                or parsed.path not in ("", "/")
+                or parsed.query
+                or parsed.fragment
+            ):
+                raise ValueError("Backup peers require a bare HTTPS origin")
+            url = peer.rstrip("/") + "/api/replication/backups/" + filename
+            stream.seek(0)
+            request = http_request(
+                url,
+                data=stream,
+                method="PUT",
+                headers={
+                    "Authorization": "Bearer " + settings.backup_peer_token,
+                    "X-PackSphere-SHA256": digest,
+                    "Content-Length": str(size),
+                    "Content-Type": "application/octet-stream",
+                },
+            )
+            with opener(request, timeout=120) as response:
+                if response.status not in (200, 201):
+                    raise RuntimeError("Backup replica rejected")
+            results.append(peer)
+        return results

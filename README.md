@@ -1,3 +1,9 @@
+# PackSphere 0.1.0 · Stable build r333
+
+Prepare and verify this build with [release notes](docs/RELEASE_0.1.0.md) and [manuals](docs/MANUALS.md). Publication is pending separate authorization. Check the matching qualification artifact for all 65 objectives, coverage, VM failover, fencing and package digests. The free default, simulated Stripe tests and local XML scope remain unchanged.
+
+## Revision history
+
 # PackSphere 0.1.0-r332 · RC
 
 **Product v2 · 100% · 194/194.** All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Verified results and package checksums](docs/validation/r332/RESULTS.md). Multi-node VM trials and offline commercial checks satisfy the agreed criteria. No production authorization.

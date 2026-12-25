@@ -1472,14 +1472,15 @@ def create_app(settings=None):
             quota_bytes=limits(db)["default_user_quota_bytes"],
         )
         db.add(entry)
-        audit_service.append_in_business_transaction(
-            db, actor_id=user.id, action="admin.user.create", resource="/api/users", method="POST", status_code=201
-        )
         try:
-            db.commit()
+            db.flush()
         except IntegrityError:
             db.rollback()
             raise HTTPException(409, "Username exists") from None
+        audit_service.append_in_business_transaction(
+            db, actor_id=user.id, action="admin.user.create", resource="/api/users", method="POST", status_code=201
+        )
+        db.commit()
         return {"id": entry.id, "username": entry.username}
 
     @app.post("/api/tenants", status_code=201)
@@ -1530,6 +1531,11 @@ def create_app(settings=None):
         if not target or not accounts.enabled(db, target.id):
             raise HTTPException(404, "User not found")
         db.add(Membership(tenant_id=tenant.id, user_id=target.id, role=data.role))
+        try:
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(409, "Already a member") from None
         audit_service.append_in_business_transaction(
             db,
             actor_id=user.id,
@@ -1539,11 +1545,7 @@ def create_app(settings=None):
             method="POST",
             status_code=201,
         )
-        try:
-            db.commit()
-        except IntegrityError:
-            db.rollback()
-            raise HTTPException(409, "Already a member") from None
+        db.commit()
         return {"username": target.username, "role": data.role}
 
     @app.post("/api/tenants/{slug}/credentials", status_code=201)

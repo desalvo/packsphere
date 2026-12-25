@@ -108,7 +108,12 @@ def test_backup_peer_requires_https_origin_and_blocks_redirects(tmp_path, monkey
     content.write_bytes(b"backup")
     monkeypatch.setattr(backups, "read_file", lambda *_: nullcontext(content))
     opener = Mock()
-    opener.return_value.open.return_value = nullcontext(SimpleNamespace(status=201))
+    def receive(request, *, timeout):
+        assert request.data.read() == b"backup"
+        assert request.get_header("Content-length") == "6"
+        return nullcontext(SimpleNamespace(status=201))
+
+    opener.return_value.open.side_effect = receive
     monkeypatch.setattr("urllib.request.build_opener", opener)
     config = SimpleNamespace(backup_peer_urls=json.dumps(["https://example.test/subdir"]), backup_peer_token="x" * 48)
     with pytest.raises(ValueError, match="bare HTTPS"):
@@ -118,7 +123,7 @@ def test_backup_peer_requires_https_origin_and_blocks_redirects(tmp_path, monkey
     assert backups.replicate_backup(config, content.name) == ["https://example.test"]
     assert opener.call_args.args == (NoRedirect,)
     request = opener.return_value.open.call_args.args[0]
-    assert request.get_method() == "PUT" and request.data == b"backup"
+    assert request.get_method() == "PUT" and request.data.closed
     assert NoRedirect().redirect_request(request, None, 307, "Redirect", {}, "https://other.test/") is None
 
 

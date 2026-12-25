@@ -1,5 +1,19 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### r333 · Prepare the first stable PackSphere 0.1.0 build without publication
+
+The previous [r332 checkpoint](https://github.com/desalvo/packsphere/actions/runs/51707353193) passed. Verify the new push and its stable qualification artifact before selecting r333.
+
+Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.
+
+Local Python 3.12 checks passed 2,013 tests across two runs with 29 deferred to integration. Combined statement and branch coverage was 90.92% using the full application denominator and no exclusions. Ruff reported zero diagnostics, the 12 manuals passed verification and pip-audit reported no known vulnerabilities in 39 third-party Python distributions in the local build.
+
+Path indexing now covers mirror and S3 inventories. Streaming reduces backup and packaging memory. Fixed worker exit codes and duplicate account handling. Updated runtime dependencies and all 12 manuals. See [release notes](docs/RELEASE_0.1.0.md).
+
+Archive the exact CI outputs with the independent audit before any future publication decision. No tag, published package, deploy, hardware, provider access or fiscal transmission.
+
+Earlier entries are historical.
+
 ### r332 · Complete all 65 objectives under the approved product profile
 
 All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages.

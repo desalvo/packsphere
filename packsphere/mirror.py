@@ -28,6 +28,7 @@ from defusedxml import ElementTree as SecureET
 from defusedxml.common import DefusedXmlException
 
 from .http_request import http_request
+from .path_index import FileIndex
 
 
 class MirrorError(ValueError):
@@ -37,15 +38,11 @@ class MirrorError(ValueError):
 MAX_MIRROR_FILES = 100000
 
 
-def _check_file_collision(paths: set[str], relative: str) -> None:
-    """Reject duplicate files and file/directory prefix collisions."""
-    if relative in paths or any(
-        existing.startswith(relative + "/") or relative.startswith(existing + "/") for existing in paths
-    ):
-        raise MirrorError("Duplicate or colliding source path")
-    if len(paths) >= MAX_MIRROR_FILES:
+def _check_file_collision(paths: FileIndex, relative: str) -> None:
+    if paths.count >= MAX_MIRROR_FILES:
         raise MirrorError("Mirror file count limit exceeded")
-    paths.add(relative)
+    if not paths.add(relative):
+        raise MirrorError("Duplicate or colliding source path")
 
 
 def safe_name(value: str) -> str:
@@ -61,7 +58,7 @@ def safe_name(value: str) -> str:
 
 
 def safe_path(value: str) -> str:
-    if not isinstance(value, str) or "\\" in value or "\x00" in value or len(value) > 2048:
+    if not isinstance(value, str) or "\\" in value or len(value) > 2048 or not value.isprintable():
         raise MirrorError("Invalid remote path")
     p = PurePosixPath(value)
     if (
@@ -179,7 +176,7 @@ def _http_files(entry: dict):
         if len(manifest["files"]) > MAX_MIRROR_FILES:
             raise MirrorError("Mirror file count limit exceeded")
         validated = []
-        seen = set()
+        seen = FileIndex()
         for file in manifest["files"]:
             if not isinstance(file, dict) or not isinstance(file.get("path"), str):
                 raise MirrorError("Invalid mirror manifest entry")
@@ -232,7 +229,7 @@ def _reusable_snapshot(mirror_dir: Path) -> tuple[Path, dict[str, dict]] | None:
 def _download_http(entry: dict, stage: Path, budget: int, progress=None, previous=None) -> int:
     total = 0
     logical_bytes = 0
-    seen = set()
+    seen = FileIndex()
     if entry.get("token_file") and entry["protocol"] not in ("https", "webdavs"):
         raise MirrorError("A bearer token requires HTTPS")
     auth = _secret(entry, "token")
@@ -296,6 +293,9 @@ def _ftp_files(entry: dict, stage: Path, budget: int, progress=None) -> int:
         or parsed.password is not None
     ):
         raise MirrorError("Invalid FTP URL")
+    root = urllib.parse.unquote(parsed.path) or "/"
+    if not root.isprintable() or ".." in root.split("/"):
+        raise MirrorError("Invalid FTP root")
     if parsed.scheme == "ftps":
         # Explicit FTPS upgrades the control connection before login and protects data with PROT P.
         client = ftplib.FTP_TLS(context=ssl.create_default_context())  # noqa: S321 - verified FTPS
@@ -308,9 +308,8 @@ def _ftp_files(entry: dict, stage: Path, budget: int, progress=None) -> int:
         client.login(entry.get("username", "anonymous"), _secret(entry, "password") or "anonymous@")
         if parsed.scheme == "ftps":
             client.prot_p()
-        root = urllib.parse.unquote(parsed.path) or "/"
         total = 0
-        seen_ftp = set()
+        seen_ftp = FileIndex()
 
         def walk(remote: str, rel: str, depth: int):
             nonlocal total
@@ -319,7 +318,9 @@ def _ftp_files(entry: dict, stage: Path, budget: int, progress=None) -> int:
             for name, facts in client.mlsd(remote):
                 if name in (".", ".."):
                     continue
-                path = safe_path((rel + "/" + name).strip("/"))
+                if "/" in name:
+                    raise MirrorError("Invalid FTP entry")
+                path = safe_path(rel + "/" + name if rel else name)
                 full = remote.rstrip("/") + "/" + name
                 kind = facts.get("type")
                 if kind == "dir":
@@ -360,19 +361,25 @@ def _s3_files(entry: dict, stage: Path, budget: int, progress=None) -> int:
     endpoint = entry.get("endpoint_url")
     if endpoint and (urllib.parse.urlsplit(endpoint).scheme != "https" or not urllib.parse.urlsplit(endpoint).hostname):
         raise MirrorError("S3 endpoint requires HTTPS")
-    seen = set()
+    seen = FileIndex()
     prefix = entry.get("prefix", "").strip("/")
-    client = boto3.client("s3", endpoint_url=entry.get("endpoint_url"))
+    if prefix:
+        safe_path(prefix)
+    client = boto3.client("s3", endpoint_url=endpoint)
     total = 0
     paginator = client.get_paginator("list_objects_v2")
     for page in paginator.paginate(Bucket=bucket, Prefix=prefix + "/" if prefix else ""):
         for obj in page.get("Contents", []):
             key = obj["Key"]
+            if prefix and not key.startswith(prefix + "/"):
+                raise MirrorError("S3 object outside requested prefix")
             rel = key[len(prefix) + 1 :] if prefix else key
             if not rel or rel.endswith("/"):
                 continue
             rel = safe_path(rel)
             _check_file_collision(seen, rel)
+            if int(obj["Size"]) < 0:
+                raise MirrorError("Invalid S3 object size")
             total += int(obj["Size"])
             if total > budget:
                 raise MirrorError("Mirror byte limit exceeded")

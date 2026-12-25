@@ -72,11 +72,11 @@ def distributed_mirror_lock(engine, name, *, required=True):
                     SELECT EXISTS (
                       SELECT 1 FROM pg_locks
                       WHERE locktype='advisory' AND pid=pg_backend_pid()
-                        AND classid = ((:key::bigint >> 32) & 4294967295)::oid
-                        AND objid = (:key::bigint & 4294967295)::oid
+                        AND classid = ((CAST(:key AS bigint) >> 32) & 4294967295)::oid
+                        AND objid = (CAST(:key AS bigint) & 4294967295)::oid
                         AND objsubid=1 AND granted
                     )
-                """.replace(":key::bigint", "CAST(:key AS bigint)")
+                """
                     ),
                     {"key": key},
                 )

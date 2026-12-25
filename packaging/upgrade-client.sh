@@ -8,7 +8,7 @@ test ! -e /etc/packsphere
 test ! -e /var/lib/packsphere
 source /etc/os-release
 format="$1" version="$2" old="$3" new="$4"
-[[ "$old" =~ ^(32[789]|33[01])$ && "$new" =~ ^[0-9]+$ && "$new" -gt "$old" ]]
+[[ "$old" =~ ^(32[789]|33[012])$ && "$new" =~ ^[0-9]+$ && "$new" -gt "$old" ]]
 case "$format:$ID:$VERSION_ID" in
   apt:ubuntu:24.04) target=ubuntu; py=/usr/bin/python3.12 ;;
   apt:debian:13) target=debian; py=/usr/bin/python3.13 ;;

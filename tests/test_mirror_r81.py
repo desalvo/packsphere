@@ -2,7 +2,7 @@ import io
 import json
 from unittest.mock import patch
 import pytest
-from packsphere.mirror import MirrorError, _http_files, _check_file_collision
+from packsphere.mirror import MirrorError, _http_files, _check_file_collision, FileIndex
 
 
 class Response:
@@ -60,7 +60,7 @@ def test_manifest_duplicate_and_parent_collisions():
 
 
 def test_inventory_limit():
-    paths = set()
+    paths = FileIndex()
     with patch("packsphere.mirror.MAX_MIRROR_FILES", 2):
         _check_file_collision(paths, "a")
         _check_file_collision(paths, "b")

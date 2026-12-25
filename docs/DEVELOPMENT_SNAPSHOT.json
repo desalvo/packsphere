@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "PackSphere",
   "software_version": "0.1.0",
-  "revision": "r332",
+  "revision": "r333",
   "date": "2026-12-25",
   "completion_model": "docs/PRODUCT_COMPLETION_V2.json",
   "completion_estimate_percent": 100,
@@ -495,5 +495,12 @@
     "B39",
     "B40"
   ],
-  "r332_status": "docs/PRODUCT_STATUS_R332.md"
+  "r332_status": "docs/PRODUCT_STATUS_R332.md",
+  "r333_stable": {
+    "channel": "stable",
+    "notes": "docs/RELEASE_0.1.0.md",
+    "criteria": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
+    "release_published": false
+  },
+  "stable_status": "Prepared for CI qualification on main. Read the matching qualification.json before release."
 }

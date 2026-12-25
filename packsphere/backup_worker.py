@@ -120,7 +120,7 @@ def main(argv=None):
             writer_lock_key(fence_resource)
             if engine.dialect.name != "postgresql":
                 raise RuntimeError("Recovery writer fencing requires PostgreSQL")
-        return run_loop(
+        run_loop(
             settings,
             factory,
             once=args.once,
@@ -129,6 +129,7 @@ def main(argv=None):
             on_result=lambda ident: logging.info("Completed backup cycle id=%s", ident),
             on_error=lambda exc: logging.exception("Scheduled backup cycle failed"),
         )
+        return 0
     finally:
         try:
             if engine is not None:

@@ -13,6 +13,7 @@ import re
 import stat
 from pathlib import Path
 from pathlib import PurePosixPath
+from .path_index import FileIndex
 
 KEY = re.compile(r"tenants/[1-9][0-9]*/blobs/sha256/([0-9a-f]{2})/([0-9a-f]{64})\Z")
 MANIFEST = "MANIFEST.json"
@@ -125,7 +126,7 @@ def export_s3(
     root = _safe_dir(destination)
     rows = []
     total = 0
-    seen = set()
+    paths = FileIndex()
     incomplete = root / ".INCOMPLETE"
     incomplete.write_text("Export in progress; do not restore\n", encoding="utf-8")
     os.chmod(incomplete, 0o600)
@@ -143,13 +144,8 @@ def export_s3(
                 if assert_freeze is not None:
                     assert_freeze()
                 key = item["Key"]
-                if (
-                    not _valid_key(key, fmt)
-                    or key in seen
-                    or any(other.startswith(key + "/") or key.startswith(other + "/") for other in seen)
-                ):
+                if not _valid_key(key, fmt) or not paths.add(key):
                     raise RecoveryError("Unsafe, duplicate or colliding S3 key")
-                seen.add(key)
                 if len(rows) >= max_objects:
                     raise RecoveryError("Object count limit exceeded")
                 expected = item.get("Size")
@@ -236,6 +232,7 @@ def verify_export(destination):
     rows = manifest.get("objects")
     if not isinstance(rows, list):
         raise RecoveryError("Invalid object inventory")
+    paths = FileIndex()
     seen = set()
     total = 0
     for entry in rows:
@@ -247,8 +244,7 @@ def verify_export(destination):
         if (
             not isinstance(key, str)
             or not _valid_key(key, fmt)
-            or key in seen
-            or any(other.startswith(key + "/") or key.startswith(other + "/") for other in seen)
+            or not paths.add(key)
             or (fmt == LEGACY_FORMAT and digest != key.split("/")[-1])
             or not isinstance(digest, str)
             or not re.fullmatch(r"[0-9a-f]{64}", digest)

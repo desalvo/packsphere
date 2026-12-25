@@ -1,3 +1,9 @@
+## Stable r333 · 96 phases
+
+The four clients now also start from [r332](https://github.com/desalvo/packsphere/commit/1086fc1d36f5b9a1446ffa39926b3fc8528730c1). The probe checks the stable channel on r333 and the historical RC channel on r329–r332. Match every package hash across all six paths before selection.
+
+Le prove coprono r327–r332. Per ogni sistema verificare installazione, aggiornamento, ritorno alla revisione di partenza e secondo aggiornamento. Controllare il canale stabile della r333 e le impronte dei tre pacchetti nativi.
+
 ## r332 · RC
 
 Add the [r331 baseline](https://github.com/desalvo/packsphere/commit/c0087f5f26b139e453241c9fb866e30099bb9c81) to r327–r330. All four clients exercise installation, upgrade, rollback and re-upgrade for 80 phases in total. The Debian candidate is built once.

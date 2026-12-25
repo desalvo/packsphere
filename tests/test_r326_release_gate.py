@@ -74,7 +74,7 @@ def test_channel_consistency(tmp_path):
     import pytest
 
     root = _fixture(tmp_path)
-    for channel in ("", "prod", "rc-ignored", "stable"):
+    for channel in ("", "prod", "rc-ignored", "rc"):
         (root / "RELEASE_CHANNEL").write_text(channel)
         with pytest.raises(ValueError):
             check(root)

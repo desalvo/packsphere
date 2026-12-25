@@ -78,7 +78,7 @@ def main(argv=None):
             writer_lock_key(fence_resource)
             if engine.dialect.name != "postgresql":
                 raise RuntimeError("Recovery writer fencing requires PostgreSQL")
-        return run_loop(
+        run_loop(
             session_factory(engine),
             once=args.once,
             **({"fencing_engine": engine, "fencing_resource": fence_resource} if fence_resource is not None else {}),
@@ -86,6 +86,7 @@ def main(argv=None):
             stop_event=stop,
             on_result=lambda count: logging.info("Audit records purged: %d", count),
         )
+        return 0
     finally:
         try:
             if engine is not None:

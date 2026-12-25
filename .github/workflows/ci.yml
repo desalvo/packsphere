@@ -51,10 +51,11 @@ jobs:
           echo "1f0f2c04a7dfd9dcf23c7c1c04e5cbbf00984d9b662f4601726bcb92901d87c3  $RUNNER_TEMP/ordinaria.xsd" | sha256sum -c
           echo "35cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c  $RUNNER_TEMP/xmldsig-core-schema.xsd" | sha256sum -c
           echo "PACKSPHERE_TEST_XSD=$RUNNER_TEMP/ordinaria.xsd" >> "$GITHUB_ENV"
-      - run: python -m pytest --cov=packsphere --cov-report=term-missing --cov-fail-under=70 --junitxml="$RUNNER_TEMP/quality.xml"
+      - run: python -m pytest -W error::DeprecationWarning --cov=packsphere --cov-report=term-missing --cov-report=json:"$RUNNER_TEMP/coverage.json" --cov-fail-under=90 --junitxml="$RUNNER_TEMP/quality.xml"
       - name: Record passing tests for quality
         run: |
           python -O scripts/product_acceptance.py quality "$RUNNER_TEMP/cases" "$RUNNER_TEMP/quality.xml"
+          python -O scripts/stable_checks.py "$RUNNER_TEMP/coverage.json" "$RUNNER_TEMP/cases/coverage.json"
       - uses: actions/upload-artifact@v4
         with:
           name: product-quality
@@ -254,7 +255,7 @@ jobs:
           - {os: ubuntu-24.04, format: deb}
           - {os: ubuntu-24.04, format: rpm}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}
@@ -264,6 +265,16 @@ jobs:
       - run: python -m pip install build
       - run: python -m build
       - run: python -O scripts/check_wheel.py dist
+      - uses: actions/upload-artifact@v4
+        if: matrix.format == 'deb'
+        with:
+          name: packsphere-python
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
       - run: sudo gem install --no-document fpm
       - name: Build OS package
         run: PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/build.sh '${{ matrix.format }}'
@@ -284,7 +295,7 @@ jobs:
       - name: Verify native signed upgrade, rollback and re-upgrade
         run: |
           set -euo pipefail
-          for revision in 331 330 327 328 329; do
+          for revision in 332 331 330 327 328 329; do
             PACKSPHERE_PACKAGE_PYTHON=/usr/bin/python3 bash packaging/check-upgrade.sh '${{ matrix.format }}' "$revision"
           done
       - uses: actions/upload-artifact@v4
@@ -380,7 +391,7 @@ jobs:
           overwrite: true
           retention-days: 30
   qualification:
-    name: RC qualification
+    name: Stable build qualification
     needs: [quality, postgres, oci, oci-clients, browser, packages, docker, runtime, virtual-ha]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04

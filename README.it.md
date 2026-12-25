@@ -1,3 +1,9 @@
+# PackSphere 0.1.0 · Build stabile r333
+
+Consultare le [note della versione](docs/RELEASE_0.1.0.md) e i [manuali](docs/MANUALS.md). La pubblicazione richiede un’autorizzazione separata. Il rapporto della CI verifica i 65 obiettivi, la copertura, il failover e il fencing in VM e le impronte dei pacchetti. Restano invariati l’avvio gratuito, le prove Stripe simulate e la generazione XML in locale.
+
+## Cronologia
+
 # PackSphere 0.1.0-r332 · RC
 
 **Prodotto v2 · 100% · 194/194.** Tutti i 13 job sono passati su [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Risultati e checksum](docs/validation/r332/RESULTS.md). HA e fencing su VM, Stripe simulato ed esportazione XML offline soddisfano i criteri concordati. La messa in produzione resta separata.

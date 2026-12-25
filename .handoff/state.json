@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+  "baseline_source_commit": "1086fc1d36f5b9a1446ffa39926b3fc8528730c1",
   "status": "active",
   "updated_at": "2026-12-25",
   "last_agent": "Codex",
-  "summary": "Complete all 65 objectives under the approved product profile",
+  "summary": "Prepare the first stable PackSphere 0.1.0 build without publication",
   "progress_percent": 100,
-  "progress_basis": "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
-  "ci_status": "All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages.",
+  "progress_basis": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
+  "ci_status": "The previous [r332 checkpoint](https://github.com/desalvo/packsphere/actions/runs/51707353193) passed. Verify the new push and its stable qualification artifact before selecting r333.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -138,7 +138,12 @@
     "All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages.",
     "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
     "1786 general tests passed at 78.67% coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 80 native upgrade phases passed.",
-    "See [r332 evidence](docs/validation/r332/RESULTS.md). Use the archived candidate for the recorded digests. Recheck CI for subsequent commits. No release, tag, deployment, provider transaction, hardware operation or fiscal transmission."
+    "See [r332 evidence](docs/validation/r332/RESULTS.md). Use the archived candidate for the recorded digests. Recheck CI for subsequent commits. No release, tag, deployment, provider transaction, hardware operation or fiscal transmission.",
+    "The previous [r332 checkpoint](https://github.com/desalvo/packsphere/actions/runs/51707353193) passed. Verify the new push and its stable qualification artifact before selecting r333.",
+    "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
+    "Local Python 3.12 checks passed 2,013 tests across two runs with 29 deferred to integration. Combined statement and branch coverage was 90.92% using the full application denominator and no exclusions. Ruff reported zero diagnostics, the 12 manuals passed verification and pip-audit reported no known vulnerabilities in 39 third-party Python distributions in the local build.",
+    "Path indexing now covers mirror and S3 inventories. Streaming reduces backup and packaging memory. Fixed worker exit codes and duplicate account handling. Updated runtime dependencies and all 12 manuals. See [release notes](docs/RELEASE_0.1.0.md).",
+    "Archive the exact CI outputs with the independent audit before any future publication decision. No tag, published package, deploy, hardware, provider access or fiscal transmission."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -284,7 +289,10 @@
     "docs/validation/r332/qualification/packsphere-upgrade-rpm-r331.json",
     "docs/validation/r332/qualification/qualification.json",
     "docs/validation/r332/qualification/runtime.json",
-    "docs/validation/r332/qualification/site-recovery.json"
+    "docs/validation/r332/qualification/site-recovery.json",
+    "docs/RELEASE_0.1.0.md",
+    "docs/OPERATIONS_R333_EN.md",
+    "docs/OPERATIONS_R333_IT.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

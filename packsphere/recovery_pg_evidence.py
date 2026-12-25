@@ -38,6 +38,7 @@ def snapshot(url, *, tables=TABLES, all_tables=False, include_schema=False):
     elif not tables or len(tables) != len(set(tables)) or any(t not in TABLES for t in tables):
         raise ValueError("Unsupported or duplicated table in content evidence")
     from sqlalchemy import create_engine
+    from psycopg import sql
 
     engine = create_engine(url, connect_args={"connect_timeout": 5}, pool_pre_ping=True)
     try:
@@ -61,11 +62,11 @@ def snapshot(url, *, tables=TABLES, all_tables=False, include_schema=False):
                         raise ValueError("Invalid application table inventory")
                 results = {}
                 for table in sorted(tables):
-                    # Identifiers come from the allowlist or PostgreSQL catalog.
-                    # Quoted identifiers are mandatory for names discovered from PostgreSQL.
-                    quoted = '"' + table.replace('"', '""') + '"'
+                    # Render using the driver identifier rules, also for catalog names with quotes.
                     cursor.execute(
-                        f'SELECT row_to_json(t)::text AS payload FROM public.{quoted} t ORDER BY payload COLLATE "C"'  # noqa: S608 - quoted, escaped catalog or allowlisted identifier
+                        sql.SQL('SELECT row_to_json(t)::text AS payload FROM public.{} t ORDER BY payload COLLATE "C"')
+                        .format(sql.Identifier(table))
+                        .as_string()
                     )
                     digest = hashlib.sha256()
                     count = 0
