@@ -1,5 +1,13 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### 0.1.0 · Verify LXC with the packaged Python ABI and clean up only the lab ID range
+
+[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.
+
+Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.
+
+Earlier entries are historical.
+
 ### 0.1.0 · Prepare the LXC runtime mount and report early init failures under AppArmor
 
 [CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.

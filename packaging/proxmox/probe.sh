@@ -16,7 +16,8 @@ cleanup() {
     lxc-stop -P "$work" -n "$ct" -k 2>/dev/null || true
     if mountpoint -q "$root"; then return 1; fi
     rm -rf "$work"
-    usermod --del-subuids 10000000-10065535 --del-subgids 10000000-10065535 root
+    # usermod refuses --del-subuids on an active root login. Delete only the lab allocation.
+    sed -i '/^root:10000000:65536$/d' /etc/subuid /etc/subgid
 }
 trap cleanup EXIT
 attach() { lxc-attach -P "$work" -n "$ct" --clear-env -- "$@"; }
@@ -28,6 +29,7 @@ unpack() {
     test ! -e "$root/etc/packsphere/tls.key"
     test ! -e "$root/.dockerenv"
     test -x "$root/usr/bin/packsphere"
+    test -x "$root/usr/bin/python3.13"
     # Proxmox maps container IDs to a host range. Apply the same shift to each inode once.
     python3 - "$root" <<'PY'
 import os, sys
@@ -57,7 +59,6 @@ lxc.init.cmd = /sbin/init
 lxc.console.logfile = $work/console.log
 lxc.environment = SYSTEMD_LOG_TARGET=console
 lxc.apparmor.profile = generated
-lxc.mount.entry = tmpfs run tmpfs nosuid,nodev,mode=755,create=dir 0 0
 EOF
     chmod 755 "$work" "$work/$ct"
 }
@@ -86,7 +87,7 @@ boot() {
 }
 verify() {
     echo "Verify container ($1)"
-    attach /usr/bin/python3 - "$1" <<'PY'
+    attach /opt/packsphere/venv/bin/python - "$1" <<'PY'
 import os, sys, stat
 from pathlib import Path
 file = Path('/etc/packsphere/packsphere.env')
@@ -105,7 +106,7 @@ PY
 env = dict(line.split("=", 1) for line in Path("/etc/packsphere/packsphere.env").read_text().splitlines())
 exercise(8000, env, "333", "0.1.0", sys.argv[1] == "create")
 PY
-    } | attach /usr/bin/python3 - "$1"
+    } | attach /opt/packsphere/venv/bin/python - "$1"
 }
 stop() {
     lxc-stop -P "$work" -n "$ct" -t 45

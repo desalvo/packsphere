@@ -1451,7 +1451,7 @@
       "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
     ],
     "publication_checkpoint": [
-      "[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.",
+      "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
       "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
     ],
     "template": "packaging/proxmox/README.md"

@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "470e3c7f592f6e9e28c834c13c9fc5905e341e81",
+  "baseline_source_commit": "076752931ec6e9d0e17b240a000d94420ece18e3",
   "status": "active",
   "updated_at": "2026-12-25",
   "last_agent": "Codex",
-  "summary": "Prepare the LXC runtime mount and report early init failures under AppArmor",
+  "summary": "Verify LXC with the packaged Python ABI and clean up only the lab ID range",
   "progress_percent": 100,
   "progress_basis": "Product profile v2, 194/194 verified on the unchanged r333 application. Distribution is tracked separately.",
-  "ci_status": "[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.",
+  "ci_status": "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -159,6 +159,8 @@
     "[CI 6c65ecb](https://github.com/desalvo/packsphere/actions/runs/51801244619) · Both OCI platforms passed. LXC rejected the default UID mapping before boot. Reserve an unused range for the ephemeral root launcher, check for overlaps, and remove it after the trial. No publication.",
     "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.",
     "[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.",
+    "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.",
+    "[CI 0767529](https://github.com/desalvo/packsphere/actions/runs/51801920447) · The unprivileged container reached HTTPS readiness with all three PackSphere units active. The test then called a missing generic python3 alias. Use the packaged interpreter, retain the generated AppArmor profile used by Proxmox and exercise native /run setup. Remove only the two verified lab allocations during cleanup.",
     "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
   ],
   "detail_paths": [
