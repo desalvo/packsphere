@@ -1,0 +1,29 @@
+{
+  "packsphere-deb": {
+    "sha256": "569c51b778a907e87da0f58b0f890d404b9507b2b4ce5321dab99d83b879a647",
+    "verified_source_files": 118,
+    "license_files": 71,
+    "runtime_packages": 39,
+    "requirements_sha256": "9090b3471ae0333cf6f3fb0fc8c1c6bf4612202de07390ce5a3151294d3878be",
+    "known_python_vulnerabilities": 0,
+    "licenses_sha256": "8289e3ee873bc5532e0afb205a250aa2055149d088f0f797c447f0b545c264a0"
+  },
+  "packsphere-debian13": {
+    "sha256": "3feb0e2890cedd308a33e71613b7e4eb61051a4cf4c1f22fe3f3b79611c3d539",
+    "verified_source_files": 118,
+    "license_files": 71,
+    "runtime_packages": 39,
+    "requirements_sha256": "9090b3471ae0333cf6f3fb0fc8c1c6bf4612202de07390ce5a3151294d3878be",
+    "known_python_vulnerabilities": 0,
+    "licenses_sha256": "8289e3ee873bc5532e0afb205a250aa2055149d088f0f797c447f0b545c264a0"
+  },
+  "packsphere-rpm": {
+    "sha256": "9ceda4932a94af7001838690264a74995c6da910d6ea07e05b29a879481b8e76",
+    "verified_source_files": 118,
+    "license_files": 71,
+    "runtime_packages": 39,
+    "requirements_sha256": "9090b3471ae0333cf6f3fb0fc8c1c6bf4612202de07390ce5a3151294d3878be",
+    "known_python_vulnerabilities": 0,
+    "licenses_sha256": "8289e3ee873bc5532e0afb205a250aa2055149d088f0f797c447f0b545c264a0"
+  }
+}

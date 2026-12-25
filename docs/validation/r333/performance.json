@@ -1,0 +1,61 @@
+{
+  "baseline": "1086fc1d36f5b9a1446ffa39926b3fc8528730c1",
+  "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+  "python": "3.12",
+  "repetitions": 3,
+  "scope": "Local path collision check and 64 MiB sparse backup replication to two in-process transports that consume and verify SHA-256. Peak Python allocations from tracemalloc.",
+  "measurements": {
+    "r332": {
+      "seconds_by_path_count": {
+        "1000": [
+          0.10348165799950948,
+          0.09219217600002594,
+          0.10158843799945316
+        ],
+        "3000": [
+          0.9222342929997467,
+          0.8870556040001247,
+          0.8450079670001287
+        ],
+        "6000": [
+          3.880684261999704,
+          3.8702067170006558,
+          3.6958552670002973
+        ]
+      },
+      "replication_peak_bytes": [
+        67115798,
+        67114522,
+        67114514
+      ],
+      "median_seconds_6000": 3.8702067170006558,
+      "median_peak_bytes": 67114522
+    },
+    "r333": {
+      "seconds_by_path_count": {
+        "1000": [
+          0.0006206870002642972,
+          0.0008085399986157427,
+          0.0012125110006309114
+        ],
+        "3000": [
+          0.0038453859997389372,
+          0.002115134000632679,
+          0.00233014799960074
+        ],
+        "6000": [
+          0.005248064000625163,
+          0.004352201000074274,
+          0.0041434559989284026
+        ]
+      },
+      "replication_peak_bytes": [
+        273841,
+        270175,
+        270151
+      ],
+      "median_seconds_6000": 0.004352201000074274,
+      "median_peak_bytes": 270175
+    }
+  }
+}

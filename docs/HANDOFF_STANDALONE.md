@@ -1,3 +1,17 @@
+### r333 · Verify the first stable PackSphere 0.1.0 build and archive the package audits
+
+All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests.
+
+Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).
+
+2013 general tests passed at 90.92% combined coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 96 native phases passed.
+
+See [r333 evidence](validation/r333/RESULTS.md). The three native builds match Git. Their external Python dependencies passed pip-audit. The two high Bandit findings concern anonymous FTP. Prefer HTTPS or explicit FTPS.
+
+This checkpoint pins the eight external Actions to verified Node 24 revisions. Recheck its CI on main. Keep the five original artifacts from the qualified SHA for the documented digests. No tag, published package, deploy, hardware operation, real provider transaction or fiscal transmission.
+
+Earlier entries are historical.
+
 ### r333 · Prepare the first stable PackSphere 0.1.0 build without publication
 
 The previous [r332 checkpoint](https://github.com/desalvo/packsphere/actions/runs/51707353193) passed. Verify the new push and its stable qualification artifact before selecting r333.

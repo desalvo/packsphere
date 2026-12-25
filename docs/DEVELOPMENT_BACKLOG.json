@@ -1396,7 +1396,54 @@
   "r333_stable": {
     "channel": "stable",
     "notes": "docs/RELEASE_0.1.0.md",
-    "criteria": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
-    "release_published": false
+    "criteria": "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
+    "release_published": false,
+    "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51722131561",
+    "reports": "docs/validation/r333/RESULTS.md",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 2013,
+        "database": 49,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "product_completion": {
+      "profile": "product-v2",
+      "profile_sha256": "e6879fd7e23e4741d947d7b77b4c76d816b34f8ba678e836a5db22a644c47cac",
+      "objectives": 65,
+      "earned": 194,
+      "total": 194,
+      "percent": 100.0,
+      "criteria": [
+        "B16",
+        "B18",
+        "B39",
+        "B40"
+      ],
+      "ha": "multi-node-vm",
+      "stripe": "simulated",
+      "fatturapa": "offline-xml",
+      "physical_fencing_tested": false,
+      "provider_contacted": false,
+      "issued": false,
+      "production_authorized": false
+    },
+    "coverage": {
+      "covered_lines": 14940,
+      "num_statements": 16067,
+      "covered_branches": 5167,
+      "num_branches": 6048,
+      "percent": 90.9202
+    },
+    "production_authorized": false,
+    "audit": "docs/validation/r333/audit/summary.json",
+    "native_phases": 96
   }
 }

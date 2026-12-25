@@ -1,0 +1,26 @@
+{
+  "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+  "targets": [
+    "rc",
+    "production"
+  ],
+  "physical_fencing_tested": false,
+  "ha_billing": {
+    "multiworker_failover": {
+      "verifier": "PackSphere Virtual HA lab",
+      "passed": true,
+      "run_id": "51722131561",
+      "verified_at": "2026-12-25T04:09:43.625750+00:00",
+      "report_file": "crash.json",
+      "sha256": "3eb7f2af11388c7bfbd186fefc0e9b9e095d8a29d724831ec2db3c24d5e47531"
+    },
+    "split_brain_fencing": {
+      "verifier": "PackSphere Virtual HA lab",
+      "passed": true,
+      "run_id": "51722131561",
+      "verified_at": "2026-12-25T04:10:06.510597+00:00",
+      "report_file": "fence.json",
+      "sha256": "fb4f4785c0aee9062e62fcb80ed7a3aa51cae393fd17fb6b89ae14379c9280c8"
+    }
+  }
+}

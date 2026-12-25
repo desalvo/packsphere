@@ -1,0 +1,311 @@
+{
+  "annotated-doc": {
+    "version": "0.0.7",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "annotated-types": {
+    "version": "0.8.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "anyio": {
+    "version": "4.16.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "argon2-cffi": {
+    "version": "25.1.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "argon2-cffi-bindings": {
+    "version": "26.2.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "bcrypt": {
+    "version": "5.1.0",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "boto3": {
+    "version": "1.45.8",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE",
+      "NOTICE"
+    ]
+  },
+  "botocore": {
+    "version": "1.45.8",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE.txt",
+      "NOTICE"
+    ]
+  },
+  "cffi": {
+    "version": "2.1.1",
+    "license": "MIT-0",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "click": {
+    "version": "8.5.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "cryptography": {
+    "version": "51.0.1",
+    "license": "Apache-2.0 OR BSD-3-Clause",
+    "files": [
+      "LICENSE",
+      "LICENSE.APACHE",
+      "LICENSE.BSD"
+    ]
+  },
+  "defusedxml": {
+    "version": "0.7.1",
+    "license": "PSFL",
+    "files": []
+  },
+  "fastapi": {
+    "version": "0.168.4",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "h11": {
+    "version": "0.16.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "idna": {
+    "version": "3.22",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE.md"
+    ]
+  },
+  "invoke": {
+    "version": "3.0.3",
+    "license": "BSD-2-Clause",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "jmespath": {
+    "version": "1.1.0",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "opentelemetry-api": {
+    "version": "1.46.2",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "packsphere": {
+    "version": "0.1.0",
+    "license": "EUPL-1.2",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "paramiko": {
+    "version": "5.1.0",
+    "license": "LGPL-2.1",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "pip": {
+    "version": "26.3.1",
+    "license": "MIT",
+    "files": [
+      "AUTHORS.txt",
+      "LICENSE.txt",
+      "src/pip/_vendor/cachecontrol/LICENSE.txt",
+      "src/pip/_vendor/certifi/LICENSE",
+      "src/pip/_vendor/distlib/LICENSE.txt",
+      "src/pip/_vendor/distro/LICENSE",
+      "src/pip/_vendor/idna/LICENSE.md",
+      "src/pip/_vendor/msgpack/COPYING",
+      "src/pip/_vendor/packaging/LICENSE",
+      "src/pip/_vendor/packaging/LICENSE.APACHE",
+      "src/pip/_vendor/packaging/LICENSE.BSD",
+      "src/pip/_vendor/pkg_resources/LICENSE",
+      "src/pip/_vendor/platformdirs/LICENSE",
+      "src/pip/_vendor/pygments/LICENSE",
+      "src/pip/_vendor/pyproject_hooks/LICENSE",
+      "src/pip/_vendor/requests/LICENSE",
+      "src/pip/_vendor/resolvelib/LICENSE",
+      "src/pip/_vendor/rich/LICENSE",
+      "src/pip/_vendor/tomli/LICENSE",
+      "src/pip/_vendor/tomli_w/LICENSE",
+      "src/pip/_vendor/truststore/LICENSE",
+      "src/pip/_vendor/urllib3/LICENSE.txt"
+    ]
+  },
+  "psycopg": {
+    "version": "3.3.11",
+    "license": "LGPL-3.0-only",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "psycopg-binary": {
+    "version": "3.3.11",
+    "license": "LGPL-3.0-only",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "pycparser": {
+    "version": "3.12",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "pydantic": {
+    "version": "2.14.4",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "pydantic-core": {
+    "version": "2.50.5",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "pydantic-settings": {
+    "version": "2.16.4",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "pyjwt": {
+    "version": "2.15.1",
+    "license": "MIT",
+    "files": [
+      "LICENSE",
+      "AUTHORS.rst"
+    ]
+  },
+  "pynacl": {
+    "version": "1.6.2",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE",
+      "licenses/LICENSE.libsodium.txt"
+    ]
+  },
+  "python-dateutil": {
+    "version": "4.0.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "AUTHORS.md",
+      "LICENSE"
+    ]
+  },
+  "python-dotenv": {
+    "version": "1.2.4",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "python-multipart": {
+    "version": "0.0.37",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "s3transfer": {
+    "version": "0.19.5",
+    "license": "Apache License 2.0",
+    "files": [
+      "LICENSE.txt",
+      "NOTICE.txt"
+    ]
+  },
+  "sqlalchemy": {
+    "version": "2.1.10",
+    "license": "MIT",
+    "files": [
+      "LICENSE",
+      "AUTHORS"
+    ]
+  },
+  "starlette": {
+    "version": "1.11.2",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE.md"
+    ]
+  },
+  "typing-extensions": {
+    "version": "4.16.0",
+    "license": "PSF-2.0",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "typing-inspection": {
+    "version": "0.4.5",
+    "license": "MIT",
+    "files": [
+      "LICENSE"
+    ]
+  },
+  "tzdata": {
+    "version": "2026.6",
+    "license": "Apache-2.0",
+    "files": [
+      "LICENSE",
+      "licenses/LICENSE_APACHE"
+    ]
+  },
+  "urllib3": {
+    "version": "2.8.1",
+    "license": "MIT",
+    "files": [
+      "LICENSE.txt"
+    ]
+  },
+  "uvicorn": {
+    "version": "0.58.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "LICENSE.md"
+    ]
+  }
+}

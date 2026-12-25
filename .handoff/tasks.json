@@ -249,8 +249,13 @@
       "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
       "Local Python 3.12 checks passed 2,013 tests across two runs with 29 deferred to integration. Combined statement and branch coverage was 90.92% using the full application denominator and no exclusions. Ruff reported zero diagnostics, the 12 manuals passed verification and pip-audit reported no known vulnerabilities in 39 third-party Python distributions in the local build.",
       "Path indexing now covers mirror and S3 inventories. Streaming reduces backup and packaging memory. Fixed worker exit codes and duplicate account handling. Updated runtime dependencies and all 12 manuals. See [release notes](docs/RELEASE_0.1.0.md).",
-      "Archive the exact CI outputs with the independent audit before any future publication decision. No tag, published package, deploy, hardware, provider access or fiscal transmission."
+      "Archive the exact CI outputs with the independent audit before any future publication decision. No tag, published package, deploy, hardware, provider access or fiscal transmission.",
+      "All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests.",
+      "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
+      "2013 general tests passed at 90.92% combined coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 96 native phases passed.",
+      "See [r333 evidence](docs/validation/r333/RESULTS.md). The three native builds match Git. Their external Python dependencies passed pip-audit. The two high Bandit findings concern anonymous FTP. Prefer HTTPS or explicit FTPS.",
+      "This checkpoint pins the eight external Actions to verified Node 24 revisions. Recheck its CI on main. Keep the five original artifacts from the qualified SHA for the documented digests. No tag, published package, deploy, hardware operation, real provider transaction or fiscal transmission."
     ],
-    "status": "in_progress"
+    "status": "done"
   }
 ]

@@ -1,5 +1,9 @@
 # PackSphere 0.1.0 · Stable build r333
 
+**Stable build · 100% · 194/194.** All 13 jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Verified results, audits and package checksums](validation/r333/RESULTS.md). Publication and deployment remain separate.
+
+**Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](validation/r333/RESULTS.md). La versione resta da pubblicare.
+
 25 December 2026 · EUPL-1.2 · Prepared for review. Publication and deployment require separate authorization.
 
 [Operator guide](OPERATIONS_R333_EN.md) · [Italiano](OPERATIONS_R333_IT.md) · [Manuals](MANUALS.md) · [Acceptance criteria](PRODUCT_STATUS_R332.md)
@@ -22,7 +26,7 @@ Use the qualification artifact from the exact push to main. Check the source SHA
 
 ## Security and dependency review
 
-The local Python 3.12 build with S3 and SFTP resolved 39 external distributions including pip. The pinned inventory passed pip-audit on 25 December 2026. Recheck actual package contents with scripts/runtime_inventory.py and pip-audit when dependencies change. Keep third-party notices and corresponding source materials for LGPL components available before redistribution. The application license is EUPL-1.2. The inventory covers Python distributions and excludes host, container OS and system tool packages.
+The local Python 3.12 build with S3 and SFTP resolved 39 external distributions including pip. The pinned inventory passed pip-audit on 25 December 2026. The linked audit also covers the three native packages from this run. Recheck with scripts/runtime_inventory.py and pip-audit when dependencies change. Keep third-party notices and corresponding source materials for LGPL components available before redistribution. The application license is EUPL-1.2. The inventory covers Python distributions and excludes host, container OS and system tool packages.
 
 Bandit reported 2 high and 21 low findings across the application, packaging and scripts. Both high findings concern the import and use of plain FTP. This transport permits anonymous access only and provides no integrity or privacy. Use HTTPS or explicit FTPS with verified certificates. Lower-severity findings include process launchers, XML generation and the literal bearer token type. The checks do not certify infrastructure or authorize production.
 
@@ -38,4 +42,4 @@ Verificare commit, identificativo della CI, file di qualifica e impronte prima d
 
 ## Audit
 
-Il controllo locale del 25 dicembre sulle 39 distribuzioni Python esterne non ha trovato vulnerabilità note. Ripetere il controllo sui pacchetti effettivi. Per la futura distribuzione conservare le licenze dei terzi e il codice sorgente corrispondente dei componenti LGPL. L’inventario esclude sistema operativo e strumenti di sistema. I due avvisi alti di Bandit riguardano FTP anonimo in chiaro. Preferire HTTPS o FTPS. Gli altri 21 avvisi sono di livello basso. Pubblicazione, deploy, transazioni reali ed emissione fiscale restano esclusi.
+Il controllo locale del 25 dicembre sulle 39 distribuzioni Python esterne non ha trovato vulnerabilità note. Il rapporto collegato documenta anche il controllo dei tre pacchetti nativi della CI. Per la futura distribuzione conservare le licenze dei terzi e il codice sorgente corrispondente dei componenti LGPL. L’inventario esclude sistema operativo e strumenti di sistema. I due avvisi alti di Bandit riguardano FTP anonimo in chiaro. Preferire HTTPS o FTPS. Gli altri 21 avvisi sono di livello basso. Pubblicazione, deploy, transazioni reali ed emissione fiscale restano esclusi.

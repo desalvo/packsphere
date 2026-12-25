@@ -1,0 +1,159 @@
+{
+  "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+  "bandit": "1.9.4",
+  "pip_audit": "2.10.1",
+  "counts": {
+    "LOW": 21,
+    "HIGH": 2
+  },
+  "rules": {
+    "B404": 9,
+    "B603": 6,
+    "B105": 2,
+    "B405": 2,
+    "B402": 1,
+    "B321": 1,
+    "B406": 1,
+    "B607": 1
+  },
+  "findings": [
+    {
+      "path": "packaging/native_upgrade.py",
+      "line": 12,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packaging/native_upgrade.py",
+      "line": 72,
+      "rule": "B603",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/app.py",
+      "line": 1090,
+      "rule": "B105",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/app.py",
+      "line": 1632,
+      "rule": "B105",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/backup_restore.py",
+      "line": 14,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/backups.py",
+      "line": 13,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/backups.py",
+      "line": 177,
+      "rule": "B603",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/fatturapa.py",
+      "line": 6,
+      "rule": "B405",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "line": 14,
+      "rule": "B402",
+      "severity": "HIGH"
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "line": 21,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "line": 305,
+      "rule": "B321",
+      "severity": "HIGH"
+    },
+    {
+      "path": "packsphere/mirror.py",
+      "line": 413,
+      "rule": "B603",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/offline_bundle.py",
+      "line": 20,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/postgres_online_backup.py",
+      "line": 10,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "line": 9,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/repositories.py",
+      "line": 34,
+      "rule": "B603",
+      "severity": "LOW"
+    },
+    {
+      "path": "packsphere/webdav.py",
+      "line": 10,
+      "rule": "B405",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/build_manuals.py",
+      "line": 31,
+      "rule": "B406",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "line": 11,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/install_packsphere.py",
+      "line": 380,
+      "rule": "B603",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/ruff_regression_gate.py",
+      "line": 12,
+      "rule": "B404",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/ruff_regression_gate.py",
+      "line": 53,
+      "rule": "B607",
+      "severity": "LOW"
+    },
+    {
+      "path": "scripts/ruff_regression_gate.py",
+      "line": 53,
+      "rule": "B603",
+      "severity": "LOW"
+    }
+  ]
+}

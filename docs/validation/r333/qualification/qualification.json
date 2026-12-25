@@ -1,0 +1,88 @@
+{
+  "release": "0.1.0-r333",
+  "channel": "stable",
+  "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+  "run_id": "51722131561",
+  "package_sha256": {
+    "packsphere-deb/packsphere_0.1.0-333_amd64.deb": "569c51b778a907e87da0f58b0f890d404b9507b2b4ce5321dab99d83b879a647",
+    "packsphere-debian13/packsphere-debian13.deb": "3feb0e2890cedd308a33e71613b7e4eb61051a4cf4c1f22fe3f3b79611c3d539",
+    "packsphere-rpm/packsphere-0.1.0-333.x86_64.rpm": "9ceda4932a94af7001838690264a74995c6da910d6ea07e05b29a879481b8e76"
+  },
+  "python_package_sha256": {
+    "packsphere-python/packsphere-0.1.0-py3-none-any.whl": "c0c641a76d97f11f20ca38ce6fa3c09145c5f2ddd98ed3074c17ec8646941a44",
+    "packsphere-python/packsphere-0.1.0.tar.gz": "5b6aa75be21886594e5729f775a9cab889466854723f174782ecc7c0d42d3da6"
+  },
+  "coverage": {
+    "covered_lines": 14940,
+    "num_statements": 16067,
+    "covered_branches": 5167,
+    "num_branches": 6048,
+    "percent": 90.9202
+  },
+  "evidence_sha256": {
+    "ha-evidence.json": "100fbde2bc3099d88ae1bcd38857845f143812429b8620fd7a7485c443d5ec94",
+    "dr-evidence.json": "ce91bd074b83d33f2525132d72c2b7612a0b3702e4a432a911f6a4c71157f50d",
+    "crash.json": "3eb7f2af11388c7bfbd186fefc0e9b9e095d8a29d724831ec2db3c24d5e47531",
+    "fence.json": "fb4f4785c0aee9062e62fcb80ed7a3aa51cae393fd17fb6b89ae14379c9280c8",
+    "site-recovery.json": "52f887453d565dcd62415ae40d3481f37b625641c317a04359af62bf942f965f",
+    "conformance.json": "eca6e8005d827d04ace24b419f6b93d5baf9f88738bfc9af07b98bb406691572",
+    "oci-clients.json": "bc239bab02ae0362f673d56ef9745c50dc9494366a49bb51c1c2e67530be6ff5",
+    "runtime.json": "41230972d9c491a98a2e889093600b9bca5826b616648220ea2c29425c0d94ce",
+    "cases-quality.json": "9714e2d9c6d8beb482f1ea5a67c6f0bc45fa166366f1c0f6d88626cee92a9073",
+    "cases-database.json": "f5d217e50602b724e8fa10b84f5ba551129face1a2410f615af8f06d69d5b102",
+    "cases-registry.json": "3e8761132129fb473f72c48f783f282b401468ea05e048cef7d06ea10429bb9e",
+    "cases-storage.json": "b45924932ce24958e0a8ca8c19e83a38b31dceaada6425c50b297885902a611d",
+    "cases-restore.json": "078dd12c2de210f1b68d9951a934e592f882bf4ad83262e3931bf268a6888a6c",
+    "cases-browser.json": "4c2ac660703187e247042e3a5e446cc6e62549676872088a56a2aa56e3dd7208",
+    "coverage.json": "c2034c4f1ef24746d041912b6a96b397697a49d8105b5e6593ff12ca4e6e61e1",
+    "packsphere-upgrade-deb-r332.json": "751ffcbfcd3c3bac5194c1356355552dbd3acf60b95b159716787082042b5f3a",
+    "packsphere-upgrade-deb-r331.json": "48183338bfa73aaaca4712a3facb30d97263791749e126da1f310fef86aeb5f0",
+    "packsphere-upgrade-deb-r330.json": "7c2f11df00588d3e807e186a55366bfbba02a8641495e851b024eae861ec7f7d",
+    "packsphere-upgrade-deb-r327.json": "df11d970628d3f7eaf034bfb168194527395c16c3d1358b5aa0f1ac19f00aaed",
+    "packsphere-upgrade-deb-r328.json": "9a29fc5fedaf42c46a3c63abde20df6807971a88be4a96a6aafa381096adf338",
+    "packsphere-upgrade-deb-r329.json": "a566c95d6c71c89798117f59591e2a483a9a1880b072fdcb3a7ca671909f301c",
+    "packsphere-upgrade-rpm-r332.json": "74b0b8afcf10dddeaab5fddc73bf359c271885cdd0cb32b8a0c8cc9f58e61b47",
+    "packsphere-upgrade-rpm-r331.json": "be37e2ae1a7f144ad9804d9e31c77e508895987e5306a541ee1191b44fb9bfbe",
+    "packsphere-upgrade-rpm-r330.json": "2490c4ceabb81781f9d6c19b4ee2df66a6fd415079d4748ebed2251abb203695",
+    "packsphere-upgrade-rpm-r327.json": "e495fa63832c65c56d90e480a2308411bf8a17395fb3093579c9a3e35ff834ab",
+    "packsphere-upgrade-rpm-r328.json": "83763915c5083540b8ee402bd90e950d52e8d77d11f54f60f398b56e8cb28443",
+    "packsphere-upgrade-rpm-r329.json": "8327279926b55614c36df381ddbdce5da052b844904981d5fe3184a4bad16017"
+  },
+  "product_checks": {
+    "objectives": 65,
+    "deferred_verified": 29,
+    "passed_by_group": {
+      "quality": 2013,
+      "database": 49,
+      "registry": 5,
+      "storage": 6,
+      "restore": 1,
+      "browser": 15
+    },
+    "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+  },
+  "product_completion": {
+    "profile": "product-v2",
+    "profile_sha256": "e6879fd7e23e4741d947d7b77b4c76d816b34f8ba678e836a5db22a644c47cac",
+    "objectives": 65,
+    "earned": 194,
+    "total": 194,
+    "percent": 100.0,
+    "criteria": [
+      "B16",
+      "B18",
+      "B39",
+      "B40"
+    ],
+    "ha": "multi-node-vm",
+    "stripe": "simulated",
+    "fatturapa": "offline-xml",
+    "physical_fencing_tested": false,
+    "provider_contacted": false,
+    "issued": false,
+    "production_authorized": false
+  },
+  "commerce": "sandbox",
+  "ha": "virtual",
+  "production_authorized": false
+}

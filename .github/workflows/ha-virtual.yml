@@ -17,10 +17,10 @@ jobs:
       matrix:
         trial: [fence, crash]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Install software emulator and PostgreSQL guest binaries
@@ -33,7 +33,7 @@ jobs:
         env:
           TRIAL: ${{ matrix.trial }}
         run: bash tests/lab/virtual/run.sh "$TRIAL" "$RUNNER_TEMP/ha-report"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ha-vm-${{ matrix.trial }}
           path: ${{ runner.temp }}/ha-report/${{ matrix.trial }}.json
@@ -47,10 +47,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: ha-vm-*
           merge-multiple: true
@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           python3 -O tests/lab/virtual/validate.py "$RUNNER_TEMP/ha-reports" --ci --export-evidence | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save RC and production HA evidence with both source reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ha-acceptance
           path: |

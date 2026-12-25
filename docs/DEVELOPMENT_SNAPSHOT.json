@@ -28,7 +28,7 @@
     "self-contained development handoff"
   ],
   "known_open": [
-    "No outstanding criteria in product v2. Deployment, real transactions, physical testing, fiscal review and transmission remain outside the scope."
+    "Two Bandit findings on anonymous FTP. Prefer HTTPS or explicit FTPS. Preserve license notices and corresponding source before redistribution. Publication and deployment require separate decisions."
   ],
   "entrypoint": "docs/HANDOFF_STANDALONE.md",
   "rules": {
@@ -233,13 +233,13 @@
     "branch": "main",
     "source_import_commit": "e2d196f5fe6529ff8ef59311c486e6689dc9d814",
     "original_pdf_commit": "9baaa2cce1231df6c0828aaed8da298ee0da1b83",
-    "current_pdf_refresh_commit": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+    "current_pdf_refresh_commit": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
     "source_objects_verified": 782,
     "source_objects_expected": 782,
     "manuals_generated": 12,
     "pdf_manual_generator_check": "passed",
-    "CI_latest_quality": "All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages. 1786 general tests passed at 78.67% coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 80 native upgrade phases passed.",
-    "CI_run_id": 51705330518,
+    "CI_latest_quality": "All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests. 2013 general tests passed at 90.92% combined coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 96 native phases passed.",
+    "CI_run_id": 51722131561,
     "source_of_truth": "GitHub main"
   },
   "r327_changes": [
@@ -499,8 +499,55 @@
   "r333_stable": {
     "channel": "stable",
     "notes": "docs/RELEASE_0.1.0.md",
-    "criteria": "Product v2 was qualified on r332 at 194/194 points across 65 objectives. The same criteria apply to stable r333. Use only a passing qualification for the exact build. No publication or deployment is authorized.",
-    "release_published": false
+    "criteria": "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
+    "release_published": false,
+    "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51722131561",
+    "reports": "docs/validation/r333/RESULTS.md",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 2013,
+        "database": 49,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "product_completion": {
+      "profile": "product-v2",
+      "profile_sha256": "e6879fd7e23e4741d947d7b77b4c76d816b34f8ba678e836a5db22a644c47cac",
+      "objectives": 65,
+      "earned": 194,
+      "total": 194,
+      "percent": 100.0,
+      "criteria": [
+        "B16",
+        "B18",
+        "B39",
+        "B40"
+      ],
+      "ha": "multi-node-vm",
+      "stripe": "simulated",
+      "fatturapa": "offline-xml",
+      "physical_fencing_tested": false,
+      "provider_contacted": false,
+      "issued": false,
+      "production_authorized": false
+    },
+    "coverage": {
+      "covered_lines": 14940,
+      "num_statements": 16067,
+      "covered_branches": 5167,
+      "num_branches": 6048,
+      "percent": 90.9202
+    },
+    "production_authorized": false,
+    "audit": "docs/validation/r333/audit/summary.json",
+    "native_phases": 96
   },
-  "stable_status": "Prepared for CI qualification on main. Read the matching qualification.json before release."
+  "stable_status": "All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests."
 }
