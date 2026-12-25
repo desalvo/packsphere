@@ -387,9 +387,8 @@
       "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
     ],
     "publication_checkpoint": [
-      "The [four workflows on feb356e](https://github.com/desalvo/packsphere/commit/feb356ea3a6908362a1d23e7e63fadc341a5332a/checks) succeeded, including [13 main CI jobs](https://github.com/desalvo/packsphere/actions/runs/51726658592). The r333 archive passed independent offline verification.",
-      "The owner authorized main, CI, tag v0.1.0 and publication to GitHub and GHCR. No deployment or provider operations. Publish the exact five packages from run 51722131561 after matching their digests and application tree.",
-      "The new CI builds two OCI architectures and boots the Debian 13 template on unprivileged LXC before release. Verify CI, the public assets, annotated tag and registry digests before marking publication complete. No Proxmox cluster or physical host was modified."
+      "[CI 6c65ecb](https://github.com/desalvo/packsphere/actions/runs/51801244619) · Both OCI platforms passed. LXC rejected the default UID mapping before boot. Reserve an unused range for the ephemeral root launcher, check for overlaps, and remove it after the trial. No publication.",
+      "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
     ],
     "template": "packaging/proxmox/README.md"
   }

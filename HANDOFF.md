@@ -1,5 +1,13 @@
 # PackSphere · Portable handoff (UAHP v1.0)
 
+### 0.1.0 · Allocate isolated subordinate IDs for the unprivileged Proxmox template test
+
+[CI 6c65ecb](https://github.com/desalvo/packsphere/actions/runs/51801244619) · Both OCI platforms passed. LXC rejected the default UID mapping before boot. Reserve an unused range for the ephemeral root launcher, check for overlaps, and remove it after the trial. No publication.
+
+Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.
+
+Earlier entries are historical.
+
 ### 0.1.0 · Build the Proxmox template and gate 0.1.0 distribution on verified packages and OCI images
 
 The [four workflows on feb356e](https://github.com/desalvo/packsphere/commit/feb356ea3a6908362a1d23e7e63fadc341a5332a/checks) succeeded, including [13 main CI jobs](https://github.com/desalvo/packsphere/actions/runs/51726658592). The r333 archive passed independent offline verification.

@@ -4,6 +4,11 @@ set -euo pipefail
 archive=$(realpath -e "$1")
 report="$2"
 test "$GITHUB_ACTIONS" = true
+# Allocate a free subordinate range for root on this ephemeral runner only.
+for db in /etc/subuid /etc/subgid; do
+    awk -F: '$2 < 10065536 && $2 + $3 > 10000000 {exit 1}' "$db"
+done
+usermod --add-subuids 10000000-10065535 --add-subgids 10000000-10065535 root
 work=$(mktemp -d /var/lib/lxc/packsphere-test.XXXXXX)
 ct=pslab
 root="$work/$ct/rootfs"
@@ -11,6 +16,7 @@ cleanup() {
     lxc-stop -P "$work" -n "$ct" -k 2>/dev/null || true
     if mountpoint -q "$root"; then return 1; fi
     rm -rf "$work"
+    usermod --del-subuids 10000000-10065535 --del-subgids 10000000-10065535 root
 }
 trap cleanup EXIT
 attach() { lxc-attach -P "$work" -n "$ct" --clear-env -- "$@"; }
@@ -35,7 +41,7 @@ for p in [root, *root.rglob("*")]:
     seen.add(s.st_ino)
     if max(s.st_uid, s.st_gid) >= 65536:
         raise SystemExit("Unmapped owner")
-    os.lchown(p, 100000 + s.st_uid, 100000 + s.st_gid)
+    os.lchown(p, 10000000 + s.st_uid, 10000000 + s.st_gid)
     if not p.is_symlink() and s.st_mode & 0o6000:
         os.chmod(p, s.st_mode & 0o7777)
 PY
@@ -44,8 +50,8 @@ lxc.include = /usr/share/lxc/config/common.conf
 lxc.include = /usr/share/lxc/config/userns.conf
 lxc.rootfs.path = dir:$root
 lxc.uts.name = packsphere
-lxc.idmap = u 0 100000 65536
-lxc.idmap = g 0 100000 65536
+lxc.idmap = u 0 10000000 65536
+lxc.idmap = g 0 10000000 65536
 lxc.net.0.type = empty
 lxc.init.cmd = /sbin/init
 EOF
@@ -65,12 +71,14 @@ boot() {
         fi
         sleep 1
     done
+    attach /usr/bin/curl -kfSs --max-time 3 https://127.0.0.1/readyz || true
     attach /usr/bin/systemctl --failed || true
     attach /usr/bin/journalctl --no-pager -u packsphere -u packsphere-init -u nginx -n 40 || true
     tail -40 "$work/start.log"
     exit 1
 }
 verify() {
+    echo "Verify container ($1)"
     attach /usr/bin/python3 - "$1" <<'PY'
 import os, sys, stat
 from pathlib import Path
