@@ -1,5 +1,13 @@
 ### r333 · Share pinned invoice schemas with both Ruff previews and correct PDF refresh metadata
 
+### 0.1.0 · Prepare the LXC runtime mount and report early init failures under AppArmor
+
+[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.
+
+Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.
+
+Earlier entries are historical.
+
 ### 0.1.0 · Allocate isolated subordinate IDs for the unprivileged Proxmox template test
 
 [CI 6c65ecb](https://github.com/desalvo/packsphere/actions/runs/51801244619) · Both OCI platforms passed. LXC rejected the default UID mapping before boot. Reserve an unused range for the ephemeral root launcher, check for overlaps, and remove it after the trial. No publication.

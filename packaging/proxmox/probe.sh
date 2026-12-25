@@ -54,6 +54,10 @@ lxc.idmap = u 0 10000000 65536
 lxc.idmap = g 0 10000000 65536
 lxc.net.0.type = empty
 lxc.init.cmd = /sbin/init
+lxc.console.logfile = $work/console.log
+lxc.environment = SYSTEMD_LOG_TARGET=console
+lxc.apparmor.profile = generated
+lxc.mount.entry = tmpfs run tmpfs nosuid,nodev,mode=755,create=dir 0 0
 EOF
     chmod 755 "$work" "$work/$ct"
 }
@@ -62,7 +66,8 @@ boot() {
         tail -80 "$work/start.log"
         exit 1
     fi
-    for i in {1..100}; do
+    for i in {1..75}; do
+        if ! lxc-info -P "$work" -n "$ct" -sH | grep -q RUNNING; then break; fi
         if attach /usr/bin/curl -kfSs --max-time 2 https://127.0.0.1/readyz >/dev/null 2>&1 &&
            attach /usr/bin/systemctl is-active --quiet packsphere.service &&
            attach /usr/bin/systemctl is-active --quiet packsphere-task@queue.service &&
@@ -71,6 +76,8 @@ boot() {
         fi
         sleep 1
     done
+    tail -70 "$work/console.log" || true
+    journalctl -k --no-pager -g 'apparmor="DENIED".*lxc-' -n 10 || true
     attach /usr/bin/curl -kfSs --max-time 3 https://127.0.0.1/readyz || true
     attach /usr/bin/systemctl --failed || true
     attach /usr/bin/journalctl --no-pager -u packsphere -u packsphere-init -u nginx -n 40 || true

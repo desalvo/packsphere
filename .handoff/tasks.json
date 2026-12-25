@@ -270,6 +270,8 @@
       "The owner authorized main, CI, tag v0.1.0 and publication to GitHub and GHCR. No deployment or provider operations. Publish the exact five packages from run 51722131561 after matching their digests and application tree.",
       "The new CI builds two OCI architectures and boots the Debian 13 template on unprivileged LXC before release. Verify CI, the public assets, annotated tag and registry digests before marking publication complete. No Proxmox cluster or physical host was modified.",
       "[CI 6c65ecb](https://github.com/desalvo/packsphere/actions/runs/51801244619) · Both OCI platforms passed. LXC rejected the default UID mapping before boot. Reserve an unused range for the ephemeral root launcher, check for overlaps, and remove it after the trial. No publication.",
+      "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab.",
+      "[CI 470e3c7](https://github.com/desalvo/packsphere/actions/runs/51801467944) · The new subordinate range worked. The runner started systemd in its unprivileged user namespace, but init exited with 255 before readiness. Give the guest a fresh /run mount and a generated LXC profile, preserve console diagnostics and detect early exit.",
       "Re-run the release checks against the updated SHA. Publication remains gated by the full CI and the unprivileged lab."
     ],
     "status": "in_progress"
