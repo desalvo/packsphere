@@ -233,8 +233,12 @@
       "The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.",
       "Historical v1 is 184.75/194 (95.2%). Product v2 retains all weights and changes B16, B18, B39 and B40 as requested. Award full points only on successful qualification.",
       "Local checks passed for 72 tests, 12 manuals, release metadata and Ruff. One PostgreSQL test requires the dedicated CI job. The VM trials, XSD checks and all five upgrade paths require the new workflow.",
-      "See [scope](docs/PRODUCT_STATUS_R332.md). Archive qualified evidence after verifying CI. No hardware control, provider access, fiscal transmission, deployment, release or tag."
+      "See [scope](docs/PRODUCT_STATUS_R332.md). Archive qualified evidence after verifying CI. No hardware control, provider access, fiscal transmission, deployment, release or tag.",
+      "All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages.",
+      "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
+      "1786 general tests passed at 78.67% coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 80 native upgrade phases passed.",
+      "See [r332 evidence](docs/validation/r332/RESULTS.md). Use the archived candidate for the recorded digests. Recheck CI for subsequent commits. No release, tag, deployment, provider transaction, hardware operation or fiscal transmission."
     ],
-    "status": "in_progress"
+    "status": "done"
   }
 ]

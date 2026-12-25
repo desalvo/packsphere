@@ -1,5 +1,7 @@
 # PackSphere 0.1.0-r332 · RC
 
+**Prodotto v2 · 100% · 194/194.** Tutti i 13 job sono passati su [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Risultati e checksum](docs/validation/r332/RESULTS.md). HA e fencing su VM, Stripe simulato ed esportazione XML offline soddisfano i criteri concordati. La messa in produzione resta separata.
+
 Il [profilo di prodotto v2](docs/PRODUCT_COMPLETION_V2.json) mantiene 65 obiettivi e 194 punti. La qualifica richiede HA e fencing su più VM, servizio gratuito per impostazione predefinita, prove Stripe simulate senza account e verifica XML dei due profili FatturaPA. Controllare la CI e il relativo qualification.json prima di scegliere il pacchetto. [Guida operativa](docs/OPERATIONS_R332_IT.md) · [Criteri](docs/PRODUCT_STATUS_R332.md)
 
 # PackSphere 0.1.0-r331 · RC

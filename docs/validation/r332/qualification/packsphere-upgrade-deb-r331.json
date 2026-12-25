@@ -1,0 +1,76 @@
+{
+  "source_sha": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+  "run_id": "51705330518",
+  "baseline_sha": "c0087f5f26b139e453241c9fb866e30099bb9c81",
+  "format": "deb",
+  "clients": {
+    "ubuntu": [
+      {
+        "client": "ubuntu",
+        "release": "24.04",
+        "revision": "331",
+        "phase": "install"
+      },
+      {
+        "client": "ubuntu",
+        "release": "24.04",
+        "revision": "332",
+        "phase": "upgrade"
+      },
+      {
+        "client": "ubuntu",
+        "release": "24.04",
+        "revision": "331",
+        "phase": "rollback"
+      },
+      {
+        "client": "ubuntu",
+        "release": "24.04",
+        "revision": "332",
+        "phase": "reupgrade"
+      }
+    ],
+    "debian": [
+      {
+        "client": "debian",
+        "release": "13",
+        "revision": "331",
+        "phase": "install"
+      },
+      {
+        "client": "debian",
+        "release": "13",
+        "revision": "332",
+        "phase": "upgrade"
+      },
+      {
+        "client": "debian",
+        "release": "13",
+        "revision": "331",
+        "phase": "rollback"
+      },
+      {
+        "client": "debian",
+        "release": "13",
+        "revision": "332",
+        "phase": "reupgrade"
+      }
+    ]
+  },
+  "database": "SQLite",
+  "tests": [
+    "signed repository",
+    "installed revision",
+    "private download",
+    "quota",
+    "login",
+    "configuration and secrets",
+    "offline rollback snapshot",
+    "schema and integrity",
+    "re-upgrade"
+  ],
+  "packages": {
+    "packsphere-deb": "e790a7d938ba8c6a4dc5f38bfbed1302f9956144ca4e264c4298c0a86ebaf7d2",
+    "packsphere-debian13": "70d1a38910b8320784e35f74e8e64cdf5ada654d25c4859988a944c13cc8b090"
+  }
+}

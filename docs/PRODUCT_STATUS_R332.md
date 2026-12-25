@@ -1,5 +1,9 @@
 # Product completion · r332
 
+**Product v2 · 100% · 194/194.** All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Verified results and package checksums](validation/r332/RESULTS.md). Multi-node VM trials and offline commercial checks satisfy the agreed criteria. No production authorization.
+
+**Prodotto v2 · 100% · 194/194.** Tutti i 13 job sono passati su [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Risultati e checksum](validation/r332/RESULTS.md). HA e fencing su VM, Stripe simulato ed esportazione XML offline soddisfano i criteri concordati. La messa in produzione resta separata.
+
 The owner revised four acceptance criteria on 25 December 2026. All 24 capabilities and 41 backlog objectives keep their IDs and weights. [Profile v2](PRODUCT_COMPLETION_V2.json) inherits the other 61 criteria from [v1](PRODUCT_COMPLETION_BASELINE_V1.json). The original r331 estimate remains 184.75/194. The change in scope accounts for the remaining 9.25 points when the new checks pass.
 
 | ID | Accepted test | Prior points | Weight |

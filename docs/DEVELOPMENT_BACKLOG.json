@@ -1,7 +1,7 @@
 {
   "project": "PackSphere",
-  "version": "0.1.0-r331",
-  "date": "2026-12-24",
+  "version": "0.1.0-r332",
+  "date": "2026-12-25",
   "baseline_archive_sha256": "df5633e3d50da77fc1a15cfcaa70fa93e02653c7e1c39d987360b7f0480effc7",
   "method": "Analisi statica sull’intero perimetro, letture manuali dei flussi principali, build wheel e sonde HTTP locali. Suite completa con coverage conclusa: 1471 test passati, 77.66% di coverage. Nessun cambiamento al software.",
   "measurement_note": "Voci non equivalenti per costo. Non rappresentano una percentuale globale del prodotto. Le estensioni richiedono conferma del perimetro prima di diventare obblighi.",
@@ -217,14 +217,17 @@
       "id": "B16",
       "priority": "P1",
       "scope": "infrastructure",
-      "title": "Fencing dei writer esterni durante il failover HA",
-      "status": "Requisito HA soddisfatto per RC e produzione con il laboratorio virtuale",
+      "title": "Fencing dei writer in CI su VM",
+      "status": "Completato nella r332 per il profilo v2",
       "finding": "I lock advisory sono cooperativi e non impediscono scritture dirette PostgreSQL/POSIX/S3; la freeze assertion è fornita dall’esterno.",
       "evidence": "packsphere/writer_fencing.py; packsphere/coordinated_capture.py:139-158",
-      "acceptance": "Verifica virtuale della scrittura diretta durante la partizione e della sua cessazione prima della promozione, con rilascio del disco e subentro esclusivo. Restano necessari i controlli operativi sullo storage in uso.",
+      "acceptance": "Virtual fencing in CI. A separate supervisor stops the old guest after a sustained partition. Verify disk exclusion, no premature promotion and rejection of stale writes.",
       "r328_update": "Direct SQL and Garage privileges revoked and replacement validated in disposable instances. No credit for physical fencing until independent hosts and storage clients are isolated.",
       "r328_vm": "A direct guest writer continued during partition and stopped after QMP fencing. The synthetic disk changed owner after exclusion. Independent physical and shared storage fencing remain open.",
-      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656"
+      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656",
+      "r331_title": "Fencing dei writer esterni durante il failover HA",
+      "r331_acceptance": "Verifica virtuale della scrittura diretta durante la partizione e della sua cessazione prima della promozione, con rilascio del disco e subentro esclusivo. Restano necessari i controlli operativi sullo storage in uso.",
+      "r332_update": "Virtual fencing in CI. A separate supervisor stops the old guest after a sustained partition. Verify disk exclusion, no premature promotion and rejection of stale writes."
     },
     {
       "id": "B17",
@@ -243,16 +246,19 @@
       "id": "B18",
       "priority": "P1",
       "scope": "infrastructure",
-      "title": "HA e failover multinodo",
-      "status": "Requisito HA soddisfatto per RC e produzione con il laboratorio virtuale",
+      "title": "HA e failover multinodo su VM",
+      "status": "Completato nella r332 per il profilo v2",
       "finding": "Lease e lock esistono, ma non c’è dimostrazione di split-brain/failover; esempio Kubernetes API singola e PVC ReadWriteOnce con quattro queue worker.",
       "evidence": "packsphere/jobqueue.py; packsphere/publication_barrier.py; deploy/kubernetes.yaml:13,20,112",
-      "acceptance": "Verifica virtuale della perdita improvvisa del primario, della partizione bidirezionale e della ripresa dei due lavori senza duplicati. Il vecchio lease deve essere respinto.",
+      "acceptance": "Multi-node CI with two fresh VM pairs, loss of a primary and a network partition. Recover both jobs exactly once in each scenario with manual promotion.",
       "r327_update": "Two local synchronous PostgreSQL instances. Primary stopped, standby promoted, two jobs preserved, stale worker denied. Host loss and network partition untested.",
       "r327_stream_evidence": "Local PostgreSQL 16.2 held its enqueue response while the live replication stream was interrupted and while replay was delayed. The new standby recovered two completed jobs and received another write.",
       "r328_update": "Optional HA wizard spreads API, queue and outbox with external PostgreSQL and shared POSIX storage. Single-host promotion passed. Host failure, partition and real Kubernetes scheduling remain open.",
       "r328_vm": "Virtual Ethernet partitions, QMP shutdown and abrupt virtual node loss passed on one host. Each pair recovered 2/2 queue jobs. See tests/lab/virtual/RESULTS.md. Independent physical nodes still required.",
-      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656"
+      "r328_ha_decision": "2026-12-24. Collaudo fisico facoltativo. Il criterio HA corrente prevale sui requisiti storici. Vedere tests/lab/virtual/README.md e https://github.com/desalvo/packsphere/actions/runs/51588788656",
+      "r331_title": "HA e failover multinodo",
+      "r331_acceptance": "Verifica virtuale della perdita improvvisa del primario, della partizione bidirezionale e della ripresa dei due lavori senza duplicati. Il vecchio lease deve essere respinto.",
+      "r332_update": "Multi-node CI with two fresh VM pairs, loss of a primary and a network partition. Recover both jobs exactly once in each scenario with manual promotion."
     },
     {
       "id": "B19",
@@ -500,25 +506,31 @@
       "id": "B39",
       "priority": "P1",
       "scope": "commercial",
-      "title": "Abbonamenti e pagamenti effettivi",
-      "status": "Stripe di prova con attivazione amministrativa. Restano esterni il collaudo con il fornitore e gli incassi effettivi.",
+      "title": "Predisposizione Stripe senza credenziali esterne",
+      "status": "Completato nella r332 per il profilo v2",
       "finding": "Piani e preventivi sono simulazioni; le ricevute sono riferimenti inseriti manualmente e non verifiche di incasso. Nessuna integrazione provider/subscription/payment intent/webhook.",
       "evidence": "packsphere/billing.py; packsphere/billing_receipts.py; packsphere/billing_settlement.py; packsphere/app.py:1406",
-      "acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati.",
+      "acceptance": "Prepare Stripe without provider credentials. Require the free default, admin opt-in, restart persistence, idempotent retry, signed test events, reconciliation and rejection of live responses. Simulate the HTTP boundary.",
       "r328_update": "Authorized sandbox scope implemented. Simulated subscriptions, failed renewal and refund, signed ordered callbacks, durable duplicate suppression and reconciliation. No external provider or live settlement.",
-      "r331_update": "Test-only Stripe hosted checkout with signature, idempotency, disabled default and provider state reconciliation. CI uses a stubbed HTTPS boundary. No live settlement."
+      "r331_update": "Test-only Stripe hosted checkout with signature, idempotency, disabled default and provider state reconciliation. CI uses a stubbed HTTPS boundary. No live settlement.",
+      "r331_title": "Abbonamenti e pagamenti effettivi",
+      "r331_acceptance": "Se il perimetro include servizio commerciale: contratto provider, flusso pagamento/subscription, webhook verificati e idempotenti, riconciliazione reale e casi di errore testati.",
+      "r332_update": "Prepare Stripe without provider credentials. Require the free default, admin opt-in, restart persistence, idempotent retry, signed test events, reconciliation and rejection of live responses. Simulate the HTTP boundary."
     },
     {
       "id": "B40",
       "priority": "P1",
       "scope": "commercial",
-      "title": "Emissione di documenti fiscali",
-      "status": "XML validati con XSD. Restano esclusi approvazione fiscale, emissione e invio.",
+      "title": "Predisposizione FatturaPA XML senza invio",
+      "status": "Completato nella r332 per il profilo v2",
       "finding": "I documenti e le bozze sono esplicitamente NON_FISCAL; approvazione e closeout non emettono fatture fiscali.",
       "evidence": "packsphere/invoice_drafts.py; packsphere/billing_document.py; packsphere/billing_closeout.py",
-      "acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti.",
+      "acceptance": "Prepare offline FPA12 and FPR12 XML from reviewed drafts. Require pinned XSD validation and rejection of invalid input. No issuance or transmission.",
       "r328_update": "Isolated invoice preview and simulated acceptance or rejection. NON_FISCAL only. Fiscal requirements, submission and live credentials are explicitly outside this cycle.",
-      "r331_update": "FPA12 and FPR12 offline XML generation from reviewed domestic RF01 taxable drafts. Both examples validated against XSD 1.2.3. No official fiscal acceptance or submission."
+      "r331_update": "FPA12 and FPR12 offline XML generation from reviewed domestic RF01 taxable drafts. Both examples validated against XSD 1.2.3. No official fiscal acceptance or submission.",
+      "r331_title": "Emissione di documenti fiscali",
+      "r331_acceptance": "Se richiesto dal servizio commerciale: requisiti fiscali validati dai responsabili e integrazione dedicata; tenere separati i documenti amministrativi esistenti.",
+      "r332_update": "Prepare offline FPA12 and FPR12 XML from reviewed drafts. Require pinned XSD validation and rejection of invalid input. No issuance or transmission."
     },
     {
       "id": "B41",
@@ -1280,13 +1292,13 @@
   },
   "r302_note": "Originale r301 conservato in docs/DEVELOPMENT_AUDIT_R301_IT.md; stati incrementali negli item con r302_update, senza dichiarare collaudi reali.",
   "r303_note": "B28 schema/model and forward migration aligned with queue validator; B37 public HTTPS URL propagates to Compose, wizard and Kubernetes Secret; B13 POSIX OCI blob accounting unified with quota; 13 focused tests passed; runtime integrations pending.",
-  "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "completion_estimate_percent": 95.2,
+  "completion_baseline_file": "docs/PRODUCT_COMPLETION_V2.json",
+  "completion_estimate_percent": 100,
   "r307_note": "B11 hourly snapshot CLI with ledger/outbox, UTC idempotency and crash retry (approximate not integrated); B13 ledger totals in tenant usage API. 11 selected tests passed.",
   "r308_note": "B13: read-only tenant-scoped ledger/outbox integrity audit + CLI; future hour storage guard. 21 focused tests passed; no full suite.",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r319_update": "B10 OCI Range partial and B37 Kubernetes image tags; 55 selected tests passed; B08-B10 remain open",
-  "revision": "0.1.0-r331",
+  "revision": "0.1.0-r332",
   "r327_note": "Gli elementi r327_update descrivono le nuove prove. Le verifiche di base e local_probes sono risultati storici r301. I limiti dei test sono in docs/validation/r327/RESULTS.md.",
   "r328_note": "Le voci finding ed evidence descrivono il punto di partenza. Leggere l'ultimo aggiornamento di ogni voce. Sono autorizzati solo laboratorio isolato e simulatore commerciale.",
   "r329_note": "166.3 of 194 planning points for the unchanged global v1 scope. B09–B13 meet the application accounting criteria. Historical physical HA and commercial extensions remain in v1. The release decision is separate and requires the current CI run.",
@@ -1336,6 +1348,48 @@
         "browser": 15
       },
       "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "production_authorized": false
+  },
+  "r332_note": "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
+  "r332_rc": {
+    "source_sha": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51705330518",
+    "reports": "docs/validation/r332/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1786,
+        "database": 49,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "product_completion": {
+      "profile": "product-v2",
+      "profile_sha256": "e6879fd7e23e4741d947d7b77b4c76d816b34f8ba678e836a5db22a644c47cac",
+      "objectives": 65,
+      "earned": 194,
+      "total": 194,
+      "percent": 100.0,
+      "criteria": [
+        "B16",
+        "B18",
+        "B39",
+        "B40"
+      ],
+      "ha": "multi-node-vm",
+      "stripe": "simulated",
+      "fatturapa": "offline-xml",
+      "physical_fencing_tested": false,
+      "provider_contacted": false,
+      "issued": false,
+      "production_authorized": false
     },
     "production_authorized": false
   }

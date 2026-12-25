@@ -1,5 +1,9 @@
 # PackSphere 0.1.0 r332 · RC
 
+**Product v2 · 100% · 194/194.** All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Verified results and package checksums](validation/r332/RESULTS.md). Multi-node VM trials and offline commercial checks satisfy the agreed criteria. No production authorization.
+
+**Prodotto v2 · 100% · 194/194.** Tutti i 13 job sono passati su [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Risultati e checksum](validation/r332/RESULTS.md). HA e fencing su VM, Stripe simulato ed esportazione XML offline soddisfano i criteri concordati. La messa in produzione resta separata.
+
 Use [product profile v2](PRODUCT_STATUS_R332.md) and the existing r331 checks with one additional native baseline, r331. Require all five upgrade sources, the same three candidate hashes, two live CI guest pairs and the offline commercial checks. Read product_completion in the verified report. Production admission is independent.
 
 La prova r332 include anche la r331 tra le cinque revisioni di partenza. La qualifica richiede 80 passaggi sui quattro client. Verificare che il rapporto del commit selezionato riporti 194/194 e che i digest dei pacchetti coincidano.

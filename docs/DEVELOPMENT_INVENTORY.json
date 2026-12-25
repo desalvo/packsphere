@@ -1,7 +1,7 @@
 {
   "project": "PackSphere",
-  "revision": "r331",
-  "updated": "2026-12-24",
+  "revision": "r332",
+  "updated": "2026-12-25",
   "definition": "Capacità presenti e verificate localmente entro i limiti indicati; non macroaree chiuse né certificazione produzione.",
   "capabilities": [
     {
@@ -222,10 +222,10 @@
     }
   ],
   "total": 24,
-  "product_completion_percent": 95.2,
-  "percentage_reason": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
-  "completion_baseline_file": "docs/PRODUCT_COMPLETION_BASELINE_V1.json",
-  "version": "0.1.0-r331",
+  "product_completion_percent": 100,
+  "percentage_reason": "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
+  "completion_baseline_file": "docs/PRODUCT_COMPLETION_V2.json",
+  "version": "0.1.0-r332",
   "r311_update": "B13 validation before outbox dispatch/manual replay; 41 targeted tests passed; no live PostgreSQL or full suite.",
   "r314_note": "B09 OCI blob upload metering partial; 15 selected tests passed; see snapshot and log.",
   "r315_note": "Reconciliation partial; release candidate not achieved.",
@@ -284,6 +284,48 @@
         "browser": 15
       },
       "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "production_authorized": false
+  },
+  "r332_note": "Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).",
+  "r332_rc": {
+    "source_sha": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+    "workflow": "https://github.com/desalvo/packsphere/actions/runs/51705330518",
+    "reports": "docs/validation/r332/RESULTS.md",
+    "channel": "rc",
+    "product_checks": {
+      "objectives": 65,
+      "deferred_verified": 29,
+      "passed_by_group": {
+        "quality": 1786,
+        "database": 49,
+        "registry": 5,
+        "storage": 6,
+        "restore": 1,
+        "browser": 15
+      },
+      "matrix_sha256": "382434a671ec426e7037c37c559a6b317b8e7e3263e99008a63aac0d4c624751"
+    },
+    "product_completion": {
+      "profile": "product-v2",
+      "profile_sha256": "e6879fd7e23e4741d947d7b77b4c76d816b34f8ba678e836a5db22a644c47cac",
+      "objectives": 65,
+      "earned": 194,
+      "total": 194,
+      "percent": 100.0,
+      "criteria": [
+        "B16",
+        "B18",
+        "B39",
+        "B40"
+      ],
+      "ha": "multi-node-vm",
+      "stripe": "simulated",
+      "fatturapa": "offline-xml",
+      "physical_fencing_tested": false,
+      "provider_contacted": false,
+      "issued": false,
+      "production_authorized": false
     },
     "production_authorized": false
   }

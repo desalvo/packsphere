@@ -1,3 +1,15 @@
+### r332 · Complete all 65 objectives under the approved product profile
+
+All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). Independent replay matched the 24 reports, qualification summary and three original packages.
+
+Product v2 reached 194/194 across 65 objectives. The owner accepted multi-node CI and virtual fencing for B16 and B18 and credential-free commercial preparation for B39 and B40. The historical v1 estimate remains 184.75/194 (95.2%).
+
+1786 general tests passed at 78.67% coverage. All 29 deferred cases passed in dedicated jobs. Both VM pairs completed 2/2 jobs and rejected stale writers. All 80 native upgrade phases passed.
+
+See [r332 evidence](docs/validation/r332/RESULTS.md). Use the archived candidate for the recorded digests. Recheck CI for subsequent commits. No release, tag, deployment, provider transaction, hardware operation or fiscal transmission.
+
+Earlier entries are historical.
+
 ### r332 · Require multi-node VM fencing and credential-free commercial preparation
 
 The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.

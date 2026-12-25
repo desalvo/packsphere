@@ -1,5 +1,9 @@
 # PackSphere 0.1.0-r332 · RC
 
+**Product v2 · 100% · 194/194.** All 13 jobs passed on [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Verified results and package checksums](validation/r332/RESULTS.md). Multi-node VM trials and offline commercial checks satisfy the agreed criteria. No production authorization.
+
+**Prodotto v2 · 100% · 194/194.** Tutti i 13 job sono passati su [18e013c](https://github.com/desalvo/packsphere/actions/runs/51705330518). [Risultati e checksum](validation/r332/RESULTS.md). HA e fencing su VM, Stripe simulato ed esportazione XML offline soddisfano i criteri concordati. La messa in produzione resta separata.
+
 [Product profile v2](PRODUCT_COMPLETION_V2.json) keeps all 65 objectives and 194 points. Qualification requires multi-node VM failover and fencing, a free default, simulated Stripe flows without provider credentials and offline validation of both FatturaPA profiles. Check the matching CI run and its qualification.json before selecting a package. [Operator notes](OPERATIONS_R332_EN.md) · [Acceptance](PRODUCT_STATUS_R332.md)
 
 # PackSphere 0.1.0-r331 · RC

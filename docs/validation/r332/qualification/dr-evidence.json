@@ -1,0 +1,45 @@
+{
+  "source_sha": "18e013cbf183c142a350c0155ef072e5a891cf8c",
+  "disaster_recovery": {
+    "consistent_capture": {
+      "passed": true,
+      "run_id": "51705330518",
+      "verifier": "PackSphere isolated DR lab",
+      "verified_at": "2026-12-25T01:58:25.898675+00:00",
+      "report_file": "site-recovery.json",
+      "sha256": "8563e3c81659cd8f39d6fd38437ebd2e91d5f2c558e3725466e26d0d3ca918ac"
+    },
+    "postgres_restore": {
+      "passed": true,
+      "run_id": "51705330518",
+      "verifier": "PackSphere isolated DR lab",
+      "verified_at": "2026-12-25T01:58:25.898675+00:00",
+      "report_file": "site-recovery.json",
+      "sha256": "8563e3c81659cd8f39d6fd38437ebd2e91d5f2c558e3725466e26d0d3ca918ac"
+    },
+    "s3_restore": {
+      "passed": true,
+      "run_id": "51705330518",
+      "verifier": "PackSphere isolated DR lab",
+      "verified_at": "2026-12-25T01:58:25.898675+00:00",
+      "report_file": "site-recovery.json",
+      "sha256": "8563e3c81659cd8f39d6fd38437ebd2e91d5f2c558e3725466e26d0d3ca918ac"
+    },
+    "config_restore": {
+      "passed": true,
+      "run_id": "51705330518",
+      "verifier": "PackSphere isolated DR lab",
+      "verified_at": "2026-12-25T01:58:25.898675+00:00",
+      "report_file": "site-recovery.json",
+      "sha256": "8563e3c81659cd8f39d6fd38437ebd2e91d5f2c558e3725466e26d0d3ca918ac"
+    },
+    "reentry_test": {
+      "passed": true,
+      "run_id": "51705330518",
+      "verifier": "PackSphere isolated DR lab",
+      "verified_at": "2026-12-25T01:58:25.898675+00:00",
+      "report_file": "site-recovery.json",
+      "sha256": "8563e3c81659cd8f39d6fd38437ebd2e91d5f2c558e3725466e26d0d3ca918ac"
+    }
+  }
+}
