@@ -1397,7 +1397,7 @@
     "channel": "stable",
     "notes": "docs/RELEASE_0.1.0.md",
     "criteria": "Product v2 reached 194/194 across 65 objectives. The accepted scope uses multi-node VM tests and offline commercial checks. Historical v1 remains 184.75/194 (95.2%).",
-    "release_published": false,
+    "release_published": true,
     "source_sha": "2a694379ec56b40914c13f53d3b372e5bd9625e8",
     "workflow": "https://github.com/desalvo/packsphere/actions/runs/51722131561",
     "reports": "docs/validation/r333/RESULTS.md",
@@ -1451,9 +1451,19 @@
       "All three workflows now share the pinned XSD setup. Verify both previews, the PDF job and the main workflow on this push. No tag, package publication, deployment, payment or fiscal transmission."
     ],
     "publication_checkpoint": [
-      "[CI 11bf641](https://github.com/desalvo/packsphere/actions/runs/51802133326) · Unprivileged LXC passed all three boots, HTTPS, persistent retrieval and distinct credentials. Independent inspection found UID 1001 on the tar root. Supersede that unpublished candidate, ensure the root is 0:0 with mode 0755 and test the extracted permissions before ID translation.",
-      "Test the OCI default database path in the writable application volume on both architectures. Verify anonymous GHCR access separately after publication. Check the final tag and asset hashes."
+      "[Stable v0.1.0](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) published on 25 December 2026. All [17 CI jobs](https://github.com/desalvo/packsphere/actions/runs/51802762004) passed on 94766961856119b4d36f8a7c1d6ba57052dc64f8. The annotated tag and latest GitHub release point to the verified commit.",
+      "Product v2 remains 194/194 across 65 objectives. The general suite passed 2,013 tests at 90.92% combined coverage. Dedicated jobs verified all 29 deferred cases. All 96 native phases passed.",
+      "All 22 assets were verified against the draft and the published checksum manifest. Release downloads preserve the audited r333 packages from run 51722131561. Use the distribution-specific DEB filenames. The newly rebuilt packages are identified separately in rebuild-qualification.json.",
+      "GHCR serves ghcr.io/desalvo/packsphere:0.1.0 for Linux amd64 and arm64. Anonymous registry access verified for sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187. The release also includes offline Docker archives.",
+      "The Debian 13 amd64 Proxmox template passed three unprivileged LXC boots on Ubuntu. Two clean instances generated different identities, credentials and TLS certificates. Private data survived a restart. Independent root filesystem inspection verified 0:0 mode 0755, clean secrets and the original application payload. The Debian slim image omits a duplicate documentation license and changelog. The full license is available at /opt/packsphere/LICENSE.",
+      "Earlier, unpublished jobs stopped on UID allocation, container init, an interpreter alias and an RPM laboratory signature check. The final job passed all upgrade paths with signature checks unchanged. The superseded template with UID 1001 at its root was never published.",
+      "See docs/validation/r333/release/published.json and packaging/proxmox/README.md. No live Proxmox deployment, provider transaction or fiscal transmission. Preserve the published artifacts and tag. Any subsequent revision requires its own authorization."
     ],
-    "template": "packaging/proxmox/README.md"
+    "template": "packaging/proxmox/README.md",
+    "publication_report": "docs/validation/r333/release/published.json",
+    "published_commit": "94766961856119b4d36f8a7c1d6ba57052dc64f8",
+    "tag": "v0.1.0",
+    "release_url": "https://github.com/desalvo/packsphere/releases/tag/v0.1.0",
+    "tag_workflow": "https://github.com/desalvo/packsphere/actions/runs/51802762004"
   }
 }

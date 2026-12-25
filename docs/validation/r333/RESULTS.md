@@ -1,5 +1,9 @@
 # PackSphere 0.1.0 · Stable build r333
 
+[Published release](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Asset manifest](release/published.json) · [LXC test](release/lxc-test.json) · [SHA-256](release/SHA256SUMS)
+
+The original qualification below describes the pre-publication tests and package paths. The final release adds the Proxmox template and both OCI architectures. The installer uses the release names.
+
 **Product v2 · 100% · 194/194 points · 65/65 objectives.** All 13 CI jobs passed on [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). Independent replay matched the 27 input reports, final summary and all five package digests.
 
 [Source](https://github.com/desalvo/packsphere/commit/2a694379ec56b40914c13f53d3b372e5bd9625e8) · [Qualification](qualification/qualification.json) · [Scope](../../PRODUCT_COMPLETION_V2.json) · [Release notes](../../RELEASE_0.1.0.md)

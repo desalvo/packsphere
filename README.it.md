@@ -1,6 +1,10 @@
 # PackSphere 0.1.0 · Build stabile r333
 
-[Download PackSphere 0.1.0](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Template Proxmox VE e primo accesso](packaging/proxmox/README.md) · [Scelta dei pacchetti](packaging/release/NOTES.md)
+## Prima versione stabile · 25 dicembre 2026
+
+[Scarica v0.1.0](https://github.com/desalvo/packsphere/releases/tag/v0.1.0) · [Impronte](docs/validation/r333/release/SHA256SUMS) · [Guida Proxmox](packaging/proxmox/README.md) · [File verificati](docs/validation/r333/release/published.json)
+
+Per Linux amd64 e arm64 eseguire `docker pull ghcr.io/desalvo/packsphere:0.1.0`. Per Proxmox VE usare il template CT Debian 13 amd64. Ubuntu 24.04 e Debian 13 richiedono DEB distinti. Un solo RPM supporta Rocky Linux 9 e 10 con Python 3.12. Tutti i [17 job della release](https://github.com/desalvo/packsphere/actions/runs/51802762004) sono riusciti sul commit del tag.
 
 **Build stabile · 100% · 194/194.** Tutti i 13 job sono passati su [2a69437](https://github.com/desalvo/packsphere/actions/runs/51722131561). [Risultati, audit e impronte dei pacchetti](docs/validation/r333/RESULTS.md). Consultare la pagina della release per lo stato della distribuzione.
 

@@ -1,0 +1,160 @@
+{
+  "tag": "v0.1.0",
+  "tag_sha": "9933fe10c84e6495918ad5e5db9aee361f928be3",
+  "commit": "94766961856119b4d36f8a7c1d6ba57052dc64f8",
+  "github_release_id": 497439373,
+  "url": "https://github.com/desalvo/packsphere/releases/tag/v0.1.0",
+  "published_at": "2026-12-25T15:11:57Z",
+  "prerelease": false,
+  "source_ci": "https://github.com/desalvo/packsphere/actions/runs/51802762004",
+  "jobs_passed": 17,
+  "oci": {
+    "repository": "ghcr.io/desalvo/packsphere",
+    "digest": "sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187",
+    "architectures": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "tags": [
+      "0.1.0",
+      "0.1.0-r333",
+      "latest"
+    ],
+    "anonymous_head_verified": true
+  },
+  "assets": [
+    {
+      "name": "LICENSE.txt",
+      "bytes": 13882,
+      "digest": "sha256:66990d03250a0f66f8a5d2ef240658386719973a999a19708f6b6303fad22e9c",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/LICENSE.txt"
+    },
+    {
+      "name": "lxc-packages.txt",
+      "bytes": 5147,
+      "digest": "sha256:7be0897226ef20629bbbb04ecaafb684bbf414b574e600cede304ca1679881d0",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/lxc-packages.txt"
+    },
+    {
+      "name": "lxc-test.json",
+      "bytes": 302,
+      "digest": "sha256:18a1247c4a18e69866670652bd2b8def35eaa61eea7b11d0a5b2ce5cc766686e",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/lxc-test.json"
+    },
+    {
+      "name": "oci-image.txt",
+      "bytes": 99,
+      "digest": "sha256:6535a1ed2d891b3d595a26e54cbe2721c3951802cbfae71b359fe57b6d42be24",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/oci-image.txt"
+    },
+    {
+      "name": "oci-index.json",
+      "bytes": 685,
+      "digest": "sha256:9d6a80320eca69a6c5e1adefb822ce8b887aab35b2f5ff0942a89b8a2440b187",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/oci-index.json"
+    },
+    {
+      "name": "packsphere-0.1.0-333-debian-13-amd64.tar.zst",
+      "bytes": 108489171,
+      "digest": "sha256:ac0ae98aaa1dca655e43b5a028116c05a68fac9ae84c2490cfa5b5c6ef759cde",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-333-debian-13-amd64.tar.zst"
+    },
+    {
+      "name": "packsphere-0.1.0-333.x86_64.rpm",
+      "bytes": 39897550,
+      "digest": "sha256:9ceda4932a94af7001838690264a74995c6da910d6ea07e05b29a879481b8e76",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-333.x86_64.rpm"
+    },
+    {
+      "name": "packsphere-0.1.0-deploy.tar.gz",
+      "bytes": 349529,
+      "digest": "sha256:9fcc7a000cc71a326a4b312dc4187fc80b427b2bcc07bf609eafacc9618929fe",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-deploy.tar.gz"
+    },
+    {
+      "name": "packsphere-0.1.0-linux-amd64.docker.tar.zst",
+      "bytes": 113212916,
+      "digest": "sha256:17f1829682fb68ad6af10ccf7fe4f1c9450c356f47c78b55ff05ba644c5cda86",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-linux-amd64.docker.tar.zst"
+    },
+    {
+      "name": "packsphere-0.1.0-linux-arm64.docker.tar.zst",
+      "bytes": 112443276,
+      "digest": "sha256:0dace371022952d4aa0afc144332b0af8ebf8b8e4523e1d6126c241daff7e4a1",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-linux-arm64.docker.tar.zst"
+    },
+    {
+      "name": "packsphere-0.1.0-manuals.tar.gz",
+      "bytes": 35699321,
+      "digest": "sha256:a26cf662c8d2d2c5971f93d87b0679da1dea056826f6bfe1a4c132530ef3cfd7",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-manuals.tar.gz"
+    },
+    {
+      "name": "packsphere-0.1.0-py3-none-any.whl",
+      "bytes": 355439,
+      "digest": "sha256:c0c641a76d97f11f20ca38ce6fa3c09145c5f2ddd98ed3074c17ec8646941a44",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-py3-none-any.whl"
+    },
+    {
+      "name": "packsphere-0.1.0-validation.tar.gz",
+      "bytes": 104530,
+      "digest": "sha256:9c5f2aafa5bbc26222a19cfbba4944ec5c8cd9db05ea306f5352388e777cdf78",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0-validation.tar.gz"
+    },
+    {
+      "name": "packsphere-0.1.0.tar.gz",
+      "bytes": 591847,
+      "digest": "sha256:5b6aa75be21886594e5729f775a9cab889466854723f174782ecc7c0d42d3da6",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-0.1.0.tar.gz"
+    },
+    {
+      "name": "packsphere-pct-create.sh",
+      "bytes": 1815,
+      "digest": "sha256:d20724b89bde6594f035f85238b8ad8d0312083fa16e693c3b5199de7ca8b8af",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere-pct-create.sh"
+    },
+    {
+      "name": "packsphere_0.1.0-333_debian13_amd64.deb",
+      "bytes": 39446108,
+      "digest": "sha256:3feb0e2890cedd308a33e71613b7e4eb61051a4cf4c1f22fe3f3b79611c3d539",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere_0.1.0-333_debian13_amd64.deb"
+    },
+    {
+      "name": "packsphere_0.1.0-333_ubuntu24.04_amd64.deb",
+      "bytes": 39512764,
+      "digest": "sha256:569c51b778a907e87da0f58b0f890d404b9507b2b4ce5321dab99d83b879a647",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/packsphere_0.1.0-333_ubuntu24.04_amd64.deb"
+    },
+    {
+      "name": "provenance.json",
+      "bytes": 842,
+      "digest": "sha256:cab4b81ee999dc8432ff494524c4b0510a2962e41ccf9ca515c7067e74370b90",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/provenance.json"
+    },
+    {
+      "name": "Proxmox.md",
+      "bytes": 3536,
+      "digest": "sha256:e3e4c595c9e749c6579c2749e6d4395b12f85fe3f90a5dbd72ec00f9a0faee62",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/Proxmox.md"
+    },
+    {
+      "name": "rebuild-qualification.json",
+      "bytes": 4584,
+      "digest": "sha256:e0cfdf8ba17efd93dbcd97d8d4134649b3fb2cb82d4fa694556de82dc1e22c2b",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/rebuild-qualification.json"
+    },
+    {
+      "name": "RELEASE.md",
+      "bytes": 2437,
+      "digest": "sha256:88afd5bd674ee994d94771e4188a7c5d780ff9412eb285bb5603d80ae0bb5d52",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/RELEASE.md"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 1952,
+      "digest": "sha256:bd52462b43cfeccbd67b1da7e2537f5521a58d24daa71db67df8095d780a671d",
+      "url": "https://github.com/desalvo/packsphere/releases/download/v0.1.0/SHA256SUMS"
+    }
+  ],
+  "deployment": false
+}

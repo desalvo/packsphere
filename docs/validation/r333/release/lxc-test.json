@@ -1,0 +1,10 @@
+{
+  "source_sha": "94766961856119b4d36f8a7c1d6ba57052dc64f8",
+  "sha256": "ac0ae98aaa1dca655e43b5a028116c05a68fac9ae84c2490cfa5b5c6ef759cde",
+  "lab": "unprivileged LXC, Ubuntu host",
+  "boots": 3,
+  "instances": 2,
+  "https": true,
+  "private_artifact_persisted": true,
+  "unique_credentials": true
+}
