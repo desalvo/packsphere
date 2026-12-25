@@ -1,3 +1,9 @@
+## r332 · RC
+
+Add the [r331 baseline](https://github.com/desalvo/packsphere/commit/c0087f5f26b139e453241c9fb866e30099bb9c81) to r327–r330. All four clients exercise installation, upgrade, rollback and re-upgrade for 80 phases in total. The Debian candidate is built once.
+
+La matrice comprende cinque revisioni e quattro client. La CI verifica gli stessi pacchetti su tutti i percorsi.
+
 ## r331 · RC
 
 CI adds [r330](https://github.com/desalvo/packsphere/commit/3f8cb2b630575dae75ad164b9263793e6b29141a). Run 64 phases across four historical releases and four clients. Back up SQL and storage before switching registry modes. Disable test payments before rolling back.

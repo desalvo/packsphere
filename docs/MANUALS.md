@@ -1,6 +1,6 @@
 # PackSphere — manuali PDF completi / Complete PDF manuals
 
-**Versione / Version: 0.1.0-r331 • EUPL-1.2**
+**Versione / Version: 0.1.0-r332 • EUPL-1.2**
 
 Questi sono i **12 manuali PDF integrali**, già presenti nel repository GitHub sotto `docs/PackSphere-*.pdf`, non i file `.part` tecnici. Ciascun collegamento apre un singolo PDF completo e scaricabile. I PDF includono copertina, indice, diagrammi e riferimenti tecnici ricavati dai sorgenti.
 

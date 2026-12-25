@@ -11,6 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = {
+    "331": "c0087f5f26b139e453241c9fb866e30099bb9c81",
     "330": "3f8cb2b630575dae75ad164b9263793e6b29141a",
     "327": "4b9f8b1a80693a4c3eea8f69c7c7bcd71869e245",
     "328": "173bb6bfefc14676329a72a602eb115b48bb3dd3",
@@ -96,7 +97,7 @@ def qualify(root, output, sha, run):
         )
         result = GATES["evaluate"](evidence, report_dir=root / folder, require_reports=True)
         require(not required.intersection(result["domains"][domain]["missing_or_invalid"]), "unverified report")
-    HA["verify"](root / "ha-acceptance", sha=sha, run_id=run)
+    pair = HA["verify"](root / "ha-acceptance", sha=sha, run_id=run)
     for mode in ("crash", "fence"):
         fetch("ha-acceptance", mode + ".json")
     verify_dr(fetch("site-recovery", "site-recovery.json"))
@@ -143,6 +144,7 @@ def qualify(root, output, sha, run):
             packages[str(path.relative_to(root))] = hashlib.file_digest(f, "sha256").hexdigest()
         require(signed_inputs[folder] == packages[str(path.relative_to(root))], "untested payload")
     require(len(set(packages.values())) == 3, "duplicate package payload")
+    completion = PRODUCT["completion"](coverage, pair, sha, run)
     output.mkdir()
     for path in files:
         (output / path.name).write_bytes(path.read_bytes())
@@ -154,6 +156,7 @@ def qualify(root, output, sha, run):
         package_sha256=packages,
         evidence_sha256={p.name: v for p, v in files.items()},
         product_checks=coverage,
+        product_completion=completion,
         commerce="sandbox",
         ha="virtual",
         production_authorized=False,
@@ -163,6 +166,10 @@ def qualify(root, output, sha, run):
     print(
         f"Product checks cover {coverage['objectives']} objectives. "
         f"Reverified {coverage['deferred_verified']} deferred cases in dedicated jobs."
+    )
+    print(
+        f"Product v2 · {completion['earned']}/{completion['total']} points ({completion['percent']}%). "
+        "Multi-node VM failover and fencing verified. Stripe simulated. Offline XML only."
     )
     for name, digest in packages.items():
         print(f"- `{name}` SHA-256 `{digest}`")

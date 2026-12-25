@@ -80,6 +80,11 @@ def verify(directory, *, sha=None, run_id=None):
                 check(len(part["dropped_frames"]) == 2 and min(part["dropped_frames"]) > 0, "bidirectional drop")
                 start, end = part["old_writer_progress"]
                 check(end > start > 0, "independent raw writer")
+            check(
+                one["old_writer_progress"][1] <= two["old_writer_progress"][0]
+                and two["old_writer_progress"][1] <= writer["last_A_counter"],
+                "writer counter regressed before fencing",
+            )
             check(one["visible_after_repair"] is True and one["acks"] == 1, "repair")
             check(
                 two["client_outcome"] == "disconnected" and two["unconfirmed_marker_absent"] is True,

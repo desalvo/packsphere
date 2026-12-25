@@ -1,3 +1,9 @@
+# PackSphere 0.1.0 r332 · RC
+
+Use [product profile v2](PRODUCT_STATUS_R332.md) and the existing r331 checks with one additional native baseline, r331. Require all five upgrade sources, the same three candidate hashes, two live CI guest pairs and the offline commercial checks. Read product_completion in the verified report. Production admission is independent.
+
+La prova r332 include anche la r331 tra le cinque revisioni di partenza. La qualifica richiede 80 passaggi sui quattro client. Verificare che il rapporto del commit selezionato riporti 194/194 e che i digest dei pacchetti coincidano.
+
 # PackSphere 0.1.0 r331 · Release candidate
 
 Qualified r331 build · [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451) · [Reports](validation/r331/RESULTS.md)

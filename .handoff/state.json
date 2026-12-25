@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "repository": "desalvo/packsphere",
   "work_branch": "main",
-  "baseline_source_commit": "9fca6b8747218507d1e0d9a64840bce1b5c1c772",
+  "baseline_source_commit": "c0087f5f26b139e453241c9fb866e30099bb9c81",
   "status": "active",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "last_agent": "Codex",
-  "summary": "Archive r331 evidence and reconcile the original weighted scope",
+  "summary": "Require multi-node VM fencing and credential-free commercial preparation",
   "progress_percent": 95.2,
-  "progress_basis": "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
-  "ci_status": "All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests.",
+  "progress_basis": "Historical v1 is 184.75/194 (95.2%). Product v2 retains all weights and changes B16, B18, B39 and B40 as requested. Award full points only on successful qualification.",
+  "ci_status": "The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.",
   "evidence": [
     "GitHub main tree 9baaa2c: 782/782 expected r326 Git blob SHA-1 match; 12 full standalone PDF manuals present",
     "Source import commit e2d196f5fe6529ff8ef59311c486e6689dc9d814; PDF materialization commit 9baaa2cce1231df6c0828aaed8da298ee0da1b83",
@@ -130,7 +130,11 @@
     "All 13 jobs passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451), including RC qualification. Local replay verified every archived report and matched all three package digests.",
     "1779 general tests passed at 78.67% coverage. All 29 deferred cases were verified. 6 storage cases, 48 database cases, 15 browser and mount checks. Native packages passed 64 phases on four clients.",
     "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
-    "See [r331 results](docs/validation/r331/RESULTS.md). Paid plans default off. No tag, release, deploy, physical power operation, external payment or fiscal transmission."
+    "See [r331 results](docs/validation/r331/RESULTS.md). Paid plans default off. No tag, release, deploy, physical power operation, external payment or fiscal transmission.",
+    "The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.",
+    "Historical v1 is 184.75/194 (95.2%). Product v2 retains all weights and changes B16, B18, B39 and B40 as requested. Award full points only on successful qualification.",
+    "Local checks passed for 72 tests, 12 manuals, release metadata and Ruff. One PostgreSQL test requires the dedicated CI job. The VM trials, XSD checks and all five upgrade paths require the new workflow.",
+    "See [scope](docs/PRODUCT_STATUS_R332.md). Archive qualified evidence after verifying CI. No hardware control, provider access, fiscal transmission, deployment, release or tag."
   ],
   "detail_paths": [
     "docs/HANDOFF_STANDALONE.md",
@@ -246,7 +250,11 @@
     "docs/validation/r331/qualification/qualification.json",
     "docs/validation/r331/qualification/runtime.json",
     "docs/validation/r331/qualification/site-recovery.json",
-    "docs/DEVELOPMENT_INVENTORY.json"
+    "docs/DEVELOPMENT_INVENTORY.json",
+    "docs/PRODUCT_COMPLETION_V2.json",
+    "docs/PRODUCT_STATUS_R332.md",
+    "docs/OPERATIONS_R332_EN.md",
+    "docs/OPERATIONS_R332_IT.md"
   ],
   "library_backup_filename": "PackSphere-HANDOFF-GitHub.md"
 }

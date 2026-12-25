@@ -30,8 +30,17 @@ REQUIRED_CASES = {
         ]
     },
     "quality": {
-        "test_fatturapa": ["test_reviewed_export[FPA12]", "test_reviewed_export[FPR12]"],
-        "test_stripe_test": ["test_default_free", "test_test_checkout"],
+        "test_fatturapa": [
+            "test_reviewed_export[FPA12]",
+            "test_reviewed_export[FPR12]",
+            "test_reject_invalid_tax_data",
+        ],
+        "test_stripe_test": [
+            "test_default_free",
+            "test_test_checkout",
+            "test_signature_clock_and_live_rejection",
+            "test_disabled_across_restart_and_retry_without_provider",
+        ],
     },
     "database": {
         "test_stripe_test": ["test_postgres_checkout"],
@@ -134,6 +143,49 @@ def verify(reports):
         deferred_verified=len(deferred),
         passed_by_group={key: len(value) for key, value in passed.items()},
         matrix_sha256=hashlib.sha256((ROOT / "docs/PRODUCT_ACCEPTANCE.json").read_bytes()).hexdigest(),
+    )
+
+
+def completion(coverage, pair, sha, run):
+    """Apply the four owner-approved substitutions only after qualification checks pass."""
+    profile_path = ROOT / "docs/PRODUCT_COMPLETION_V2.json"
+    profile = json.loads(profile_path.read_text())
+    require(
+        profile["profile"] == "product-v2" and profile["baseline"] == "PRODUCT_COMPLETION_BASELINE_V1.json", "profile"
+    )
+    model = json.loads((ROOT / "docs" / profile["baseline"]).read_text())
+    items = model["capabilities"] + model["backlog"]
+    weights = {row["id"]: row["weight"] for row in items}
+    weight_hash = hashlib.sha256(json.dumps(weights, sort_keys=True).encode()).hexdigest()
+    require(len(items) == len(weights) == coverage["objectives"] == 65, "objective count")
+    require(weight_hash == profile["weight_sha256"] and sum(weights.values()) == 194, "weights")
+    require(set(profile["criteria"]) == {"B16", "B18", "B39", "B40"}, "criteria")
+    require(all(row["completion"] == 1 for row in items if row["id"] not in profile["criteria"]), "open objectives")
+    require(set(pair) == {"crash", "fence"}, "missing VM pair")
+    for mode, (report, _) in pair.items():
+        require(
+            report["source_sha"] == sha
+            and report["run_id"] == run
+            and report["mode"] == mode
+            and report["result"] == "pass",
+            "VM evidence mismatch",
+        )
+    earned = sum(row["weight"] for row in items if row["completion"] == 1 or row["id"] in profile["criteria"])
+    return dict(
+        profile=profile["profile"],
+        profile_sha256=hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+        objectives=len(weights),
+        earned=earned,
+        total=sum(weights.values()),
+        percent=round(earned * 100 / sum(weights.values()), 1),
+        criteria=sorted(profile["criteria"]),
+        ha="multi-node-vm",
+        stripe="simulated",
+        fatturapa="offline-xml",
+        physical_fencing_tested=False,
+        provider_contacted=False,
+        issued=False,
+        production_authorized=False,
     )
 
 

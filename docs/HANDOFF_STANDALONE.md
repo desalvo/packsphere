@@ -1,3 +1,15 @@
+### r332 · Require multi-node VM fencing and credential-free commercial preparation
+
+The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.
+
+Historical v1 is 184.75/194 (95.2%). Product v2 retains all weights and changes B16, B18, B39 and B40 as requested. Award full points only on successful qualification.
+
+Local checks passed for 72 tests, 12 manuals, release metadata and Ruff. One PostgreSQL test requires the dedicated CI job. The VM trials, XSD checks and all five upgrade paths require the new workflow.
+
+See [scope](docs/PRODUCT_STATUS_R332.md). Archive qualified evidence after verifying CI. No hardware control, provider access, fiscal transmission, deployment, release or tag.
+
+Earlier entries are historical.
+
 ## r331 · 24 December 2026
 
 The [r331 qualification](validation/r331/RESULTS.md) passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). The release candidate covers 65 objectives within the documented server profile. Paid plans start disabled. S3 registry storage and Stripe test checkout are opt-in. XML export is offline. The original global estimate is 95.2%. Check the source commit and SHA-256 of each package before installation. See the [operations guide](OPERATIONS_R331_EN.md) and [scope](PRODUCT_STATUS_R331.md).

@@ -225,5 +225,16 @@
       "184.75/194 original v1 points. S3 registry adds 5, test Stripe integration 0.75 and validated invoice XML 1.25. Remaining 7 physical HA, 0.75 provider and settlement, 1.50 fiscal review and issuance. All remain outside this authorized test profile.",
       "See [r331 results](docs/validation/r331/RESULTS.md). Paid plans default off. No tag, release, deploy, physical power operation, external payment or fiscal transmission."
     ]
+  },
+  {
+    "id": "PS-15",
+    "title": "Verify the full product under the approved VM and offline commercial criteria",
+    "evidence": [
+      "The previous [c0087f5 run](https://github.com/desalvo/packsphere/actions/runs/51674958972) passed 13/13. Check the new run before claiming r332 completion.",
+      "Historical v1 is 184.75/194 (95.2%). Product v2 retains all weights and changes B16, B18, B39 and B40 as requested. Award full points only on successful qualification.",
+      "Local checks passed for 72 tests, 12 manuals, release metadata and Ruff. One PostgreSQL test requires the dedicated CI job. The VM trials, XSD checks and all five upgrade paths require the new workflow.",
+      "See [scope](docs/PRODUCT_STATUS_R332.md). Archive qualified evidence after verifying CI. No hardware control, provider access, fiscal transmission, deployment, release or tag."
+    ],
+    "status": "in_progress"
   }
 ]

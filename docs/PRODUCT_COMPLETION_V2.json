@@ -1,0 +1,19 @@
+{
+  "profile": "product-v2",
+  "effective": "2026-12-25",
+  "baseline": "PRODUCT_COMPLETION_BASELINE_V1.json",
+  "weight_sha256": "ddf9058a8426c7811d948394076955625db353b3ab8e0d476ff367356ec8728e",
+  "criteria": {
+    "B16": "Virtual fencing in CI. A separate supervisor stops the old guest after a sustained partition. Verify disk exclusion, no premature promotion and rejection of stale writes.",
+    "B18": "Multi-node CI with two fresh VM pairs, loss of a primary and a network partition. Recover both jobs exactly once in each scenario with manual promotion.",
+    "B39": "Prepare Stripe without provider credentials. Require the free default, admin opt-in, restart persistence, idempotent retry, signed test events, reconciliation and rejection of live responses. Simulate the HTTP boundary.",
+    "B40": "Prepare offline FPA12 and FPR12 XML from reviewed drafts. Require pinned XSD validation and rejection of invalid input. No issuance or transmission."
+  },
+  "evidence": "Use product_completion in the qualification report of the tested commit. Award points only after all checks pass. Preserve the historical baseline separately.",
+  "excluded": [
+    "physical host power tests",
+    "provider accounts and payments",
+    "fiscal approval, issuance and transmission",
+    "deployment"
+  ]
+}

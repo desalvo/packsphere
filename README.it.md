@@ -1,3 +1,7 @@
+# PackSphere 0.1.0-r332 · RC
+
+Il [profilo di prodotto v2](docs/PRODUCT_COMPLETION_V2.json) mantiene 65 obiettivi e 194 punti. La qualifica richiede HA e fencing su più VM, servizio gratuito per impostazione predefinita, prove Stripe simulate senza account e verifica XML dei due profili FatturaPA. Controllare la CI e il relativo qualification.json prima di scegliere il pacchetto. [Guida operativa](docs/OPERATIONS_R332_IT.md) · [Criteri](docs/PRODUCT_STATUS_R332.md)
+
 # PackSphere 0.1.0-r331 · RC
 
 La [qualificazione della r331](docs/validation/r331/RESULTS.md) è passata su [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). I 65 obiettivi hanno verifiche nel profilo concordato, con HA virtuale, S3 opzionale, Stripe di prova e XML offline. Il servizio parte in modalità gratuita. Il modello storico globale raggiunge il 95,2%. Prima di installare, verificare commit e SHA-256 di ciascun pacchetto. Consultare la [guida operativa](docs/OPERATIONS_R331_IT.md) e il [perimetro](docs/PRODUCT_STATUS_R331.md).

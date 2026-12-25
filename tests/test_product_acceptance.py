@@ -96,3 +96,29 @@ def test_group_total_cannot_replace_the_mount_or_crash_probes(monkeypatch):
                 cases[cases.index(gate.case_id(module, name))] = "e" * 64
                 with pytest.raises(ValueError, match="missing required case"):
                     gate.verify(reports)
+
+
+def test_product_profile_keeps_weights_and_requires_both_vm_trials(monkeypatch):
+    from scripts.qualify_rc import HA
+
+    coverage = gate.verify(sample(monkeypatch))
+    folder = ROOT / "docs/validation/r331/qualification"
+    manifest = json.loads((folder / "qualification.json").read_text())
+    sha, run = manifest["source_sha"], manifest["run_id"]
+    pair = HA["verify"](folder, sha=sha, run_id=run)
+    result = gate.completion(coverage, pair, sha, run)
+    assert result["earned"] == result["total"] == 194
+    assert result["percent"] == 100
+    assert result["criteria"] == ["B16", "B18", "B39", "B40"]
+    assert not any(
+        result[k] for k in ("physical_fencing_tested", "provider_contacted", "issued", "production_authorized")
+    )
+    for name in pair:
+        with pytest.raises(ValueError, match="missing VM pair"):
+            gate.completion(coverage, {name: pair[name]}, sha, run)
+    with pytest.raises(ValueError, match="VM evidence mismatch"):
+        gate.completion(coverage, pair, sha, "1")
+    with pytest.raises(ValueError, match="VM evidence mismatch"):
+        gate.completion(coverage, pair, "0" * 40, run)
+    with pytest.raises(ValueError, match="objective count"):
+        gate.completion(dict(coverage, objectives=64), pair, sha, run)

@@ -64,7 +64,10 @@ def test_reviewed_export(client, fmt):
     assert root.findtext(".//ImportoTotaleDocumento") == "1.22"
     assert root.findtext(".//Denominazione") == payload["seller"]["name"]
     assert root.findtext(".//EsigibilitaIVA") == payload["collection"]
-    if schema := os.getenv("PACKSPHERE_TEST_XSD"):
+    schema = os.getenv("PACKSPHERE_TEST_XSD")
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        assert schema, "RC qualification requires both XSD checks"
+    if schema:
         from lxml import etree
 
         parser = etree.XMLParser(no_network=True, resolve_entities=False)

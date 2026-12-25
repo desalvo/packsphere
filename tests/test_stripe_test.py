@@ -139,3 +139,55 @@ def test_test_checkout(tmp_path):
 
 def test_postgres_checkout(tmp_path, postgres):
     exercise(tmp_path, postgres.url.render_as_string(hide_password=False))
+
+
+def test_disabled_across_restart_and_retry_without_provider(tmp_path):
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'restart.db'}",
+        storage_root=str(tmp_path / "data"),
+        jwt_secret=secrets.token_urlsafe(48),
+        bootstrap_password=TEST_PASSWORD,
+        public_base_url="https://packsphere.invalid",
+    )
+    configured_settings = settings.model_copy(
+        update=dict(
+            stripe_test_key="sk_test_" + secrets.token_hex(24),
+            stripe_webhook_secret="whsec_" + secrets.token_hex(24),
+            stripe_starter_price="price_" + secrets.token_hex(12),
+            stripe_team_price="price_" + secrets.token_hex(12),
+        )
+    )
+    with patch("packsphere.stripe_test.HTTPSConnection") as connector:
+        for cfg in [settings, configured_settings]:
+            with TestClient(create_app(cfg)) as client:
+                headers = auth(client)
+                assert client.get(SWITCH, headers=headers).json() == {
+                    "enabled": False,
+                    "configured": cfg is configured_settings,
+                    "mode": "test",
+                }
+                assert client.post(ROOT + "/checkout", headers=headers, json=FIRST).status_code == 403
+                connector.assert_not_called()
+                if cfg is configured_settings:
+                    assert client.patch(SWITCH, headers=headers, json={"enabled": True}).json()["enabled"]
+        # Simulate loss of a response after the provider may already have accepted the request.
+        connector.return_value.getresponse.side_effect = TimeoutError()
+        for _ in range(2):
+            with TestClient(create_app(configured_settings)) as client:
+                headers = auth(client)
+                assert client.get(SWITCH, headers=headers).json()["enabled"]
+                assert client.post(ROOT + "/checkout", headers=headers, json=FIRST).status_code == 502
+        attempts = connector.return_value.request.call_args_list
+        assert len(attempts) == 2
+        assert attempts[0].args[3]["Idempotency-Key"] == attempts[1].args[3]["Idempotency-Key"]
+        assert attempts[0].args[2] == attempts[1].args[2]
+        with TestClient(create_app(configured_settings)) as client:
+            assert not client.patch(SWITCH, headers=auth(client), json={"enabled": False}).json()["enabled"]
+        connector.reset_mock()
+        with TestClient(create_app(configured_settings)) as client:
+            headers = auth(client)
+            assert not client.get(SWITCH, headers=headers).json()["enabled"]
+            assert client.post(ROOT + "/checkout", headers=headers, json=FIRST).status_code == 403
+            assert client.post(ROOT + "/reconcile", headers=headers).status_code == 403
+            assert client.post(HOOK, content=b"{}").status_code == 403
+            connector.assert_not_called()

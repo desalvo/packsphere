@@ -1,3 +1,7 @@
+# PackSphere 0.1.0-r332 · RC
+
+[Product profile v2](PRODUCT_COMPLETION_V2.json) keeps all 65 objectives and 194 points. Qualification requires multi-node VM failover and fencing, a free default, simulated Stripe flows without provider credentials and offline validation of both FatturaPA profiles. Check the matching CI run and its qualification.json before selecting a package. [Operator notes](OPERATIONS_R332_EN.md) · [Acceptance](PRODUCT_STATUS_R332.md)
+
 # PackSphere 0.1.0-r331 · RC
 
 The [r331 qualification](validation/r331/RESULTS.md) passed on [9fca6b8](https://github.com/desalvo/packsphere/actions/runs/51667405451). The release candidate covers 65 objectives within the documented server profile. Paid plans start disabled. S3 registry storage and Stripe test checkout are opt-in. XML export is offline. The original global estimate is 95.2%. Check the source commit and SHA-256 of each package before installation. See the [operations guide](OPERATIONS_R331_EN.md) and [scope](PRODUCT_STATUS_R331.md).

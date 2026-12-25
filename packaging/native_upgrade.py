@@ -150,7 +150,7 @@ def check(phase, revision, client, release, version):
 
 def report(fmt, work, baseline, head, revision, destination, old="327"):
     require(
-        old in ("327", "328", "329", "330")
+        old in ("327", "328", "329", "330", "331")
         and int(revision) > int(old)
         and baseline != head
         and all(re.fullmatch("[0-9a-f]{40}", s) for s in (baseline, head)),
